@@ -37,6 +37,7 @@ import '../adhkar/presentation/adhkar_screen.dart' show adhkarLocation;
 import '../prayer/presentation/prayer_tracker_screen.dart'
     show prayerTrackerLocation;
 import '../prayer/presentation/qibla_screen.dart' show qiblaLocation;
+import '../../core/ui/look_tile.dart';
 import '../../core/ui/responsive.dart';
 import '../../core/ui/meta_separator.dart';
 
@@ -1008,7 +1009,7 @@ class _TodayCard extends StatelessWidget {
   }
 }
 
-/// The sections as medallions (مخطوطة), tiles (هندسي) or arches (ليلي).
+/// The sections as cards, like the settings' (lib/core/ui/look_tile.dart).
 class _SectionsGrid extends StatelessWidget {
   const _SectionsGrid({
     super.key,
@@ -1035,25 +1036,24 @@ class _SectionsGrid extends StatelessWidget {
             ),
           ),
         ),
-        // Rows of equal-width tiles, each row as tall as its tallest tile,
-        // so a label never overflows a fixed cell: not on a small phone,
-        // not in a tablet's narrow side column, not at a larger text size.
-        // Wide windows draw each section as a card; a row's cards share
-        // its height, and fewer columns are used when a tile would be
-        // narrower than its icon and label need.
+        // Rows of equal-width cards (the settings' cards: the emblem, the
+        // corner ornament, the name), each row as tall as its tallest card,
+        // so a label never overflows a fixed cell: not on a small phone, not
+        // in a tablet's narrow side column, not at a larger text size. Fewer
+        // columns are used when a card would be narrower than its label
+        // needs.
         LayoutBuilder(
           builder: (context, box) {
-            final card = context.isExpanded;
-            final gap = card ? 16.0 : 10.0;
-            final minTile = card ? 132.0 * _scale(context) : 0.0;
-            final fit = minTile <= 0
-                ? columns
-                : ((box.maxWidth + gap) / (minTile + gap)).floor();
+            final wide = context.isExpanded;
+            final gap = wide ? 16.0 : 10.0;
+            final minTile =
+                (wide ? 150.0 : 140.0) *
+                MediaQuery.textScalerOf(context).scale(16) /
+                16;
+            final fit = ((box.maxWidth + gap) / (minTile + gap)).floor();
             final n = fit.clamp(2, columns);
             Widget row(int i) => Row(
-              crossAxisAlignment: card
-                  ? CrossAxisAlignment.stretch
-                  : CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 for (var j = i; j < i + n; j++) ...[
                   if (j > i) SizedBox(width: gap),
@@ -1068,8 +1068,8 @@ class _SectionsGrid extends StatelessWidget {
             return Column(
               children: [
                 for (var i = 0; i < sections.length; i += n) ...[
-                  if (i > 0) SizedBox(height: card ? 16 : 12),
-                  card ? IntrinsicHeight(child: row(i)) : row(i),
+                  if (i > 0) SizedBox(height: gap),
+                  IntrinsicHeight(child: row(i)),
                 ],
               ],
             );
@@ -1086,77 +1086,16 @@ class _SectionTile extends StatelessWidget {
   final _Section s;
 
   @override
-  Widget build(BuildContext context) {
-    final look = context.look;
-    final card = context.isExpanded;
-    final k = _scale(context);
-    final Widget icon = SectionIcon(s.icon, k: k, inCard: card);
-    final content = Column(
-      mainAxisSize: MainAxisSize.min,
-      mainAxisAlignment: card
-          ? MainAxisAlignment.center
-          : MainAxisAlignment.start,
-      children: [
-        icon,
-        SizedBox(height: 8 * k),
-        Text(
-          s.label,
-          textAlign: TextAlign.center,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            fontSize: 13 * k,
-            fontWeight: FontWeight.w600,
-            color: look.ink,
-          ),
-        ),
-        if (s.note case final note?)
-          Text(
-            note,
-            textAlign: TextAlign.center,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 11 * k, color: look.sub),
-          ),
-      ],
-    );
-    return Semantics(
-      button: true,
-      label: s.note == null ? s.label : '${s.label}. ${s.note}',
-      excludeSemantics: true,
-      onTap: s.onTap,
-      child: card
-          // A wide window: a bordered card, the whole of it a target.
-          ? _Depth(
-              radius: look.radius,
-              child: Material(
-                color: look.surface,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(look.radius),
-                  side: look.cardBorder
-                      ? BorderSide(color: look.line)
-                      : BorderSide.none,
-                ),
-                clipBehavior: Clip.antiAlias,
-                child: InkWell(
-                  onTap: s.onTap,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 16,
-                    ),
-                    child: Center(child: content),
-                  ),
-                ),
-              ),
-            )
-          : InkWell(
-              onTap: s.onTap,
-              borderRadius: BorderRadius.circular(look.radius),
-              child: content,
-            ),
-    );
-  }
+  Widget build(BuildContext context) => LookTile(
+    icon: s.icon,
+    title: s.label,
+    hint: s.note,
+    hintLines: 1,
+    // As tall as the sections' tiles always were on a wide window, so the
+    // reading column beside them still ends level with them.
+    minHeight: context.isExpanded ? 160 : 118,
+    onTap: s.onTap,
+  );
 }
 
 /// Elderly mode's home: only the main tasks, as large labelled buttons,
