@@ -192,6 +192,14 @@ final Map<SettingsSection, List<SettingsGroup>> settingsCatalog = {
         keywords: 'ودجت ودجات أداة أدوات الشاشة الرئيسية آية اليوم widget widgets home screen verse of the day',
       ),
     ], shown: homeWidgetsSupported),
+    SettingsGroup(Icons.computer_outlined, (l) => l.settingsGroupDesktop, [
+      SettingEntry(
+        'desktopBackground',
+        (l) => l.desktopOnClose,
+        (c, r) => const DesktopBackgroundTiles(),
+        keywords: 'الخلفية إغلاق النافذة تصغير شريط النظام الساعة تشغيل بدء الجهاز أذان تنبيهات background close minimize minimise window tray menu bar login startup adhan alerts',
+      ),
+    ], shown: _desktop),
   ],
   SettingsSection.mushaf: [
     SettingsGroup(Icons.menu_book_outlined, (l) => l.editionLabel, [
@@ -483,14 +491,6 @@ final Map<SettingsSection, List<SettingsGroup>> settingsCatalog = {
         keywords: 'تدبر ملاحظات journal notes',
       ),
     ]),
-    SettingsGroup(Icons.computer_outlined, (l) => l.settingsGroupDesktop, [
-      SettingEntry(
-        'desktopBackground',
-        (l) => l.desktopKeepRunning,
-        (c, r) => const DesktopBackgroundTiles(),
-        keywords: 'الخلفية إغلاق النافذة شريط النظام الساعة تشغيل بدء الجهاز أذان تنبيهات background close window tray menu bar login startup adhan alerts',
-      ),
-    ], shown: _desktop),
   ],
   SettingsSection.tasbih: [
     SettingsGroup(tasbihIcon, (l) => l.tasbihStyle, [

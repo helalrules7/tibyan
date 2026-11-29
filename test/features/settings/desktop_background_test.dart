@@ -67,6 +67,7 @@ void main() {
       });
       final s = readDesktopBackground(await SharedPreferences.getInstance());
       expect(s.close, CloseAction.quit);
+      expect(s.minimizeToTray, isFalse);
     });
   });
 
@@ -137,12 +138,12 @@ void main() {
 
   testWidgets('the first-close question returns the choice', (tester) async {
     // platform: windows
-    CloseAction? got;
+    DesktopCloseAnswer? got;
     await pump(
       tester,
       Builder(
         builder: (context) => TextButton(
-          onPressed: () async => got = await showDialog<CloseAction>(
+          onPressed: () async => got = await showDialog<DesktopCloseAnswer>(
             context: context,
             builder: (_) => const DesktopCloseDialog(),
           ),
@@ -156,41 +157,50 @@ void main() {
     expect(find.textContaining('بجانب الساعة'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('desktop-close-keep')));
     await tester.pumpAndSettle();
-    expect(got, CloseAction.background);
+    expect(got, (action: CloseAction.background, remember: true));
 
     await tester.tap(find.text('close'));
     await tester.pumpAndSettle();
+    // «تذكّر اختياري» untouched: asked again next time.
+    await tester.tap(find.byKey(const ValueKey('desktop-close-remember')));
+    await tester.pump();
     await tester.tap(find.byKey(const ValueKey('desktop-close-quit')));
     await tester.pumpAndSettle();
-    expect(got, CloseAction.quit);
+    expect(got, (action: CloseAction.quit, remember: false));
   }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
 
-  testWidgets('the switch keeps the choice and opens the app at login', (
+  testWidgets('the choices are kept; staying opens the app at login', (
     tester,
   ) async {
-    // platform: windows
     final (container, fake) = await pump(
       tester,
-      const DesktopBackgroundTiles(),
+      const SingleChildScrollView(child: DesktopBackgroundTiles()),
     );
-    await tester.tap(find.byKey(const ValueKey('desktop-keep-running')));
-    await tester.pumpAndSettle();
-    expect(container.read(desktopBackgroundProvider), (
-      close: CloseAction.background,
-      launchAtLogin: true,
-    ));
-    expect(
-      container.read(sharedPreferencesProvider).getString(desktopCloseKey),
-      'background',
-    );
+    DesktopBackground state() => container.read(desktopBackgroundProvider);
+    final prefs = container.read(sharedPreferencesProvider);
 
-    await tester.tap(find.byKey(const ValueKey('desktop-keep-running')));
+    await tester.tap(find.byKey(const ValueKey('desktop-close.background')));
     await tester.pumpAndSettle();
-    expect(container.read(desktopBackgroundProvider), (
-      close: CloseAction.quit,
-      launchAtLogin: false,
-    ));
+    expect(state().close, CloseAction.background);
+    expect(state().launchAtLogin, isTrue);
+    expect(prefs.getString(desktopCloseKey), 'background');
+
+    await tester.tap(find.byKey(const ValueKey('desktop-close.quit')));
+    await tester.pumpAndSettle();
+    expect(state().close, CloseAction.quit);
+    expect(state().launchAtLogin, isFalse);
+
+    await tester.tap(find.byKey(const ValueKey('desktop-close.ask')));
+    await tester.pumpAndSettle();
+    expect(state().close, CloseAction.ask);
     expect(fake.login, [true, false]);
+
+    expect(desktopTrayWanted(state()), isFalse);
+    await tester.tap(find.byKey(const ValueKey('desktop-minimize.tray')));
+    await tester.pumpAndSettle();
+    expect(state().minimizeToTray, isTrue);
+    expect(prefs.getBool(desktopMinimizeKey), isTrue);
+    expect(desktopTrayWanted(state()), isTrue);
   }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
 
   testWidgets('no switches on a phone', (tester) async {

@@ -104,15 +104,17 @@ Future<void> main([List<String> args = const []]) async {
   final prefs = await SharedPreferences.getInstance();
   // On the desktop: the window's size and place, as last left.
   // Started at login (`--tray`, the Store build's StartupTask and the Run
-  // key / autostart entry): hidden in the tray when «البقاء في الخلفية» and
-  // launch at login are on; otherwise it was not asked for, and ends (the
-  // Store's StartupTask runs whatever the switch says).
-  final atLogin = args.contains('--tray');
-  if (atLogin && isDesktopPlatform) {
+  // key / autostart entry): only when «التشغيل عند بدء الجهاز» is on (the
+  // Store's StartupTask runs whatever the switch says), hidden in the tray
+  // when there is one.
+  final atLogin = args.contains('--tray') && isDesktopPlatform;
+  var hidden = false;
+  if (atLogin) {
     final bg = readDesktopBackground(prefs);
-    if (bg.close != CloseAction.background || !bg.launchAtLogin) exit(0);
+    if (!bg.launchAtLogin) exit(0);
+    hidden = desktopTrayWanted(bg);
   }
-  await DesktopWindow.init(prefs, title: 'Tibyan', hidden: atLogin);
+  await DesktopWindow.init(prefs, title: 'Tibyan', hidden: hidden);
   startupMark('prefs+window');
   final content = await ContentDatabase.openBundled(rootBundle);
   final packRoot = await getApplicationSupportDirectory();

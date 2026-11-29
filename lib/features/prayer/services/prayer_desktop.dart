@@ -32,6 +32,10 @@ class PrayerDesktop with TrayListener {
 
   static bool get supported => isDesktopPlatform;
 
+  /// The app is ending by the reader's own choice (the tray's «إنهاء», or
+  /// an answer already given): nothing asks again.
+  static bool quitting = false;
+
   bool get trayShown => _tray;
 
   /// Shows or removes the tray icon.
@@ -138,12 +142,14 @@ class PrayerDesktop with TrayListener {
 
   Future<void> _show() async {
     if (Platform.isMacOS) await windowManager.setSkipTaskbar(false);
+    if (await windowManager.isMinimized()) await windowManager.restore();
     await windowManager.show();
     await windowManager.focus();
   }
 
   /// Ends the app (the tray's «إنهاء», or closing with «إغلاق تمامًا»).
   Future<void> quit() async {
+    quitting = true;
     try {
       await trayManager.destroy();
     } catch (_) {}

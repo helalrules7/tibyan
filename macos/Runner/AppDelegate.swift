@@ -125,6 +125,23 @@ class AppDelegate: FlutterAppDelegate {
     return false
   }
 
+  // ⌘Q goes to Dart, which may ask first while an alert is on
+  // (desktop_background.dart). Logging out, restarting or shutting down
+  // never waits on a question: the app ends at once.
+  override func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+    let system: Set<OSType> = [
+      OSType(kAELogOut), OSType(kAEReallyLogOut), OSType(kAEShowRestartDialog),
+      OSType(kAERestart), OSType(kAEShowShutdownDialog), OSType(kAEShutDown),
+    ]
+    if let event = NSAppleEventManager.shared().currentAppleEvent,
+      let reason = event.attributeDescriptor(forKeyword: AEKeyword(kAEQuitReason))?.enumCodeValue,
+      system.contains(reason)
+    {
+      return .terminateNow
+    }
+    return super.applicationShouldTerminate(sender)
+  }
+
   override func applicationShouldHandleReopen(
     _ sender: NSApplication, hasVisibleWindows flag: Bool
   ) -> Bool {

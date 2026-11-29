@@ -6709,14 +6709,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsGroupDesktop => 'On this computer';
 
   @override
-  String get desktopKeepRunning => 'Keep running after the window closes';
-
-  @override
-  String desktopKeepRunningHint(String place) {
-    return 'So the adhan and reminders still come with the window closed. Tibyan stays $place.';
-  }
-
-  @override
   String get desktopPlaceMac => 'in the menu bar';
 
   @override
@@ -6738,4 +6730,58 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get desktopCloseQuit => 'Quit';
+
+  @override
+  String get desktopOnClose => 'When the window closes';
+
+  @override
+  String get desktopCloseBackground => 'Keep running in the background';
+
+  @override
+  String desktopCloseBackgroundHint(String place) {
+    return 'Tibyan stays $place, so the adhan and reminders still come';
+  }
+
+  @override
+  String get desktopCloseQuitOption => 'Quit';
+
+  @override
+  String get desktopCloseQuitHint =>
+      'The app ends with the window; the adhan won\'t play until you open it';
+
+  @override
+  String get desktopCloseAskOption => 'Ask when closing';
+
+  @override
+  String get desktopCloseAskHint => 'When you have an alert on';
+
+  @override
+  String get desktopOnMinimize => 'When minimised';
+
+  @override
+  String desktopMinimizeNormal(String bar) {
+    return 'Minimise to the $bar';
+  }
+
+  @override
+  String desktopMinimizeTray(String place) {
+    return 'Hide and stay $place';
+  }
+
+  @override
+  String get desktopTaskbar => 'taskbar';
+
+  @override
+  String get desktopTaskbarMac => 'Dock';
+
+  @override
+  String get desktopRememberChoice => 'Remember my choice';
+
+  @override
+  String get desktopQuitAskTitle => 'Quit Tibyan?';
+
+  @override
+  String desktopQuitAskBody(String place) {
+    return 'You have alerts on, like the adhan or adhkar. If the app quits, the adhan won\'t play until you open it again. It can keep running $place.';
+  }
 }

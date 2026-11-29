@@ -6769,14 +6769,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsGroupDesktop => 'على الكمبيوتر';
 
   @override
-  String get desktopKeepRunning => 'البقاء في الخلفية بعد إغلاق النافذة';
-
-  @override
-  String desktopKeepRunningHint(String place) {
-    return 'ليصل الأذان والتذكيرات والنافذة مغلقة. تبقى أيقونة تبيان $place.';
-  }
-
-  @override
   String get desktopPlaceMac => 'في شريط القوائم أعلى الشاشة';
 
   @override
@@ -6798,4 +6790,58 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get desktopCloseQuit => 'إغلاقه تمامًا';
+
+  @override
+  String get desktopOnClose => 'عند إغلاق النافذة';
+
+  @override
+  String get desktopCloseBackground => 'يبقى يعمل في الخلفية';
+
+  @override
+  String desktopCloseBackgroundHint(String place) {
+    return 'تبقى أيقونة تبيان $place، فيصل الأذان والتذكيرات';
+  }
+
+  @override
+  String get desktopCloseQuitOption => 'يُغلق تمامًا';
+
+  @override
+  String get desktopCloseQuitHint =>
+      'ينتهي التطبيق مع النافذة، ولا يُسمع الأذان حتى تفتحه';
+
+  @override
+  String get desktopCloseAskOption => 'يسأل عند الإغلاق';
+
+  @override
+  String get desktopCloseAskHint => 'إذا كان لديك تنبيه مفعّل';
+
+  @override
+  String get desktopOnMinimize => 'عند التصغير';
+
+  @override
+  String desktopMinimizeNormal(String bar) {
+    return 'يُصغَّر إلى $bar';
+  }
+
+  @override
+  String desktopMinimizeTray(String place) {
+    return 'يختفي وتبقى أيقونته $place';
+  }
+
+  @override
+  String get desktopTaskbar => 'شريط المهام';
+
+  @override
+  String get desktopTaskbarMac => 'شريط Dock';
+
+  @override
+  String get desktopRememberChoice => 'تذكّر اختياري';
+
+  @override
+  String get desktopQuitAskTitle => 'إنهاء تبيان؟';
+
+  @override
+  String desktopQuitAskBody(String place) {
+    return 'لديك تنبيهات مفعّلة، مثل الأذان أو الأذكار. إذا أُنهي التطبيق فلن يُسمع الأذان حتى تفتحه مرة أخرى. يمكن أن يبقى يعمل $place.';
+  }
 }

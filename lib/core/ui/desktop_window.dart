@@ -59,6 +59,15 @@ class DesktopWindow with WindowListener {
   /// hides the window as every Mac app does, the others quit.
   static Future<void> Function()? onClose;
 
+  /// What minimising does beyond the system's own (hide into the tray).
+  static Future<void> Function()? onMinimize;
+
+  @override
+  void onWindowMinimize() {
+    final handler = onMinimize;
+    if (handler != null) unawaited(handler());
+  }
+
   @override
   void onWindowClose() {
     final handler = onClose;
