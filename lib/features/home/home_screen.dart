@@ -1022,20 +1022,9 @@ class _SectionsGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(4, 0, 4, 12),
-          child: Semantics(
-            header: true,
-            child: Text(
-              l.homeSections,
-              style: lookTitleStyle(context, size: 20 * _scale(context)),
-            ),
-          ),
-        ),
         // Rows of equal-width cards (the settings' cards: the emblem, the
         // corner ornament, the name), each row as tall as its tallest card,
         // so a label never overflows a fixed cell: not on a small phone, not
@@ -1046,10 +1035,11 @@ class _SectionsGrid extends StatelessWidget {
           builder: (context, box) {
             final wide = context.isExpanded;
             final gap = wide ? 16.0 : 10.0;
-            final minTile =
-                (wide ? 150.0 : 140.0) *
-                MediaQuery.textScalerOf(context).scale(16) /
-                16;
+            // Three a row on a phone (two only on the narrowest); a wide
+            // window gives up a column at a larger text size.
+            final minTile = wide
+                ? 170.0 * MediaQuery.textScalerOf(context).scale(16) / 16
+                : 96.0;
             final fit = ((box.maxWidth + gap) / (minTile + gap)).floor();
             final n = fit.clamp(2, columns);
             Widget row(int i) => Row(
@@ -1095,6 +1085,8 @@ class _SectionTile extends StatelessWidget {
       hintLines: 1,
       beside: true,
       k: wide ? 1 : .78,
+      // The names larger than the emblem's scale: the cards have the room.
+      titleK: wide ? 1.12 : .94,
       // Wide windows: low enough that every section shows in the default
       // window without scrolling (the reading column beside them grows to
       // meet them when they are the taller).

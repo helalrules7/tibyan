@@ -5708,12 +5708,6 @@ abstract class AppLocalizations {
   /// **'توسيع الشريط الجانبي'**
   String get navExpand;
 
-  /// No description provided for @homeSections.
-  ///
-  /// In ar, this message translates to:
-  /// **'الأقسام'**
-  String get homeSections;
-
   /// No description provided for @homeContinueHint.
   ///
   /// In ar, this message translates to:

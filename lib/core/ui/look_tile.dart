@@ -20,6 +20,7 @@ class LookTile extends StatelessWidget {
     this.hintLines = 2,
     this.large = false,
     this.k = 1,
+    this.titleK,
     this.fill = true,
     this.minHeight,
     this.beside = false,
@@ -39,6 +40,9 @@ class LookTile extends StatelessWidget {
 
   /// Scales the emblem and the title (wider windows).
   final double k;
+
+  /// Scales the title alone, when it should be larger than [k] makes it.
+  final double? titleK;
 
   /// Fills the height it is given (a grid cell), the title at the bottom;
   /// otherwise as tall as its content.
@@ -112,7 +116,8 @@ class LookTile extends StatelessWidget {
         fontFamily: arabic ? look.headFont : null,
         fontWeight: arabic && look.headFont != null ? null : FontWeight.w700,
         fontSize:
-            ((large ? 20 : 16) + (arabic && look.headFont != null ? 2 : 0)) * k,
+            ((large ? 20 : 16) + (arabic && look.headFont != null ? 2 : 0)) *
+            (titleK ?? k),
         height: 1.25,
         color: look.ink,
       ),

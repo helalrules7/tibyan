@@ -3387,9 +3387,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navExpand => 'Expand sidebar';
 
   @override
-  String get homeSections => 'Sections';
-
-  @override
   String get homeContinueHint => 'Continue where you stopped';
 
   @override

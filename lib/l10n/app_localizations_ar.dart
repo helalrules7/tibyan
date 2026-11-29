@@ -3427,9 +3427,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get navExpand => 'توسيع الشريط الجانبي';
 
   @override
-  String get homeSections => 'الأقسام';
-
-  @override
   String get homeContinueHint => 'تابع من حيث توقفت';
 
   @override
