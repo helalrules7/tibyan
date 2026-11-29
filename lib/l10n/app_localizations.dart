@@ -11412,6 +11412,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'لديك تنبيهات مفعّلة، مثل الأذان أو الأذكار. إذا أُنهي التطبيق فلن يُسمع الأذان حتى تفتحه مرة أخرى. يمكن أن يبقى يعمل {place}.'**
   String desktopQuitAskBody(String place);
+
+  /// No description provided for @homeMushafHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'القراءة في صفحات المصحف'**
+  String get homeMushafHint;
+
+  /// No description provided for @homeListenHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'التلاوات والقرّاء'**
+  String get homeListenHint;
 }
 
 class _AppLocalizationsDelegate

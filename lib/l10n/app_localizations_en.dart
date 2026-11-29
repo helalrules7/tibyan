@@ -6781,4 +6781,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String desktopQuitAskBody(String place) {
     return 'You have alerts on, like the adhan or adhkar. If the app quits, the adhan won\'t play until you open it again. It can keep running $place.';
   }
+
+  @override
+  String get homeMushafHint => 'Read the mushaf\'s pages';
+
+  @override
+  String get homeListenHint => 'Recitations and reciters';
 }

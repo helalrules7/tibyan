@@ -6841,4 +6841,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String desktopQuitAskBody(String place) {
     return 'لديك تنبيهات مفعّلة، مثل الأذان أو الأذكار. إذا أُنهي التطبيق فلن يُسمع الأذان حتى تفتحه مرة أخرى. يمكن أن يبقى يعمل $place.';
   }
+
+  @override
+  String get homeMushafHint => 'القراءة في صفحات المصحف';
+
+  @override
+  String get homeListenHint => 'التلاوات والقرّاء';
 }

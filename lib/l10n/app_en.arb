@@ -2710,5 +2710,7 @@
   "desktopTaskbarMac": "Dock",
   "desktopRememberChoice": "Remember my choice",
   "desktopQuitAskTitle": "Quit Tibyan?",
-  "desktopQuitAskBody": "You have alerts on, like the adhan or adhkar. If the app quits, the adhan won't play until you open it again. It can keep running {place}."
+  "desktopQuitAskBody": "You have alerts on, like the adhan or adhkar. If the app quits, the adhan won't play until you open it again. It can keep running {place}.",
+  "homeMushafHint": "Read the mushaf's pages",
+  "homeListenHint": "Recitations and reciters"
 }

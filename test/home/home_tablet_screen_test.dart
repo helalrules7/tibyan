@@ -161,9 +161,11 @@ void main() {
     }
   }
 
-  // The desktop's default window (1280×820, less its title bar): every
-  // section shows without scrolling.
-  testWidgets('wide home: the sections fit the default window', (tester) async {
+  // The desktop's default window (1280×820, less its title bar): the
+  // sections' mosaic is exactly as tall as the reading column beside it.
+  testWidgets('wide home: the sections end level with the reading column', (
+    tester,
+  ) async {
     for (final style in InterfaceStyle.values) {
       await tester.pumpWidget(const SizedBox());
       await pump(
@@ -175,7 +177,12 @@ void main() {
         english: false,
       );
       final grid = tester.getRect(find.byKey(const ValueKey('home-sections')));
-      expect(grid.bottom, lessThanOrEqualTo(790), reason: style.name);
+      final prayer = tester.getRect(find.byType(NextPrayerCard));
+      expect(
+        (grid.bottom - prayer.bottom).abs(),
+        lessThan(1),
+        reason: style.name,
+      );
     }
   });
 

@@ -4853,5 +4853,7 @@
         "type": "String"
       }
     }
-  }
+  },
+  "homeMushafHint": "القراءة في صفحات المصحف",
+  "homeListenHint": "التلاوات والقرّاء"
 }

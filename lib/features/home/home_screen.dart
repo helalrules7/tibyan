@@ -37,23 +37,13 @@ import '../adhkar/presentation/adhkar_screen.dart' show adhkarLocation;
 import '../prayer/presentation/prayer_tracker_screen.dart'
     show prayerTrackerLocation;
 import '../prayer/presentation/qibla_screen.dart' show qiblaLocation;
-import '../../core/ui/look_tile.dart';
 import '../../core/ui/responsive.dart';
+import 'home_sections.dart';
 import '../../core/ui/meta_separator.dart';
 
 /// How much larger the home's cards and buttons draw on a tablet or a
 /// desktop window, so the extra room is used rather than left empty.
 double _scale(BuildContext context) => context.isExpanded ? 1.3 : 1.0;
-
-/// A section of the home: its icon, name, a short note and where it goes.
-typedef _Section = ({
-  IconData icon,
-  String label,
-  // A live line under the label (today's portion, verses due); null when
-  // there is nothing to say, rather than a filler «افتح».
-  String? note,
-  VoidCallback onTap,
-});
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -84,7 +74,7 @@ class HomeScreen extends ConsumerWidget {
     final khatma = ref.watch(khatmaStatusProvider).value;
     final portion = khatma?.todayPortion;
 
-    final sections = <_Section>[
+    final sections = <HomeSection>[
       (
         icon: railIcon(RailItem.mushaf),
         label: l.sectionMushaf,
@@ -235,10 +225,18 @@ class HomeScreen extends ConsumerWidget {
             // A laptop or tablet: the reading cards and the sections side
             // by side, so the window is used instead of a lone column.
             final twoColumns = box.maxWidth >= 760;
-            final grid = _SectionsGrid(
+            // Wide: a mosaic as tall as the reading column beside it.
+            // Narrow: medallions, three a row.
+            Widget bento(double? height) => HomeBento(
               key: const ValueKey('home-sections'),
               sections: sections,
-              columns: 3,
+              height: height,
+              firstHint: l.homeMushafHint,
+              secondHint: l.homeListenHint,
+            );
+            final medallions = HomeMedallions(
+              key: const ValueKey('home-sections'),
+              sections: sections,
             );
             if (twoColumns) {
               return Align(
@@ -266,7 +264,7 @@ class HomeScreen extends ConsumerWidget {
                             const _Depth(radius: 18, child: NextPrayerCard()),
                           ],
                         ),
-                        grid: grid,
+                        grid: bento,
                       ),
                     ],
                   ),
@@ -291,7 +289,7 @@ class HomeScreen extends ConsumerWidget {
                     const SizedBox(height: 16),
                     const _Depth(radius: 18, child: NextPrayerCard()),
                     const SizedBox(height: 24),
-                    grid,
+                    medallions,
                   ],
                 ),
               ),
@@ -304,9 +302,8 @@ class HomeScreen extends ConsumerWidget {
 }
 
 /// Wide windows: the reading column ([hero] over [rest]) beside the
-/// sections [grid]. Both are measured after layout and the hero grows so
-/// the two columns end level; it never shrinks below its own content and
-/// is capped so a very tall grid cannot make it absurd.
+/// sections, which [grid] lays out as tall as that column once it is
+/// measured (null until then).
 class _WideColumns extends StatefulWidget {
   const _WideColumns({
     required this.hero,
@@ -316,55 +313,34 @@ class _WideColumns extends StatefulWidget {
 
   final Widget Function({double? fill}) hero;
   final Widget rest;
-  final Widget grid;
+  final Widget Function(double? height) grid;
 
   @override
   State<_WideColumns> createState() => _WideColumnsState();
 }
 
 class _WideColumnsState extends State<_WideColumns> {
-  double? _grid;
-  double? _rest;
-
-  void _set({double? grid, double? rest}) {
-    if ((grid ?? _grid) == _grid && (rest ?? _rest) == _rest) return;
-    setState(() {
-      _grid = grid ?? _grid;
-      _rest = rest ?? _rest;
-    });
-  }
+  double? _reading;
 
   @override
-  Widget build(BuildContext context) {
-    final k = _scale(context);
-    final g = _grid, r = _rest;
-    final fill = g == null || r == null ? null : (g - r).clamp(0.0, 640.0 * k);
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(
-          flex: 5,
-          child: Column(
-            children: [
-              widget.hero(fill: fill),
-              _Measured(
-                onHeight: (h) => _set(rest: h),
-                child: widget.rest,
-              ),
-            ],
-          ),
+  Widget build(BuildContext context) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Expanded(
+        flex: 5,
+        child: _Measured(
+          onHeight: (h) {
+            if (h != _reading) setState(() => _reading = h);
+          },
+          // The arch at a steady height on a wide window (it never
+          // shrinks below its own content).
+          child: Column(children: [widget.hero(fill: 300), widget.rest]),
         ),
-        const SizedBox(width: 32),
-        Expanded(
-          flex: 6,
-          child: _Measured(
-            onHeight: (h) => _set(grid: h),
-            child: widget.grid,
-          ),
-        ),
-      ],
-    );
-  }
+      ),
+      const SizedBox(width: 32),
+      Expanded(flex: 6, child: widget.grid(_reading)),
+    ],
+  );
 }
 
 /// Reports its child's laid-out height after the frame.
@@ -1005,92 +981,6 @@ class _TodayCard extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-/// The sections as cards, like the settings' (lib/core/ui/look_tile.dart).
-class _SectionsGrid extends StatelessWidget {
-  const _SectionsGrid({
-    super.key,
-    required this.sections,
-    required this.columns,
-  });
-
-  final List<_Section> sections;
-  final int columns;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // Rows of equal-width cards (the settings' cards: the emblem, the
-        // corner ornament, the name), each row as tall as its tallest card,
-        // so a label never overflows a fixed cell: not on a small phone, not
-        // in a tablet's narrow side column, not at a larger text size. Fewer
-        // columns are used when a card would be narrower than its label
-        // needs.
-        LayoutBuilder(
-          builder: (context, box) {
-            final wide = context.isExpanded;
-            final gap = wide ? 16.0 : 10.0;
-            // Two a row on a phone; a wide window has [columns], giving up
-            // one at a larger text size.
-            final minTile =
-                170.0 * MediaQuery.textScalerOf(context).scale(16) / 16;
-            final fit = ((box.maxWidth + gap) / (minTile + gap)).floor();
-            final n = wide ? fit.clamp(2, columns) : 2;
-            Widget row(int i) => Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (var j = i; j < i + n; j++) ...[
-                  if (j > i) SizedBox(width: gap),
-                  Expanded(
-                    child: j < sections.length
-                        ? _SectionTile(sections[j])
-                        : const SizedBox.shrink(),
-                  ),
-                ],
-              ],
-            );
-            return Column(
-              children: [
-                for (var i = 0; i < sections.length; i += n) ...[
-                  if (i > 0) SizedBox(height: gap),
-                  IntrinsicHeight(child: row(i)),
-                ],
-              ],
-            );
-          },
-        ),
-      ],
-    );
-  }
-}
-
-class _SectionTile extends StatelessWidget {
-  const _SectionTile(this.s);
-
-  final _Section s;
-
-  @override
-  Widget build(BuildContext context) {
-    final wide = context.isExpanded;
-    return LookTile(
-      icon: s.icon,
-      title: s.label,
-      hint: s.note,
-      hintLines: 1,
-      beside: true,
-      k: wide ? 1 : .9,
-      // The names larger than the emblem's scale: the cards have the room.
-      titleK: wide ? 1.12 : 1.1,
-      // Wide windows: low enough that every section shows in the default
-      // window without scrolling (the reading column beside them grows to
-      // meet them when they are the taller).
-      minHeight: wide ? 96 : 68,
-      onTap: s.onTap,
     );
   }
 }
