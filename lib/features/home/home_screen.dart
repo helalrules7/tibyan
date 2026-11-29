@@ -1035,13 +1035,12 @@ class _SectionsGrid extends StatelessWidget {
           builder: (context, box) {
             final wide = context.isExpanded;
             final gap = wide ? 16.0 : 10.0;
-            // Three a row on a phone (two only on the narrowest); a wide
-            // window gives up a column at a larger text size.
-            final minTile = wide
-                ? 170.0 * MediaQuery.textScalerOf(context).scale(16) / 16
-                : 96.0;
+            // Two a row on a phone; a wide window has [columns], giving up
+            // one at a larger text size.
+            final minTile =
+                170.0 * MediaQuery.textScalerOf(context).scale(16) / 16;
             final fit = ((box.maxWidth + gap) / (minTile + gap)).floor();
-            final n = fit.clamp(2, columns);
+            final n = wide ? fit.clamp(2, columns) : 2;
             Widget row(int i) => Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -1084,13 +1083,13 @@ class _SectionTile extends StatelessWidget {
       hint: s.note,
       hintLines: 1,
       beside: true,
-      k: wide ? 1 : .78,
+      k: wide ? 1 : .9,
       // The names larger than the emblem's scale: the cards have the room.
-      titleK: wide ? 1.12 : .94,
+      titleK: wide ? 1.12 : 1.1,
       // Wide windows: low enough that every section shows in the default
       // window without scrolling (the reading column beside them grows to
       // meet them when they are the taller).
-      minHeight: wide ? 96 : 64,
+      minHeight: wide ? 96 : 68,
       onTap: s.onTap,
     );
   }
