@@ -40,11 +40,7 @@ class PrayerDesktop with TrayListener {
     _tray = on;
     try {
       if (on) {
-        await trayManager.setIcon(
-          Platform.isWindows
-              ? 'assets/prayer/tray.ico'
-              : 'assets/prayer/tray.png',
-        );
+        await _setIcon();
         if (!Platform.isLinux) await trayManager.setToolTip(tooltip);
         await _menu();
         if (!_listening) {
@@ -56,6 +52,43 @@ class PrayerDesktop with TrayListener {
       }
     } catch (_) {
       _tray = false;
+    }
+  }
+
+  /// The wordmark alone, in one colour, like the system's own icons: a
+  /// template image on the Mac (the menu bar tints it), dark or light on
+  /// Windows as the taskbar is, light on Linux (its panels are dark).
+  Future<void> _setIcon() async {
+    if (Platform.isMacOS) {
+      await trayManager.setIcon(
+        'assets/prayer/tray_mac.png',
+        isTemplate: true,
+        iconSize: 22,
+      );
+    } else if (Platform.isWindows) {
+      await trayManager.setIcon(
+        await _windowsLightTaskbar()
+            ? 'assets/prayer/tray_light.ico'
+            : 'assets/prayer/tray_dark.ico',
+      );
+    } else {
+      await trayManager.setIcon('assets/prayer/tray_linux.png');
+    }
+  }
+
+  /// Windows: whether the taskbar is light («SystemUsesLightTheme»);
+  /// unknown counts as dark, the older default.
+  static Future<bool> _windowsLightTaskbar() async {
+    try {
+      final r = await Process.run('reg', [
+        'query',
+        r'HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize',
+        '/v',
+        'SystemUsesLightTheme',
+      ]);
+      return RegExp(r'0x0*1\b').hasMatch('${r.stdout}');
+    } catch (_) {
+      return false;
     }
   }
 
