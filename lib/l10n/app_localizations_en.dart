@@ -6704,4 +6704,38 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get adhanPreviewMissing =>
       'The chosen muezzin\'s recording isn\'t on this device yet. Download it from the adhan library first.';
+
+  @override
+  String get settingsGroupDesktop => 'On this computer';
+
+  @override
+  String get desktopKeepRunning => 'Keep running after the window closes';
+
+  @override
+  String desktopKeepRunningHint(String place) {
+    return 'So the adhan and reminders still come with the window closed. Tibyan stays $place.';
+  }
+
+  @override
+  String get desktopPlaceMac => 'in the menu bar';
+
+  @override
+  String get desktopPlaceWindows => 'next to the clock';
+
+  @override
+  String get desktopPlaceLinux => 'in the system tray';
+
+  @override
+  String get desktopCloseAskTitle => 'Keep Tibyan running in the background?';
+
+  @override
+  String desktopCloseAskBody(String place) {
+    return 'You have alerts on, like the adhan or adhkar, and they won\'t come if the app quits. It can keep running $place and open when the computer starts. You can change this in Settings.';
+  }
+
+  @override
+  String get desktopCloseKeep => 'Keep running';
+
+  @override
+  String get desktopCloseQuit => 'Quit';
 }

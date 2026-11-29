@@ -6764,4 +6764,38 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get adhanPreviewMissing =>
       'صوت المؤذن المختار غير محمّل على الجهاز. حمّله من مكتبة الأذان أولًا.';
+
+  @override
+  String get settingsGroupDesktop => 'على الكمبيوتر';
+
+  @override
+  String get desktopKeepRunning => 'البقاء في الخلفية بعد إغلاق النافذة';
+
+  @override
+  String desktopKeepRunningHint(String place) {
+    return 'ليصل الأذان والتذكيرات والنافذة مغلقة. تبقى أيقونة تبيان $place.';
+  }
+
+  @override
+  String get desktopPlaceMac => 'في شريط القوائم أعلى الشاشة';
+
+  @override
+  String get desktopPlaceWindows => 'بجانب الساعة';
+
+  @override
+  String get desktopPlaceLinux => 'في شريط النظام';
+
+  @override
+  String get desktopCloseAskTitle => 'إبقاء تبيان يعمل في الخلفية؟';
+
+  @override
+  String desktopCloseAskBody(String place) {
+    return 'لديك تنبيهات مفعّلة، مثل الأذان أو الأذكار، ولن تصل إذا أُغلق التطبيق تمامًا. يمكن أن يبقى يعمل $place ويبدأ مع تشغيل الجهاز، ويمكنك تغيير ذلك من الإعدادات.';
+  }
+
+  @override
+  String get desktopCloseKeep => 'إبقاؤه في الخلفية';
+
+  @override
+  String get desktopCloseQuit => 'إغلاقه تمامًا';
 }

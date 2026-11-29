@@ -4796,5 +4796,17 @@
   "@homeStartButton": {
     "description": "Home arch before any reading: the capsule button's label; opens the mushaf at Al-Fatiha"
   },
-  "adhanPreviewMissing": "صوت المؤذن المختار غير محمّل على الجهاز. حمّله من مكتبة الأذان أولًا."
+  "adhanPreviewMissing": "صوت المؤذن المختار غير محمّل على الجهاز. حمّله من مكتبة الأذان أولًا.",
+  "settingsGroupDesktop": "على الكمبيوتر",
+  "desktopKeepRunning": "البقاء في الخلفية بعد إغلاق النافذة",
+  "desktopKeepRunningHint": "ليصل الأذان والتذكيرات والنافذة مغلقة. تبقى أيقونة تبيان {place}.",
+  "desktopPlaceMac": "في شريط القوائم أعلى الشاشة",
+  "desktopPlaceWindows": "بجانب الساعة",
+  "desktopPlaceLinux": "في شريط النظام",
+  "desktopCloseAskTitle": "إبقاء تبيان يعمل في الخلفية؟",
+  "desktopCloseAskBody": "لديك تنبيهات مفعّلة، مثل الأذان أو الأذكار، ولن تصل إذا أُغلق التطبيق تمامًا. يمكن أن يبقى يعمل {place} ويبدأ مع تشغيل الجهاز، ويمكنك تغيير ذلك من الإعدادات.",
+  "desktopCloseKeep": "إبقاؤه في الخلفية",
+  "desktopCloseQuit": "إغلاقه تمامًا",
+  "@desktopKeepRunningHint": {"placeholders": {"place": {"type": "String"}}},
+  "@desktopCloseAskBody": {"placeholders": {"place": {"type": "String"}}}
 }

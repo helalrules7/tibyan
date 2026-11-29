@@ -11280,6 +11280,66 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'صوت المؤذن المختار غير محمّل على الجهاز. حمّله من مكتبة الأذان أولًا.'**
   String get adhanPreviewMissing;
+
+  /// No description provided for @settingsGroupDesktop.
+  ///
+  /// In ar, this message translates to:
+  /// **'على الكمبيوتر'**
+  String get settingsGroupDesktop;
+
+  /// No description provided for @desktopKeepRunning.
+  ///
+  /// In ar, this message translates to:
+  /// **'البقاء في الخلفية بعد إغلاق النافذة'**
+  String get desktopKeepRunning;
+
+  /// No description provided for @desktopKeepRunningHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليصل الأذان والتذكيرات والنافذة مغلقة. تبقى أيقونة تبيان {place}.'**
+  String desktopKeepRunningHint(String place);
+
+  /// No description provided for @desktopPlaceMac.
+  ///
+  /// In ar, this message translates to:
+  /// **'في شريط القوائم أعلى الشاشة'**
+  String get desktopPlaceMac;
+
+  /// No description provided for @desktopPlaceWindows.
+  ///
+  /// In ar, this message translates to:
+  /// **'بجانب الساعة'**
+  String get desktopPlaceWindows;
+
+  /// No description provided for @desktopPlaceLinux.
+  ///
+  /// In ar, this message translates to:
+  /// **'في شريط النظام'**
+  String get desktopPlaceLinux;
+
+  /// No description provided for @desktopCloseAskTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إبقاء تبيان يعمل في الخلفية؟'**
+  String get desktopCloseAskTitle;
+
+  /// No description provided for @desktopCloseAskBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'لديك تنبيهات مفعّلة، مثل الأذان أو الأذكار، ولن تصل إذا أُغلق التطبيق تمامًا. يمكن أن يبقى يعمل {place} ويبدأ مع تشغيل الجهاز، ويمكنك تغيير ذلك من الإعدادات.'**
+  String desktopCloseAskBody(String place);
+
+  /// No description provided for @desktopCloseKeep.
+  ///
+  /// In ar, this message translates to:
+  /// **'إبقاؤه في الخلفية'**
+  String get desktopCloseKeep;
+
+  /// No description provided for @desktopCloseQuit.
+  ///
+  /// In ar, this message translates to:
+  /// **'إغلاقه تمامًا'**
+  String get desktopCloseQuit;
 }
 
 class _AppLocalizationsDelegate
