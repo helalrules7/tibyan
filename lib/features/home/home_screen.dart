@@ -238,7 +238,7 @@ class HomeScreen extends ConsumerWidget {
             final grid = _SectionsGrid(
               key: const ValueKey('home-sections'),
               sections: sections,
-              columns: twoColumns ? 4 : 4,
+              columns: 3,
             );
             if (twoColumns) {
               return Align(
@@ -1086,16 +1086,22 @@ class _SectionTile extends StatelessWidget {
   final _Section s;
 
   @override
-  Widget build(BuildContext context) => LookTile(
-    icon: s.icon,
-    title: s.label,
-    hint: s.note,
-    hintLines: 1,
-    // As tall as the sections' tiles always were on a wide window, so the
-    // reading column beside them still ends level with them.
-    minHeight: context.isExpanded ? 160 : 118,
-    onTap: s.onTap,
-  );
+  Widget build(BuildContext context) {
+    final wide = context.isExpanded;
+    return LookTile(
+      icon: s.icon,
+      title: s.label,
+      hint: s.note,
+      hintLines: 1,
+      beside: true,
+      k: wide ? 1 : .78,
+      // Wide windows: low enough that every section shows in the default
+      // window without scrolling (the reading column beside them grows to
+      // meet them when they are the taller).
+      minHeight: wide ? 96 : 64,
+      onTap: s.onTap,
+    );
+  }
 }
 
 /// Elderly mode's home: only the main tasks, as large labelled buttons,

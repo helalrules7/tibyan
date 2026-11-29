@@ -7,7 +7,9 @@ import 'look_kit.dart';
 /// A card of the look: an emblem in the style's medallion (a star in
 /// مخطوطة, a filled tile in هندسي, an arch in ليلي ذهبي), the style's
 /// ornament fading from the corner, the title and, when given, what it
-/// holds. The settings' sections and the home's sections share it.
+/// holds, over a soft shadow. The settings' sections and the home's
+/// sections share it; the home's put the name beside the emblem
+/// ([beside]).
 class LookTile extends StatelessWidget {
   const LookTile({
     super.key,
@@ -20,6 +22,7 @@ class LookTile extends StatelessWidget {
     this.k = 1,
     this.fill = true,
     this.minHeight,
+    this.beside = false,
     this.inkKey,
   });
 
@@ -44,6 +47,9 @@ class LookTile extends StatelessWidget {
   /// At least this tall, the title at the bottom (cards in rows that size
   /// to their tallest, as on the home).
   final double? minHeight;
+
+  /// The name beside the emblem, both centred in the card's height.
+  final bool beside;
 
   /// The key of the tappable area (tests find the card by it).
   final Key? inkKey;
@@ -98,54 +104,59 @@ class LookTile extends StatelessWidget {
     };
     final hint = this.hint;
     final hintSize = large ? 14.0 : 12.0;
-    final body = Column(
-      mainAxisSize: fill ? MainAxisSize.max : MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        emblem,
-        if (minHeight != null) SizedBox(height: 10 * k),
-        if (fill) const Spacer() else SizedBox(height: 14 * k),
-        Text(
-          title,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            fontFamily: arabic ? look.headFont : null,
-            fontWeight: arabic && look.headFont != null
-                ? null
-                : FontWeight.w700,
-            fontSize:
-                ((large ? 20 : 16) +
-                    (arabic && look.headFont != null ? 2 : 0)) *
-                k,
-            height: 1.25,
-            color: look.ink,
-          ),
-        ),
-        if (hint != null) ...[
-          const SizedBox(height: 2),
-          SizedBox(
-            height:
-                MediaQuery.textScalerOf(context).scale(hintSize) *
-                1.35 *
-                hintLines,
-            child: Align(
-              alignment: AlignmentDirectional.topStart,
-              child: Text(
-                hint,
-                maxLines: hintLines,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: hintSize,
-                  height: 1.35,
-                  color: look.sub,
-                ),
-              ),
-            ),
-          ),
-        ],
-      ],
+    final titleText = Text(
+      title,
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(
+        fontFamily: arabic ? look.headFont : null,
+        fontWeight: arabic && look.headFont != null ? null : FontWeight.w700,
+        fontSize:
+            ((large ? 20 : 16) + (arabic && look.headFont != null ? 2 : 0)) * k,
+        height: 1.25,
+        color: look.ink,
+      ),
     );
+    final Widget body = beside
+        ? Row(
+            children: [
+              emblem,
+              SizedBox(width: 10 * k),
+              Expanded(child: titleText),
+            ],
+          )
+        : Column(
+            mainAxisSize: fill ? MainAxisSize.max : MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              emblem,
+              if (minHeight != null) SizedBox(height: 10 * k),
+              if (fill) const Spacer() else SizedBox(height: 14 * k),
+              titleText,
+              if (hint != null) ...[
+                const SizedBox(height: 2),
+                SizedBox(
+                  height:
+                      MediaQuery.textScalerOf(context).scale(hintSize) *
+                      1.35 *
+                      hintLines,
+                  child: Align(
+                    alignment: AlignmentDirectional.topStart,
+                    child: Text(
+                      hint,
+                      maxLines: hintLines,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: hintSize,
+                        height: 1.35,
+                        color: look.sub,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          );
     return Semantics(
       button: true,
       label: hint == null ? title : '$title، $hint',
@@ -153,50 +164,61 @@ class LookTile extends StatelessWidget {
       onTap: onTap,
       child: ConstrainedBox(
         constraints: BoxConstraints(minHeight: minHeight ?? 0),
-        child: Material(
-          color: look.surface,
-          shape: RoundedRectangleBorder(
+        child: DecoratedBox(
+          decoration: BoxDecoration(
             borderRadius: radius,
-            side: BorderSide(
-              color: look.isMakhtuta ? look.gold : look.line,
-              width: look.isMakhtuta ? 1.4 : 1,
-            ),
+            boxShadow: look.cardShadows,
           ),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            key: inkKey,
-            onTap: onTap,
-            child: Stack(
-              children: [
-                PositionedDirectional(
-                  top: -26,
-                  end: -26,
-                  width: 96,
-                  height: 96,
-                  child: ExcludeSemantics(
-                    // The pattern fades out from the corner.
-                    child: ShaderMask(
-                      blendMode: BlendMode.dstIn,
-                      shaderCallback: (rect) => const RadialGradient(
-                        colors: [Colors.white, Colors.transparent],
-                        stops: [.45, 1],
-                      ).createShader(rect),
-                      child: ClipRect(child: CustomPaint(painter: ornament)),
+          child: Material(
+            color: look.surface,
+            shape: RoundedRectangleBorder(
+              borderRadius: radius,
+              side: BorderSide(
+                color: look.isMakhtuta ? look.gold : look.line,
+                width: look.isMakhtuta ? 1.4 : 1,
+              ),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              key: inkKey,
+              onTap: onTap,
+              child: Stack(
+                alignment: beside
+                    ? AlignmentDirectional.centerStart
+                    : AlignmentDirectional.topStart,
+                children: [
+                  PositionedDirectional(
+                    top: -26,
+                    end: -26,
+                    width: 96,
+                    height: 96,
+                    child: ExcludeSemantics(
+                      // The pattern fades out from the corner.
+                      child: ShaderMask(
+                        blendMode: BlendMode.dstIn,
+                        shaderCallback: (rect) => const RadialGradient(
+                          colors: [Colors.white, Colors.transparent],
+                          stops: [.45, 1],
+                        ).createShader(rect),
+                        child: ClipRect(child: CustomPaint(painter: ornament)),
+                      ),
                     ),
                   ),
-                ),
-                if (look.isMakhtuta)
-                  const PositionedDirectional(
-                    start: 0,
-                    end: 0,
-                    bottom: 0,
-                    child: ExcludeSemantics(child: TazhibBand(height: 6)),
+                  if (look.isMakhtuta)
+                    const PositionedDirectional(
+                      start: 0,
+                      end: 0,
+                      bottom: 0,
+                      child: ExcludeSemantics(child: TazhibBand(height: 6)),
+                    ),
+                  Padding(
+                    padding: beside
+                        ? EdgeInsets.all(10 * k)
+                        : EdgeInsets.fromLTRB(14 * k, 14 * k, 14 * k, 12 * k),
+                    child: body,
                   ),
-                Padding(
-                  padding: EdgeInsets.fromLTRB(14 * k, 14 * k, 14 * k, 12 * k),
-                  child: body,
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
