@@ -117,9 +117,10 @@ class AppDelegate: FlutterAppDelegate {
     }
   }
 
-  // As on any Mac app: closing the window keeps the app running (and a
-  // recitation playing); a click on the Dock icon brings the window back,
-  // and ⌘Q quits. Dart hides the window on close (desktop_window.dart).
+  // Closing the window never ends the app here: Dart decides
+  // (lib/features/settings/desktop_background.dart): hide it (in the Dock,
+  // or off the Dock in the menu bar) or quit. A click on the Dock icon
+  // brings the window back, and ⌘Q quits.
   override func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
     return false
   }
@@ -128,9 +129,16 @@ class AppDelegate: FlutterAppDelegate {
     _ sender: NSApplication, hasVisibleWindows flag: Bool
   ) -> Bool {
     if !flag {
+      // Kept running in the menu bar (off the Dock): opened again from
+      // Finder, Launchpad or Spotlight, the Dock icon comes back with the
+      // window.
+      if sender.activationPolicy() != .regular {
+        sender.setActivationPolicy(.regular)
+      }
       for window in sender.windows where window is MainFlutterWindow {
         window.makeKeyAndOrderFront(self)
       }
+      sender.activate(ignoringOtherApps: true)
     }
     return true
   }
