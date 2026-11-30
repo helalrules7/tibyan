@@ -20,7 +20,7 @@ import '../../l10n/app_localizations.dart';
 import 'zellige.dart';
 
 /// The pictures' version: a change to the art draws them all again.
-const widgetArtVersion = 3;
+const widgetArtVersion = 4;
 
 /// What a picture is drawn for. [actionsDone]: the shortcuts with today's
 /// portion marked read. [prayer]: «الصلاة القادمة».
@@ -609,14 +609,14 @@ class _Builder {
     _taps['button'] = Offset.zero & size;
   }
 
-  /// The misbaha: the star is the bead (a tap counts), the count large
-  /// beside it, the dhikr in the mushaf's face.
+  /// The misbaha: the star is the bead, the count large beside it, the
+  /// dhikr in the mushaf's face. A touch anywhere on it counts.
   void _tasbih() {
+    _taps['count'] = Offset.zero & size;
     if (small) {
       _band(60);
       final bead = _star(Offset(size.width / 2, 30), 21);
       _put(bead, Icon(Icons.add_rounded, size: 20, color: goldText));
-      _taps['count'] = bead.inflate(6);
       _slots.add(
         WidgetSlot(
           'count',
@@ -645,7 +645,6 @@ class _Builder {
     final p = _panel(120);
     final bead = _star(p.center, 36);
     _put(bead, Icon(Icons.add_rounded, size: 30, color: goldText));
-    _taps['count'] = p;
     _text(_at(20, 14, 200, 16), l.sectionTasbih, 11, goldText);
     _slots.add(
       WidgetSlot(

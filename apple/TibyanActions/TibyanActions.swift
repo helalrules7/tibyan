@@ -318,12 +318,12 @@ struct TasbihView: View {
     if let spec = LookSpec.load(
       face: "tasbih", shape: family == .systemSmall ? .small : .medium, variant: entry.variant)
     {
+      // The spec's `count` is the whole picture: a touch anywhere counts.
       LookCanvas(
         spec: spec,
         texts: ["dhikr": entry.dhikr, "count": entry.stage ?? digits(entry.count)],
         taps: ["count": .intent(CountTasbihIntent())]
       )
-      .widgetURL(URL(string: "tibyan://action/tasbih?homeWidget"))
       .containerBackground(for: .widget) { LookGround(spec: spec) }
     } else {
       HStack(spacing: 10) {

@@ -92,6 +92,16 @@ void main() {
         containsAll(['num', 'surah', 'text']),
       );
     }
+    // The misbaha counts wherever it is touched, in both shapes.
+    for (final shape in widgetShapesFor(WidgetFace.tasbih)) {
+      final tasbih = buildWidgetArt(
+        WidgetFace.tasbih,
+        shape,
+        widgetLook(InterfaceStyle.layli, ThemeModeId.light),
+        ar,
+      );
+      expect(tasbih.taps, {'count': Offset.zero & shape.size});
+    }
     expect(widgetShapesFor(WidgetFace.verse), contains(WidgetShape.large));
     expect(
       widgetShapesFor(WidgetFace.tasbih),
