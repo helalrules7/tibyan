@@ -300,7 +300,13 @@ final watchCountsProvider = Provider<void>((ref) {
   Future<void> absorb({bool always = false}) async {
     final c = ref.read(tasbihCounterProvider.notifier);
     final added = await c.absorbPending() > 0;
-    if ((added || always) && ref.mounted) await c.syncWidget();
+    if (!(added || always) || !ref.mounted) return;
+    try {
+      await c.syncWidget();
+    } on Object {
+      // No log to read yet (the database not open): the widget gets the
+      // dhikr with the next count.
+    }
   }
 
   final sub = ref
