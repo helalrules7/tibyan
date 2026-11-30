@@ -61,7 +61,7 @@ class TasbihWidgetProvider : AsyncWidgetProvider() {
                   "dhikr" to dhikrSlot(written),
                   "count" to (stage ?: if (ar) arabicDigits(count) else "$count"),
               ),
-          ) { if (it == WidgetLooks.Shape.small) R.layout.wl_foot_full else R.layout.wl_side_end }
+          ) { if (it == WidgetLooks.Shape.small) R.layout.wl_head_full else R.layout.wl_side_end }
       if (look != null) {
         look.views.setOnClickPendingIntent(R.id.wl_main, open)
         look.views.setOnClickPendingIntent(R.id.wl_button, countIntent)

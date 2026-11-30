@@ -51,7 +51,7 @@ class VerseWidgetProvider : AsyncWidgetProvider() {
                   "surah" to widgetData.getString("vod_surah_$day", null),
                   "num" to widgetData.getString("vod_num_$day", null),
               ),
-          ) { if (it == WidgetLooks.Shape.small) R.layout.wl_foot_full else R.layout.wl_foot_end }
+          ) { if (it == WidgetLooks.Shape.medium) R.layout.wl_foot_end else R.layout.wl_foot_full }
       if (look != null) {
         val open = open(context, uri ?: "tibyan://action/continue?homeWidget")
         look.views.setOnClickPendingIntent(R.id.wl_main, open)

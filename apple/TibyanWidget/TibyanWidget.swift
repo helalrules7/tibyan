@@ -102,6 +102,8 @@ struct KhatmaWidgetView: View {
             "portion": entry.portion,
             "day": entry.dayOf.isEmpty ? entry.reference : entry.dayOf,
             "bar": entry.share.map { "\($0)" } ?? "",
+            "ring": entry.share.map { "\($0)" } ?? "",
+            "pct": entry.share.map { WidgetStore.percent($0) } ?? "",
           ],
           taps: family == .systemSmall ? [:] : entry.url.map { ["button": .link($0)] } ?? [:]
         )
@@ -253,8 +255,14 @@ struct VerseWidgetView: View {
       .containerBackground(.clear, for: .widget)
     #endif
     default:
-      if let spec = LookSpec.load(
-        face: "verse", shape: family == .systemMedium ? .medium : .small, variant: entry.variant)
+      // The large verse has its own picture (drawn since the Zellige
+      // widgets); until the app draws it, the small one, scaled.
+      if let spec = family == .systemLarge
+        ? (LookSpec.load(face: "verse", shape: .large, variant: entry.variant)
+          ?? LookSpec.load(face: "verse", shape: .small, variant: entry.variant))
+        : LookSpec.load(
+          face: "verse", shape: family == .systemMedium ? .medium : .small,
+          variant: entry.variant)
       {
         LookCanvas(
           spec: spec,

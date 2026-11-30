@@ -34,7 +34,7 @@ import java.io.File
  * keeps its plain layout.
  */
 object WidgetLooks {
-  enum class Shape { small, medium }
+  enum class Shape { small, medium, large }
 
   /** A widget ready to show: its views and what it was built for. */
   class Look(val views: RemoteViews, val shape: Shape)
@@ -50,12 +50,17 @@ object WidgetLooks {
     return "${style}_$mode"
   }
 
-  /** The nearer of the two shapes drawn, by the widget's size now. */
-  fun shape(manager: AppWidgetManager, id: Int): Shape {
+  /**
+   * The nearest shape drawn, by the widget's size now: the large one only
+   * for the verse (`face`), when it is about 4×4.
+   */
+  fun shape(manager: AppWidgetManager, id: Int, face: String = ""): Shape {
     val o = manager.getAppWidgetOptions(id)
     val w = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0)
     val h = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0)
-    return if (w <= 0 || h <= 0 || w.toFloat() / h >= 1.5f) Shape.medium else Shape.small
+    if (w <= 0 || h <= 0 || w.toFloat() / h >= 1.5f) return Shape.medium
+    if (face == "verse" && w >= 250 && h >= 220) return Shape.large
+    return Shape.small
   }
 
   /**
@@ -72,7 +77,7 @@ object WidgetLooks {
       texts: Map<String, String?>,
       layout: (Shape) -> Int,
   ): Look? {
-    val shape = shape(manager, id)
+    val shape = shape(manager, id, face)
     val spec = spec(data, face, shape, variant(data, id)) ?: return null
     val picture = draw(context, spec, texts) ?: return null
     // Whole and unstretched in a widget of another shape; the taps move
@@ -173,6 +178,10 @@ object WidgetLooks {
           ((s.optDouble("x") + s.optDouble("w")) * w).toFloat(),
           ((s.optDouble("y") + s.optDouble("h")) * h).toFloat(),
       )
+      if (id == "ring") {
+        ring(canvas, r, text.toFloatOrNull() ?: 0f, color(s.optString("color")), color(s.optString("track")))
+        continue
+      }
       if (id == "bar") {
         bar(
             canvas,
@@ -219,6 +228,23 @@ object WidgetLooks {
     val done = r.width() * v
     val part = if (rtl) RectF(r.right - done, r.top, r.right, r.bottom) else RectF(r.left, r.top, r.left + done, r.bottom)
     canvas.drawRoundRect(part, radius, radius, p)
+  }
+
+  /** A progress ring in [r]: its track, then [value] (0 … 1) from the top. */
+  private fun ring(canvas: Canvas, r: RectF, value: Float, fill: Int, track: Int) {
+    val width = r.width() * 0.055f
+    val box = RectF(r).apply { inset(width / 2, width / 2) }
+    val p = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+      style = Paint.Style.STROKE
+      strokeWidth = width
+      strokeCap = Paint.Cap.ROUND
+      color = track
+    }
+    canvas.drawOval(box, p)
+    val v = value.coerceIn(0f, 1f)
+    if (v <= 0f) return
+    p.color = fill
+    canvas.drawArc(box, -90f, 360f * v, false, p)
   }
 
   /** [text] in [r], shrunk from [size] toward [min] until it fits. */

@@ -339,6 +339,7 @@ class _Builder {
       DecoratedBox(
         decoration: BoxDecoration(
           shape: BoxShape.circle,
+          color: face0,
           border: Border.all(color: gold, width: 1),
         ),
         child: Icon(
@@ -419,30 +420,40 @@ class _Builder {
         );
       case WidgetShape.medium:
         final p = _panel(120);
-        final star = _star(p.center, 36);
+        final star = _star(Offset(p.center.dx, 70), 34);
         _slots.add(
           WidgetSlot(
             'num',
-            Rect.fromLTWH(star.left, star.center.dy - 17, star.width, 26),
-            size: 22,
+            Rect.fromLTWH(star.left, star.center.dy - 16, star.width, 24),
+            size: 21,
             weight: 700,
             color: goldText,
             center: true,
           ),
         );
         _text(
-          Rect.fromLTWH(star.left, star.center.dy + 8, star.width, 14),
+          Rect.fromLTWH(star.left, star.center.dy + 7, star.width, 14),
           l.widgetAyahWord,
           10,
           sub,
           weight: FontWeight.w400,
           align: TextAlign.center,
         );
+        // Under the star, at the bottom of the panel: where Android's tap
+        // for it is (wl_foot_end).
+        final button = _play(
+          Rect.fromCenter(
+            center: Offset(p.center.dx, 142),
+            width: 30,
+            height: 30,
+          ),
+        );
+        _taps['button'] = button;
         _text(_at(20, 14, 200, 16), l.verseOfDayTitle, 11, goldText);
         _slots.add(
           WidgetSlot(
             'text',
-            _at(20, 34, size.width - 160, 96),
+            _at(20, 34, size.width - 160, 94),
             quran: true,
             size: 18,
             min: 10,
@@ -450,12 +461,10 @@ class _Builder {
             lines: 3,
           ),
         );
-        final button = _play(_at(size.width - 140 - 30, 128, 30, 30));
-        _taps['button'] = button;
         _slots.add(
           WidgetSlot(
             'surah',
-            _at(20, 134, size.width - 200, 18),
+            _at(20, 136, size.width - 160, 18),
             size: 12,
             color: sub,
           ),

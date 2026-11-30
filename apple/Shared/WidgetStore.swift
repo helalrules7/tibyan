@@ -108,7 +108,7 @@ struct WidgetLookIntent: WidgetConfigurationIntent {
 }
 
 enum LookShape: String {
-  case small, medium
+  case small, medium, large
 }
 
 struct LookSlot {
@@ -199,6 +199,18 @@ extension WidgetStore {
   }
 }
 
+extension WidgetStore {
+  /// The khatma's [share] (0 … 1) as its star shows it: «٤٨٪» or «48%».
+  static func percent(_ share: Double) -> String {
+    let n = Int((Swift.min(1, Swift.max(0, share)) * 100).rounded(.down))
+    guard isArabic else { return "\(n)%" }
+    let digits = String(n).map { c -> Character in
+      Character(UnicodeScalar(0x0660 + Int(String(c))!)!)
+    }
+    return String(digits) + "٪"
+  }
+}
+
 extension Color {
   /// `#AARRGGBB`, as the app writes colours.
   init(hex: String?) {
@@ -216,8 +228,8 @@ enum LookTap {
   case intent(any AppIntent)
 }
 
-/// The picture with the day's [texts] laid into its slots (`bar`: the
-/// progress, 0 … 1, as text) and [taps] over its buttons.
+/// The picture with the day's [texts] laid into its slots (`bar`, `ring`:
+/// the progress, 0 … 1, as text) and [taps] over its buttons.
 struct LookCanvas: View {
   let spec: LookSpec
   let texts: [String: String]
@@ -256,7 +268,20 @@ struct LookCanvas: View {
   @ViewBuilder private func slot(_ s: LookSlot, _ t: String, w: CGFloat, h: CGFloat) -> some View {
     let frame = CGRect(
       x: s.rect.minX * w, y: s.rect.minY * h, width: s.rect.width * w, height: s.rect.height * h)
-    if s.id == "bar" {
+    if s.id == "ring" {
+      // The wird's share around its star, from the top.
+      let v = CGFloat(Double(t) ?? 0).clamped
+      let line = frame.width * 0.055
+      ZStack {
+        Circle().stroke(s.track ?? .clear, lineWidth: line)
+        Circle().trim(from: 0, to: v)
+          .stroke(s.color, style: StrokeStyle(lineWidth: line, lineCap: .round))
+          .rotationEffect(.degrees(-90))
+      }
+      .padding(line / 2)
+      .frame(width: frame.width, height: frame.height)
+      .position(x: frame.midX, y: frame.midY)
+    } else if s.id == "bar" {
       let v = CGFloat(Double(t) ?? 0).clamped
       ZStack(alignment: spec.rtl ? .trailing : .leading) {
         Capsule().fill(s.track ?? .clear)
