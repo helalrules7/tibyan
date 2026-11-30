@@ -22,7 +22,7 @@ import '../prayer/presentation/adhan_scene.dart';
 import 'zellige.dart';
 
 /// The pictures' version: a change to the art draws them all again.
-const widgetArtVersion = 4;
+const widgetArtVersion = 5;
 
 /// What a picture is drawn for. [actionsDone]: the shortcuts with today's
 /// portion marked read. [prayer]: «الصلاة القادمة».

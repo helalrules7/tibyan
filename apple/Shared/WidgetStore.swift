@@ -307,8 +307,10 @@ struct LookCanvas: View {
           .multilineTextAlignment(textAlign(s))
           .lineLimit(1)
           .minimumScaleFactor(max(0.3, s.min / max(s.size, 0.001)))
-          // The app's digits: «١:١٢:٠٥» in Arabic.
-          .environment(\.locale, Locale(identifier: WidgetStore.isArabic ? "ar" : "en"))
+          // The app's digits: «١:١٢:٠٥» in Arabic, whatever the system's
+          // numbers are.
+          .environment(
+            \.locale, Locale(identifier: WidgetStore.isArabic ? "ar@numbers=arab" : "en"))
           .modifier(SkyShadow(on: s.shadow))
           .frame(width: frame.width, height: frame.height, alignment: frameAlign(s))
           .position(x: frame.midX, y: frame.midY)
