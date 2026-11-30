@@ -268,7 +268,24 @@ struct LookCanvas: View {
   @ViewBuilder private func slot(_ s: LookSlot, _ t: String, w: CGFloat, h: CGFloat) -> some View {
     let frame = CGRect(
       x: s.rect.minX * w, y: s.rect.minY * h, width: s.rect.width * w, height: s.rect.height * h)
-    if s.id == "ring" {
+    if s.id == "countdown" {
+      // «الصلاة القادمة»: the time to the adhan (its epoch ms), run by the
+      // system.
+      if let ms = Double(t) {
+        let size = s.size * h
+        let name = WidgetStore.font("wl_font_ui")
+        Text(Date(timeIntervalSince1970: ms / 1000), style: .timer)
+          .font(name.map { Font.custom($0, fixedSize: size) } ?? .system(size: size))
+          .fontWeight(.bold)
+          .monospacedDigit()
+          .foregroundColor(s.color)
+          .multilineTextAlignment(.center)
+          .lineLimit(1)
+          .minimumScaleFactor(max(0.3, s.min / max(s.size, 0.001)))
+          .frame(width: frame.width, height: frame.height)
+          .position(x: frame.midX, y: frame.midY)
+      }
+    } else if s.id == "ring" {
       // The wird's share around its star, from the top.
       let v = CGFloat(Double(t) ?? 0).clamped
       let line = frame.width * 0.055

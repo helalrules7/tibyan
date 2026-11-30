@@ -153,6 +153,7 @@ struct TibyanWidgets: WidgetBundle {
   var body: some Widget {
     TibyanWidget()
     TibyanVerseWidget()
+    TibyanPrayerWidget()
   }
 }
 
@@ -331,5 +332,125 @@ struct TibyanVerseWidget: Widget {
     .configurationDisplayName("آية اليوم")
     .description("آية من القرآن كل يوم")
     .supportedFamilies(verseFamilies)
+  }
+}
+
+// MARK: - «الصلاة القادمة»
+//
+// The app writes the coming days' five prayers at the reader's city
+// (lib/features/prayer/services/prayer_widget_feed.dart): `pt_days`, and
+// for each `pt_<day>` = [{"n": name, "t": epoch ms, "s": "٢:٣٥ م"}], with
+// `pt_adhan` («الأذان %@») and `pt_setup` (no city yet). The widget picks
+// the next prayer by the clock, with an entry as each one comes, and the
+// system runs the countdown.
+
+struct PrayerTime {
+  let name: String
+  let at: Date
+  let shown: String
+}
+
+struct PrayerEntry: TimelineEntry {
+  let date: Date
+  let next: PrayerTime?
+  let rest: [PrayerTime]
+  var variant = "handasi_light"
+}
+
+private func prayerTimes() -> [PrayerTime] {
+  let data = WidgetStore.defaults
+  var out: [PrayerTime] = []
+  for day in (data?.string(forKey: "pt_days") ?? "").split(separator: ",") {
+    guard let raw = data?.string(forKey: "pt_\(day)"),
+      let list = try? JSONSerialization.jsonObject(with: Data(raw.utf8)) as? [[String: Any]]
+    else { continue }
+    for p in list {
+      guard let name = p["n"] as? String, let t = p["t"] as? Double else { continue }
+      out.append(
+        PrayerTime(name: name, at: Date(timeIntervalSince1970: t / 1000), shown: p["s"] as? String ?? ""))
+    }
+  }
+  return out.sorted { $0.at < $1.at }
+}
+
+private func prayerEntry(at date: Date, _ all: [PrayerTime], variant: String) -> PrayerEntry {
+  let coming = all.filter { $0.at > date }
+  return PrayerEntry(
+    date: date, next: coming.first, rest: Array(coming.dropFirst().prefix(2)), variant: variant)
+}
+
+struct PrayerProvider: AppIntentTimelineProvider {
+  func placeholder(in context: Context) -> PrayerEntry {
+    PrayerEntry(date: Date(), next: nil, rest: [])
+  }
+
+  func snapshot(for configuration: WidgetLookIntent, in context: Context) async -> PrayerEntry {
+    prayerEntry(at: Date(), prayerTimes(), variant: configuration.variant)
+  }
+
+  func timeline(for configuration: WidgetLookIntent, in context: Context) async -> Timeline<PrayerEntry> {
+    let now = Date()
+    let all = prayerTimes()
+    var entries = [prayerEntry(at: now, all, variant: configuration.variant)]
+    // As each prayer comes, the next one; for about a day and a half.
+    for p in all where p.at > now && p.at < now.addingTimeInterval(36 * 3600) {
+      entries.append(prayerEntry(at: p.at, all, variant: configuration.variant))
+    }
+    return Timeline(entries: entries, policy: .atEnd)
+  }
+}
+
+struct PrayerWidgetView: View {
+  var entry: PrayerEntry
+  @Environment(\.widgetFamily) private var family
+
+  var body: some View {
+    let data = WidgetStore.defaults
+    let url = URL(string: "tibyan://prayer?homeWidget")
+    let name =
+      entry.next?.name
+      ?? data?.string(forKey: "pt_setup") ?? WidgetStore.text("اختر المدينة", "Choose your city")
+    if let spec = LookSpec.load(
+      face: "prayer", shape: family == .systemMedium ? .medium : .small, variant: entry.variant)
+    {
+      let adhan = data?.string(forKey: "pt_adhan") ?? "%@"
+      LookCanvas(
+        spec: spec,
+        texts: [
+          "prayer": name,
+          "adhan": entry.next.map { adhan.replacingOccurrences(of: "%@", with: $0.shown) } ?? "",
+          "countdown": entry.next.map { "\($0.at.timeIntervalSince1970 * 1000)" } ?? "",
+          "rest": entry.rest.map { "\($0.name) \($0.shown)" }.joined(separator: "   "),
+        ]
+      )
+      .widgetURL(url)
+      .containerBackground(for: .widget) { LookGround(spec: spec) }
+    } else {
+      VStack(spacing: 4) {
+        Text(name).font(.title3.bold()).lineLimit(1)
+        if let next = entry.next {
+          Text(next.at, style: .timer).font(.headline).monospacedDigit()
+        }
+      }
+      .widgetURL(url)
+      .containerBackground(.clear, for: .widget)
+    }
+  }
+}
+
+struct TibyanPrayerWidget: Widget {
+  // Must match PluginHomeWidgetSync.iosPrayerKind.
+  let kind = "TibyanPrayerWidget"
+
+  var body: some WidgetConfiguration {
+    AppIntentConfiguration(kind: kind, intent: WidgetLookIntent.self, provider: PrayerProvider()) {
+      entry in
+      PrayerWidgetView(entry: entry)
+        .environment(\.layoutDirection, WidgetStore.direction)
+    }
+    .contentMarginsDisabled()
+    .configurationDisplayName("الصلاة القادمة")
+    .description("الصلاة القادمة وعدّ تنازلي لأذانها")
+    .supportedFamilies([.systemSmall, .systemMedium])
   }
 }
