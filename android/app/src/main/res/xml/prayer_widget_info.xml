@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- «الصلاة القادمة»: the app writes the coming days' prayers; the widget
-     moves to the next one at each adhan (an alarm), and half-hourly besides. -->
+     moves to the next one at each adhan (an alarm), and half-hourly besides.
+     No look to choose: the adhan scene has the sky's own colours. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:description="@string/prayer_widget_description"
     android:initialLayout="@layout/prayer_widget"
@@ -10,6 +11,4 @@
     android:targetCellWidth="2"
     android:targetCellHeight="2"
     android:updatePeriodMillis="1800000"
-    android:configure="app.tibyan.tibyan.WidgetConfigureActivity"
-    android:widgetFeatures="reconfigurable|configuration_optional"
     android:widgetCategory="home_screen" />

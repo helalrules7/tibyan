@@ -120,7 +120,11 @@ struct LookSlot {
   let color: Color
   let track: Color?
   let center: Bool
+  /// Set to the far side from the reading start.
+  let end: Bool
   let lines: Int
+  /// A soft shadow under words over a sky («الصلاة القادمة»).
+  let shadow: Bool
 }
 
 struct LookSpec {
@@ -156,7 +160,9 @@ struct LookSpec {
           color: Color(hex: s["color"] as? String),
           track: (s["track"] as? String).map { Color(hex: $0) },
           center: (s["align"] as? String) == "center",
-          lines: s["lines"] as? Int ?? 1)
+          end: (s["align"] as? String) == "end",
+          lines: s["lines"] as? Int ?? 1,
+          shadow: s["shadow"] as? Bool ?? false)
       }
       var taps: [String: CGRect] = [:]
       for (k, v) in json["taps"] as? [String: [Double]] ?? [:] where v.count == 4 {
@@ -222,10 +228,21 @@ extension Color {
   }
 }
 
-/// A tap target over a part of the picture.
+/// A tap target over a part of the picture. [link] is for medium and
+/// large widgets; a small widget takes no Link (only its one widget URL),
+/// so its own buttons [open] their link through an intent.
 enum LookTap {
   case link(URL)
+  case open(URL)
   case intent(any AppIntent)
+}
+
+/// A tap that does nothing, so it does not fall through to the widget's
+/// link (a shortcut with nothing to do now).
+struct NothingIntent: AppIntent {
+  static var title: LocalizedStringResource = "Nothing"
+  static var isDiscoverable = false
+  func perform() async throws -> some IntentResult { .result() }
 }
 
 /// The picture with the day's [texts] laid into its slots (`bar`, `ring`:
@@ -261,6 +278,14 @@ struct LookCanvas: View {
     let area = Color.clear.contentShape(Rectangle())
     switch tap {
     case .link(let url): Link(destination: url) { area }
+    case .open(let url):
+      // iOS 18 and macOS 15 open a link from a button in any widget;
+      // before them a small widget's buttons fall back to its own link.
+      if #available(iOS 18, macOS 15, *) {
+        Button(intent: OpenURLIntent(url)) { area }.buttonStyle(.plain)
+      } else {
+        Link(destination: url) { area }
+      }
     case .intent(let intent): Button(intent: intent) { area }.buttonStyle(.plain)
     }
   }
@@ -279,10 +304,13 @@ struct LookCanvas: View {
           .fontWeight(.bold)
           .monospacedDigit()
           .foregroundColor(s.color)
-          .multilineTextAlignment(.center)
+          .multilineTextAlignment(textAlign(s))
           .lineLimit(1)
           .minimumScaleFactor(max(0.3, s.min / max(s.size, 0.001)))
-          .frame(width: frame.width, height: frame.height)
+          // The app's digits: «١:١٢:٠٥» in Arabic.
+          .environment(\.locale, Locale(identifier: WidgetStore.isArabic ? "ar" : "en"))
+          .modifier(SkyShadow(on: s.shadow))
+          .frame(width: frame.width, height: frame.height, alignment: frameAlign(s))
           .position(x: frame.midX, y: frame.midY)
       }
     } else if s.id == "ring" {
@@ -309,18 +337,55 @@ struct LookCanvas: View {
     } else {
       let size = s.size * h
       let name = WidgetStore.font(s.quran ? "wl_font_quran" : "wl_font_ui")
-      Text(t)
+      styled(t)
         .font(name.map { Font.custom($0, fixedSize: size) } ?? .system(size: size))
         .fontWeight(s.weight >= 700 ? .bold : s.weight >= 600 ? .semibold : .regular)
         .foregroundColor(s.color)
-        .multilineTextAlignment(s.center ? .center : .leading)
+        .multilineTextAlignment(textAlign(s))
         .lineLimit(s.lines)
         .minimumScaleFactor(max(0.3, s.min / max(s.size, 0.001)))
+        .modifier(SkyShadow(on: s.shadow))
         .environment(\.layoutDirection, spec.rtl ? .rightToLeft : .leftToRight)
-        .frame(
-          width: frame.width, height: frame.height,
-          alignment: s.center ? .center : (spec.rtl ? .trailing : .leading))
+        .frame(width: frame.width, height: frame.height, alignment: frameAlign(s))
         .position(x: frame.midX, y: frame.midY)
+    }
+  }
+}
+
+extension LookCanvas {
+  /// The slot's side as drawn (the frame's own direction follows the
+  /// reading side).
+  fileprivate func frameAlign(_ s: LookSlot) -> Alignment {
+    if s.center { return .center }
+    // The start is the right in Arabic; `end` is the other side.
+    return (spec.rtl != s.end) ? .trailing : .leading
+  }
+
+  fileprivate func textAlign(_ s: LookSlot) -> TextAlignment {
+    s.center ? .center : (s.end ? .trailing : .leading)
+  }
+
+  /// [t] with its `**…**` parts bold (the names among the prayers after
+  /// the next).
+  fileprivate func styled(_ t: String) -> Text {
+    let parts = t.components(separatedBy: "**")
+    guard parts.count > 1 else { return Text(t) }
+    var out = Text("")
+    for (i, p) in parts.enumerated() where !p.isEmpty {
+      out = out + (i % 2 == 1 ? Text(p).bold() : Text(p))
+    }
+    return out
+  }
+}
+
+/// The home card's soft shadow under words over a sky.
+private struct SkyShadow: ViewModifier {
+  let on: Bool
+  func body(content: Content) -> some View {
+    if on {
+      content.shadow(color: Color.black.opacity(0.35), radius: 7, x: 0, y: 2)
+    } else {
+      content
     }
   }
 }

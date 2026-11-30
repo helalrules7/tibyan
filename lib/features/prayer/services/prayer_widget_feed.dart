@@ -11,7 +11,8 @@ const prayerWidgetDays = 4;
 
 /// «الصلاة القادمة»'s entries for the home screen widget:
 /// - `pt_<yyyy-MM-dd>`: the five prayers of that day (at the place) as
-///   `[{"n": name, "t": epoch ms, "s": "٢:٣٥ م"}]`;
+///   `[{"k": "asr", "n": name, "t": epoch ms, "s": "٢:٣٥ م"}]`, `k` naming
+///   the scene's picture (widget_art.dart, prayerArtKey);
 /// - `pt_days`: those days, in order (the widget reads only these);
 /// - `pt_place`: the city; `pt_label`, `pt_adhan` («الأذان %@»), `pt_setup`
 ///   (no city yet: what to do), in the app's language.
@@ -43,6 +44,7 @@ Map<String, String> prayerWidgetEntries(
     out['pt_$key'] = jsonEncode([
       for (final p in obligatoryPrayers)
         {
+          'k': p.name,
           'n': prayerName(l, p),
           't': day[p].millisecondsSinceEpoch,
           's': formatPrayerTime(l, day[p], place),

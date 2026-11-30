@@ -19,13 +19,15 @@ import org.json.JSONArray
 /**
  * «الصلاة القادمة»: the next prayer and a countdown to its adhan. The app
  * writes the coming days' prayers at the reader's city
- * (prayer_widget_feed.dart: `pt_days`, `pt_<day>` = [{n, t, s}], `pt_adhan`,
- * `pt_setup`). The widget picks the next one by the clock, the system runs
- * the countdown (a Chronometer over the picture's star), and an alarm draws
- * it again as each prayer comes.
+ * (prayer_widget_feed.dart: `pt_days`, `pt_<day>` = [{k, n, t, s}],
+ * `pt_adhan`, `pt_setup`). The widget picks the next one by the clock and
+ * shows the adhan screen's scene before it (`wl_prayer_<shape>_<k>`,
+ * widget_art.dart buildPrayerArt, the same in every look); the system runs
+ * the countdown (a Chronometer over the picture), and an alarm draws it
+ * again as each prayer comes.
  */
 class PrayerWidgetProvider : AsyncWidgetProvider() {
-  private class Prayer(val name: String, val at: Long, val shown: String)
+  private class Prayer(val kind: String, val name: String, val at: Long, val shown: String)
 
   private fun prayers(data: SharedPreferences): List<Prayer> {
     val out = mutableListOf<Prayer>()
@@ -35,7 +37,7 @@ class PrayerWidgetProvider : AsyncWidgetProvider() {
         val list = JSONArray(raw)
         for (i in 0 until list.length()) {
           val p = list.getJSONObject(i)
-          out += Prayer(p.optString("n"), p.optLong("t"), p.optString("s"))
+          out += Prayer(p.optString("k", "isha"), p.optString("n"), p.optLong("t"), p.optString("s"))
         }
       } catch (_: Exception) {
         // A day written by another version: skipped.
@@ -58,7 +60,10 @@ class PrayerWidgetProvider : AsyncWidgetProvider() {
             ?: widgetData.getString("pt_setup", null)
             ?: context.inAppLanguage(widgetData).getString(R.string.prayer_widget_setup)
     val adhan = next?.let { (widgetData.getString("pt_adhan", null) ?: "%@").replace("%@", it.shown) }
-    val rest = coming.drop(1).take(2).joinToString("   ") { "${it.name} ${it.shown}" }
+    // The names bold, as on the home card.
+    val rest = coming.drop(1).take(2).joinToString("   ") { "**${it.name}** ${it.shown}" }
+    // The scene before the next prayer; without a city, the night's.
+    val scene = next?.kind ?: "isha"
     val open =
         HomeWidgetLaunchIntent.getActivity(context, MainActivity::class.java, Uri.parse("tibyan://prayer?homeWidget"))
 
@@ -71,6 +76,7 @@ class PrayerWidgetProvider : AsyncWidgetProvider() {
               id,
               "prayer",
               mapOf("prayer" to name, "adhan" to adhan, "rest" to rest),
+              look = scene,
           ) { if (it == WidgetLooks.Shape.medium) R.layout.wl_prayer_medium else R.layout.wl_prayer_small }
       val views: RemoteViews
       val timer: Int
@@ -79,9 +85,9 @@ class PrayerWidgetProvider : AsyncWidgetProvider() {
         timer = R.id.wl_timer
         views.setOnClickPendingIntent(R.id.wl_root, open)
         views.setOnClickPendingIntent(R.id.wl_main, open)
-        // The countdown in the star: the slot's colour, and its size (a share
-        // of the picture's height) at the size the picture is shown.
-        WidgetLooks.slotStyle(widgetData, appWidgetManager, id, "prayer", "countdown")?.let { (color, size) ->
+        // The countdown: the slot's colour, and its size (a share of the
+        // picture's height) at the size the picture is shown.
+        WidgetLooks.slotStyle(widgetData, appWidgetManager, id, "prayer", "countdown", scene)?.let { (color, size) ->
           val o = appWidgetManager.getAppWidgetOptions(id)
           val h = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0).toFloat()
           val w = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0).toFloat()

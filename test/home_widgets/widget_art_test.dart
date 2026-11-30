@@ -9,7 +9,11 @@ import 'package:tibyan/core/theme/theme_tokens.dart';
 import 'package:tibyan/features/home_widgets/widget_art.dart';
 import 'package:tibyan/features/home_widgets/widget_look_sync.dart';
 import 'package:tibyan/features/khatma/services/home_widget_sync.dart';
+import 'package:tibyan/features/prayer/domain/prayer_settings.dart';
 import 'package:tibyan/l10n/app_localizations.dart';
+
+/// The faces drawn per look; «الصلاة القادمة» is drawn per prayer.
+final _lookFaces = WidgetFace.values.where((f) => f != WidgetFace.prayer);
 
 void main() {
   final ar = lookupAppLocalizations(const Locale('ar'));
@@ -36,7 +40,7 @@ void main() {
     for (final style in InterfaceStyle.values) {
       for (final mode in ThemeModeId.values) {
         final look = widgetLook(style, mode);
-        for (final face in WidgetFace.values) {
+        for (final face in _lookFaces) {
           for (final shape in widgetShapesFor(face)) {
             for (final l in [ar, en]) {
               final art = buildWidgetArt(face, shape, look, l);
@@ -126,7 +130,7 @@ void main() {
   testWidgets('every picture lays out without overflow', (tester) async {
     for (final style in InterfaceStyle.values) {
       for (final mode in const [ThemeModeId.light, ThemeModeId.black]) {
-        for (final face in WidgetFace.values) {
+        for (final face in _lookFaces) {
           for (final shape in widgetShapesFor(face)) {
             final art = buildWidgetArt(
               face,
@@ -156,8 +160,7 @@ void main() {
       },
     );
     final pictures =
-        6 *
-        WidgetFace.values.fold<int>(0, (n, f) => n + widgetShapesFor(f).length);
+        6 * _lookFaces.fold<int>(0, (n, f) => n + widgetShapesFor(f).length);
     await sync.follow(
       style: InterfaceStyle.handasi,
       mode: ThemeModeId.light,
@@ -187,5 +190,85 @@ void main() {
     );
     expect(drawn, pictures * 2 + pictures ~/ 6);
     expect(widgets.looks, contains('wl_verse_small_layli_white'));
+  });
+
+  group('«الصلاة القادمة»: the adhan scene before each prayer', () {
+    test('its words and countdown, in both languages and shapes', () {
+      for (final scene in prayerWidgetScenes) {
+        for (final shape in widgetShapesFor(WidgetFace.prayer)) {
+          for (final l in [ar, en]) {
+            final art = buildPrayerArt(scene, shape, l, hijriDay: 9);
+            final spec = jsonDecode(art.spec('x.png')) as Map;
+            final slots = {
+              for (final s in spec['slots'] as List) (s as Map)['id']: s,
+            };
+            expect(slots.keys, containsAll(['prayer', 'adhan', 'countdown']));
+            // The wide one names the two after it.
+            expect(slots.containsKey('rest'), shape == WidgetShape.medium);
+            for (final s in slots.values) {
+              final x = s['x'] as double, y = s['y'] as double;
+              final w = s['w'] as double, h = s['h'] as double;
+              expect(x >= 0 && y >= 0 && x + w <= 1.0001, isTrue);
+              expect(y + h <= 1.0001, isTrue);
+              expect(s['shadow'], isTrue);
+            }
+            // The whole widget opens the prayer times.
+            expect(art.taps, {'button': Offset.zero & shape.size});
+            expect(spec['rtl'], l == ar);
+          }
+        }
+      }
+      // The countdown sits at the far side of the wide one: the left in
+      // Arabic.
+      final wide = buildPrayerArt(
+        PrayerKind.asr,
+        WidgetShape.medium,
+        ar,
+        hijriDay: 9,
+      );
+      final count = wide.slots.firstWhere((s) => s.id == 'countdown');
+      expect(count.end, isTrue);
+      expect(count.rect.center.dx, lessThan(182));
+      expect(
+        prayerArtKey(WidgetShape.medium, PrayerKind.asr),
+        'wl_prayer_medium_asr',
+      );
+    });
+
+    testWidgets('every scene lays out without overflow', (tester) async {
+      for (final scene in prayerWidgetScenes) {
+        for (final shape in widgetShapesFor(WidgetFace.prayer)) {
+          final art = buildPrayerArt(scene, shape, ar, hijriDay: 14);
+          await tester.pumpWidget(Center(child: art.art));
+          expect(tester.takeException(), isNull);
+        }
+      }
+    });
+
+    test('drawn once per language and Hijri day', () async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final widgets = NoHomeWidget();
+      var drawn = 0;
+      final sync = WidgetLookSync(
+        widgets,
+        prefs,
+        painter: (_, _, _) async {
+          drawn++;
+          return Uint8List.fromList([1, 2, 3]);
+        },
+      );
+      await sync.drawPrayers(l: ar, hijriDay: 9);
+      expect(drawn, 10);
+      expect(
+        (jsonDecode(widgets.looks['wl_prayer_small_isha']!) as Map)['file'],
+        'wl_prayer_small_isha_png.png',
+      );
+      await sync.drawPrayers(l: ar, hijriDay: 9);
+      expect(drawn, 10);
+      // The next day's moon.
+      await sync.drawPrayers(l: ar, hijriDay: 10);
+      expect(drawn, 20);
+    });
   });
 }

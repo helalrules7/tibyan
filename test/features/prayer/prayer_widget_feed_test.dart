@@ -27,6 +27,8 @@ void main() {
       'المغرب',
       'العشاء',
     ]);
+    // Each names its scene's picture (widget_art.dart, prayerArtKey).
+    expect(day.map((p) => p['k']), ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha']);
     final times = day.map((p) => p['t'] as int).toList();
     expect(times, [...times]..sort());
     // Cairo's asr that day is in the early afternoon, local time.

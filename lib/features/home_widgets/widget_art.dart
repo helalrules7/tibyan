@@ -17,6 +17,8 @@ import 'package:flutter/material.dart';
 import '../../core/theme/interface_style.dart';
 import '../../core/theme/theme_tokens.dart';
 import '../../l10n/app_localizations.dart';
+import '../prayer/domain/prayer_settings.dart';
+import '../prayer/presentation/adhan_scene.dart';
 import 'zellige.dart';
 
 /// The pictures' version: a change to the art draws them all again.
@@ -88,7 +90,9 @@ class WidgetSlot {
     required this.color,
     this.track,
     this.center = false,
+    this.end = false,
     this.lines = 1,
+    this.shadow = false,
   });
 
   /// `text`, `ref`, `surah`, `num`, `portion`, `day`, `bar`, `dhikr`,
@@ -107,7 +111,13 @@ class WidgetSlot {
   /// The bar's track; set for the progress bar only.
   final Color? track;
   final bool center;
+
+  /// Set to the far side from the reading start (`align: end`).
+  final bool end;
   final int lines;
+
+  /// A soft shadow under the text, for words over a sky.
+  final bool shadow;
 
   Map<String, Object> toJson(Size s) => {
     'id': id,
@@ -122,8 +132,13 @@ class WidgetSlot {
     'weight': weight,
     'color': _hex(color),
     if (track != null) 'track': _hex(track!),
-    'align': center ? 'center' : 'start',
+    'align': center
+        ? 'center'
+        : end
+        ? 'end'
+        : 'start',
     'lines': lines,
+    if (shadow) 'shadow': true,
   };
 }
 
@@ -281,7 +296,8 @@ class _Builder {
       case WidgetFace.actionsDone:
         _actions();
       case WidgetFace.prayer:
-        _prayer();
+        // Drawn per prayer, not per look: buildPrayerArt.
+        throw ArgumentError.value(face, 'face', 'see buildPrayerArt');
     }
     final art = MediaQuery(
       data: const MediaQueryData(textScaler: TextScaler.noScaling),
@@ -609,14 +625,18 @@ class _Builder {
     _taps['button'] = Offset.zero & size;
   }
 
-  /// The misbaha: the star is the bead, the count large beside it, the
-  /// dhikr in the mushaf's face. A touch anywhere on it counts.
+  /// The misbaha: the electronic counter's metal key in the star, the count
+  /// large beside it, the dhikr in the mushaf's face. A touch anywhere on
+  /// it counts.
   void _tasbih() {
     _taps['count'] = Offset.zero & size;
     if (small) {
       _band(60);
       final bead = _star(Offset(size.width / 2, 30), 21);
-      _put(bead, Icon(Icons.add_rounded, size: 20, color: goldText));
+      _put(
+        Rect.fromCircle(center: bead.center, radius: 13),
+        const _CounterKey(),
+      );
       _slots.add(
         WidgetSlot(
           'count',
@@ -644,7 +664,7 @@ class _Builder {
     }
     final p = _panel(120);
     final bead = _star(p.center, 36);
-    _put(bead, Icon(Icons.add_rounded, size: 30, color: goldText));
+    _put(Rect.fromCircle(center: bead.center, radius: 22), const _CounterKey());
     _text(_at(20, 14, 200, 16), l.sectionTasbih, 11, goldText);
     _slots.add(
       WidgetSlot(
@@ -711,95 +731,217 @@ class _Builder {
       );
     }
   }
+}
 
-  /// «الصلاة القادمة»: the countdown to its adhan in the star (the widget
-  /// runs it: the `countdown` slot holds the adhan's time), the prayer's
-  /// name large, its adhan, and on the wide one the two after it.
-  void _prayer() {
-    if (small) {
-      _band(60);
-      final star = _star(Offset(size.width / 2, 30), 23);
-      _slots.add(
-        WidgetSlot(
-          'countdown',
-          Rect.fromLTWH(star.left - 6, star.center.dy - 9, star.width + 12, 18),
-          size: 12,
-          min: 8,
-          weight: 700,
-          color: goldText,
-          center: true,
+/// The prayers «الصلاة القادمة» is drawn for: one picture each, the scene
+/// before it.
+const prayerWidgetScenes = obligatoryPrayers;
+
+/// `wl_prayer_medium_asr`: the key of [scene]'s picture. The widget picks
+/// it by the next prayer (`k` in prayer_widget_feed.dart).
+String prayerArtKey(WidgetShape shape, PrayerKind scene) =>
+    'wl_${WidgetFace.prayer.name}_${shape.name}_${scene.name}';
+
+const _skyText = Color(0xFFFFFFFF);
+const _skySoft = Color(0xEBFFFFFF);
+const _skyShadow = [
+  Shadow(color: Color(0x59000000), blurRadius: 14, offset: Offset(0, 2)),
+];
+
+/// «الصلاة القادمة» (Ahmed, 30 Nov 2026): the home card's words over the
+/// adhan screen's scene before [scene], still: its sky, the sun or the
+/// moon of [hijriDay], the stars, the hills and the mosque with its lit
+/// windows, in the scene's own colours whatever the interface look. The
+/// mosque stands at the far side, clear of the words. The widget writes
+/// the prayer, its adhan, the countdown (run by the system) and, on the
+/// wide one, the two after it.
+WidgetArt buildPrayerArt(
+  PrayerKind scene,
+  WidgetShape shape,
+  AppLocalizations l, {
+  required int hijriDay,
+}) {
+  final rtl = l.localeName == 'ar';
+  final size = shape.size;
+  final small = shape == WidgetShape.small;
+  final slots = <WidgetSlot>[];
+  final layers = <Widget>[];
+  // From the reading side, or from the far side.
+  Rect at(double start, double top, double width, double height) =>
+      Rect.fromLTWH(
+        rtl ? size.width - start - width : start,
+        top,
+        width,
+        height,
+      );
+  Rect far(double end, double top, double width, double height) =>
+      at(size.width - end - width, top, width, height);
+  void label(Rect r, String text, double fontSize, {bool end = false}) =>
+      layers.add(
+        Positioned.fromRect(
+          rect: r,
+          child: Text(
+            text,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: end ? TextAlign.end : TextAlign.start,
+            style: _ui(fontSize, _skySoft).copyWith(shadows: _skyShadow),
+          ),
         ),
       );
-      _text(_at(16, 70, size.width - 32, 16), l.nextPrayerLabel, 11, goldText);
-      _slots.add(
+
+  // The night's moon: low after maghrib, across the sky before fajr.
+  final night = scene == PrayerKind.fajr ? .75 : .12;
+  final mosqueAt = small ? .22 : .17;
+  layers.add(
+    Positioned.fill(
+      child: AdhanBackdrop(
+        prayer: scene,
+        hijriDay: hijriDay,
+        night: night,
+        mosqueAt: rtl ? mosqueAt : 1 - mosqueAt,
+        compact: true,
+        // The sun or the moon in the open sky: between the words on the
+        // wide one, at the far corner on the small one.
+        lightX: small ? (rtl ? .15 : .85) : .5,
+      ),
+    ),
+  );
+  if (small) {
+    label(at(14, 12, size.width - 28, 15), l.nextPrayerLabel, 11);
+    slots
+      ..add(
         WidgetSlot(
           'prayer',
-          _at(16, 88, size.width - 32, 36),
-          size: 28,
-          min: 14,
+          at(14, 27, size.width - 28, 38),
+          size: 30,
+          min: 16,
           weight: 700,
-          color: ink,
+          color: _skyText,
+          shadow: true,
         ),
-      );
-      _slots.add(
+      )
+      ..add(
         WidgetSlot(
           'adhan',
-          _at(16, 136, size.width - 32, 20),
+          at(14, 64, size.width - 28, 18),
           size: 12,
-          color: sub,
+          min: 9,
+          color: _skySoft,
+          shadow: true,
         ),
       );
-      _taps['button'] = Offset.zero & size;
-      return;
-    }
-    final p = _panel(120);
-    final star = _star(p.center, 36);
-    _slots.add(
+    label(at(14, 88, 34, 22), l.widgetPrayerIn, 14);
+    slots.add(
       WidgetSlot(
         'countdown',
-        Rect.fromLTWH(star.left - 4, star.center.dy - 14, star.width + 8, 22),
-        size: 17,
-        min: 10,
+        at(50, 86, size.width - 64, 26),
+        size: 20,
+        min: 12,
         weight: 700,
-        color: goldText,
-        center: true,
+        color: _skyText,
+        shadow: true,
       ),
     );
-    _text(
-      Rect.fromLTWH(star.left, star.center.dy + 9, star.width, 14),
-      l.widgetTimeLeft,
-      10,
-      sub,
-      weight: FontWeight.w400,
-      align: TextAlign.center,
-    );
-    _text(_at(20, 14, 200, 16), l.nextPrayerLabel, 11, goldText);
-    _slots.add(
-      WidgetSlot(
-        'prayer',
-        _at(20, 38, size.width - 160, 40),
-        size: 30,
-        min: 14,
-        weight: 700,
-        color: ink,
-      ),
-    );
-    _slots.add(
-      WidgetSlot(
-        'adhan',
-        _at(20, 82, size.width - 160, 20),
-        size: 13,
-        color: sub,
-      ),
-    );
-    _slots.add(
-      WidgetSlot(
-        'rest',
-        _at(20, 134, size.width - 160, 18),
-        size: 12,
-        color: sub,
-      ),
-    );
-    _taps['button'] = Offset.zero & size;
+  } else {
+    label(at(20, 14, 200, 16), l.nextPrayerLabel, 12);
+    slots
+      ..add(
+        WidgetSlot(
+          'prayer',
+          at(20, 30, 196, 42),
+          size: 32,
+          min: 16,
+          weight: 700,
+          color: _skyText,
+          shadow: true,
+        ),
+      )
+      ..add(
+        WidgetSlot(
+          'adhan',
+          at(20, 73, 196, 18),
+          size: 13,
+          min: 9,
+          color: _skySoft,
+          shadow: true,
+        ),
+      )
+      ..add(
+        WidgetSlot(
+          'rest',
+          at(20, 138, 220, 18),
+          size: 12,
+          min: 8,
+          color: _skySoft,
+          shadow: true,
+        ),
+      )
+      ..add(
+        WidgetSlot(
+          'countdown',
+          far(18, 14, 132, 38),
+          size: 30,
+          min: 14,
+          weight: 700,
+          color: _skyText,
+          end: true,
+          shadow: true,
+        ),
+      );
+    label(far(18, 52, 132, 16), l.widgetTimeLeft, 12, end: true);
   }
+  final art = MediaQuery(
+    // Still: the scene's motion stops where less motion is asked for.
+    data: const MediaQueryData(
+      textScaler: TextScaler.noScaling,
+      disableAnimations: true,
+    ),
+    child: Directionality(
+      textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
+      child: SizedBox.fromSize(
+        size: size,
+        child: Stack(children: layers),
+      ),
+    ),
+  );
+  return WidgetArt(
+    size: size,
+    rtl: rtl,
+    art: art,
+    slots: slots,
+    taps: {'button': Offset.zero & size},
+    ground: AdhanScene.of(scene).ground,
+  );
+}
+
+/// The electronic counter's large metal key («عداد إلكتروني»,
+/// counter_styles.dart), at rest: lit from the top left, a dark rim and a
+/// shadow under it.
+class _CounterKey extends StatelessWidget {
+  const _CounterKey();
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, c) {
+      final d = c.biggest.shortestSide;
+      return DecoratedBox(
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          gradient: const RadialGradient(
+            center: Alignment(-.35, -.45),
+            colors: [Color(0xFFF4F6F7), Color(0xFF9AA0A6)],
+          ),
+          border: Border.all(color: const Color(0xFF1B1E21), width: d * .05),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0x66000000),
+              blurRadius: d * .14,
+              offset: Offset(0, d * .08),
+            ),
+          ],
+        ),
+      );
+    },
+  );
 }

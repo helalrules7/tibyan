@@ -5274,7 +5274,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get widgetAyahWord => 'Verse';
 
   @override
-  String get widgetTimeLeft => 'left';
+  String get widgetTimeLeft => 'until the adhan';
+
+  @override
+  String get widgetPrayerIn => 'in';
 
   @override
   String get widgetPrayerDescription =>

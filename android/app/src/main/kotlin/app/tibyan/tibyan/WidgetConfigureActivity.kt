@@ -109,7 +109,6 @@ class WidgetConfigureActivity : Activity() {
         KhatmaWidgetProvider(),
         TasbihWidgetProvider(),
         ActionsWidgetProvider(),
-        PrayerWidgetProvider(),
     )
     for (p in providers) {
       val ids = manager.getAppWidgetIds(ComponentName(this, p.javaClass))

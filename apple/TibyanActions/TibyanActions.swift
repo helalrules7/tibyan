@@ -135,16 +135,19 @@ struct ActionsView: View {
   }
 
   private func link(_ action: String) -> LookTap {
-    .link(URL(string: "tibyan://action/\(action)?homeWidget")!)
+    let url = URL(string: "tibyan://action/\(action)?homeWidget")!
+    // A small widget takes no Link: its tiles open through an intent.
+    return family == .systemSmall ? .open(url) : .link(url)
   }
 
   private var lookTaps: [String: LookTap] {
-    var taps: [String: LookTap] = [
+    [
       "t0": link("continue"), "t1": link("listen"), "t2": link("search"),
+      // Nothing to mark when no portion is due today, or it is already
+      // marked: the tile then does nothing, as on Android.
+      "t3": entry.hasPortion && !entry.done
+        ? .intent(MarkPortionDoneIntent()) : .intent(NothingIntent()),
     ]
-    // Nothing to mark when no portion is due today, or it is already marked.
-    if entry.hasPortion && !entry.done { taps["t3"] = .intent(MarkPortionDoneIntent()) }
-    return taps
   }
 
   @ViewBuilder private var homeBody: some View {

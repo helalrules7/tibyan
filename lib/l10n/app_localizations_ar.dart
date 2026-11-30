@@ -5334,7 +5334,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get widgetAyahWord => 'آية';
 
   @override
-  String get widgetTimeLeft => 'متبقٍ';
+  String get widgetTimeLeft => 'حتى الأذان';
+
+  @override
+  String get widgetPrayerIn => 'بعد';
 
   @override
   String get widgetPrayerDescription => 'الصلاة القادمة وعدّ تنازلي لأذانها';

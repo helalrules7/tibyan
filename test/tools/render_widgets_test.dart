@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tibyan/core/theme/interface_style.dart';
 import 'package:tibyan/core/theme/theme_tokens.dart';
 import 'package:tibyan/features/home_widgets/widget_art.dart';
+import 'package:tibyan/features/prayer/domain/prayer_settings.dart';
 import 'package:tibyan/l10n/app_localizations.dart';
 
 /// Sample texts for the slots, as the widgets fill them. The verse and the
@@ -30,7 +31,36 @@ const _texts = {
   'prayer': 'العصر',
   'adhan': 'الأذان ٢:٣٥ م',
   'countdown': '١:١٢:٠٥',
-  'rest': 'المغرب ٤:٥٩ م   العشاء ٦:٢١ م',
+  'rest': '**المغرب** ٤:٥٩ م   **العشاء** ٦:٢١ م',
+};
+
+/// «الصلاة القادمة» before each prayer: its name, adhan and the two after.
+const _prayers = {
+  PrayerKind.fajr: (
+    'الفجر',
+    'الأذان ٥:٠٧ ص',
+    '**الظهر** ١١:٤٧ ص   **العصر** ٢:٣٥ م',
+  ),
+  PrayerKind.dhuhr: (
+    'الظهر',
+    'الأذان ١١:٤٧ ص',
+    '**العصر** ٢:٣٥ م   **المغرب** ٤:٥٩ م',
+  ),
+  PrayerKind.asr: (
+    'العصر',
+    'الأذان ٢:٣٥ م',
+    '**المغرب** ٤:٥٩ م   **العشاء** ٦:٢١ م',
+  ),
+  PrayerKind.maghrib: (
+    'المغرب',
+    'الأذان ٤:٥٩ م',
+    '**العشاء** ٦:٢١ م   **الفجر** ٥:٠٧ ص',
+  ),
+  PrayerKind.isha: (
+    'العشاء',
+    'الأذان ٦:٢١ م',
+    '**الفجر** ٥:٠٧ ص   **الظهر** ١١:٤٧ ص',
+  ),
 };
 
 /// The widgets' pictures in a few looks, with sample text in their slots
@@ -70,6 +100,7 @@ void main() {
       final key = GlobalKey();
       final cells = <Widget>[];
       for (final face in WidgetFace.values) {
+        if (face == WidgetFace.prayer) continue;
         for (final shape in widgetShapesFor(face)) {
           final art = buildWidgetArt(face, shape, look, l);
           cells.add(_Filled(art: art));
@@ -101,14 +132,58 @@ void main() {
       File('${out.path}/${widgetVariantKey(style, mode)}.png')
           .writeAsBytesSync(bytes!);
     }
+
+    // «الصلاة القادمة»: one row per prayer.
+    final key = GlobalKey();
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.rtl,
+        child: RepaintBoundary(
+          key: key,
+          child: ColoredBox(
+            color: const Color(0xFF9A9A9A),
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Wrap(
+                spacing: 24,
+                runSpacing: 24,
+                children: [
+                  for (final MapEntry(key: scene, value: t) in _prayers.entries)
+                    for (final shape in widgetShapesFor(WidgetFace.prayer))
+                      _Filled(
+                        art: buildPrayerArt(scene, shape, l, hijriDay: 9),
+                        texts: {
+                          ..._texts,
+                          'prayer': t.$1,
+                          'adhan': t.$2,
+                          'rest': t.$3,
+                        },
+                      ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    final bytes = await tester.runAsync(() async {
+      final box =
+          key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+      final image = await box.toImage(pixelRatio: 2);
+      final d = await image.toByteData(format: ui.ImageByteFormat.png);
+      return d!.buffer.asUint8List();
+    });
+    File('${out.path}/prayer.png').writeAsBytesSync(bytes!);
   }, skip: !run);
 }
 
 /// A picture with its slots filled as a widget would.
 class _Filled extends StatelessWidget {
-  const _Filled({required this.art});
+  const _Filled({required this.art, this.texts = _texts});
 
   final WidgetArt art;
+  final Map<String, String> texts;
 
   @override
   Widget build(BuildContext context) {
@@ -129,32 +204,58 @@ class _Filled extends StatelessWidget {
   }
 
   Widget _slot(WidgetSlot slot) {
-    final value = _texts[slot.id] ?? '';
+    final value = texts[slot.id] ?? '';
     if (slot.id == 'bar' || slot.id == 'ring') {
       final p = double.tryParse(value) ?? 0;
       return CustomPaint(
         painter: _Progress(p, slot.color, slot.track!, ring: slot.id == 'ring'),
       );
     }
+    final style = TextStyle(
+      fontFamily: slot.quran ? 'UthmanicHafs' : 'Changa',
+      fontSize: slot.size,
+      fontWeight: slot.weight >= 600 ? FontWeight.w700 : FontWeight.w400,
+      color: slot.color,
+      height: slot.quran ? 1.7 : 1.2,
+      shadows: slot.shadow
+          ? const [
+              Shadow(
+                color: Color(0x59000000),
+                blurRadius: 14,
+                offset: Offset(0, 2),
+              ),
+            ]
+          : null,
+    );
+    // `**…**`: bold (the names among the prayers after the next).
+    final parts = value.split('**');
     // The widgets shrink the text (down to its least size) until it fits.
     return FittedBox(
       fit: BoxFit.scaleDown,
       alignment: slot.center
           ? Alignment.center
-          : (art.rtl ? Alignment.centerRight : Alignment.centerLeft),
+          : ((art.rtl != slot.end)
+                ? Alignment.centerRight
+                : Alignment.centerLeft),
       child: SizedBox(
         width: slot.rect.width,
-        child: Text(
-          value,
-          textAlign: slot.center ? TextAlign.center : TextAlign.start,
-          textDirection: art.rtl ? TextDirection.rtl : TextDirection.ltr,
-          style: TextStyle(
-            fontFamily: slot.quran ? 'UthmanicHafs' : 'Changa',
-            fontSize: slot.size,
-            fontWeight: slot.weight >= 600 ? FontWeight.w700 : FontWeight.w400,
-            color: slot.color,
-            height: slot.quran ? 1.7 : 1.2,
+        child: Text.rich(
+          TextSpan(
+            children: [
+              for (var i = 0; i < parts.length; i++)
+                TextSpan(
+                  text: parts[i],
+                  style: i.isOdd
+                      ? const TextStyle(fontWeight: FontWeight.w700)
+                      : null,
+                ),
+            ],
           ),
+          textAlign: slot.center
+              ? TextAlign.center
+              : (slot.end ? TextAlign.end : TextAlign.start),
+          textDirection: art.rtl ? TextDirection.rtl : TextDirection.ltr,
+          style: style,
         ),
       ),
     );
