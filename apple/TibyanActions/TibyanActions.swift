@@ -207,11 +207,10 @@ struct TibyanActionsWidget: Widget {
   }
 }
 
-// «المسبحة» (iOS 17+): the dhikr being counted, today's count of it, and a
-// button whose intent counts without opening the app. The count waits in
-// `tasbih_pending` in the App Group until the app adds it to its log
-// (tasbih_platform.dart, `takePending`); the dhikr opens the misbaha.
-#if os(iOS)
+// «المسبحة» (iOS 17+, macOS 14+): the dhikr being counted, today's count of
+// it, and a button whose intent counts without opening the app. The count
+// waits in `tasbih_pending` in the App Group until the app adds it to its
+// log (tasbih_platform.dart, `takePending`); the dhikr opens the misbaha.
 struct CountTasbihIntent: AppIntent {
   static var title: LocalizedStringResource = "Count"
 
@@ -298,6 +297,7 @@ struct TasbihView: View {
   }
 
   var body: some View {
+    #if os(iOS)
     if family == .accessoryCircular {
       // Lock screen: the count only.
       ZStack {
@@ -305,7 +305,17 @@ struct TasbihView: View {
         Text(entry.stage ?? digits(entry.count)).font(.title3.bold()).minimumScaleFactor(0.4)
       }
       .containerBackground(.clear, for: .widget)
-    } else if let spec = LookSpec.load(
+    } else {
+      home
+    }
+    #else
+    home
+    #endif
+  }
+
+  /// The home screen's (or the desktop's) widget.
+  @ViewBuilder private var home: some View {
+    if let spec = LookSpec.load(
       face: "tasbih", shape: family == .systemSmall ? .small : .medium, variant: entry.variant)
     {
       LookCanvas(
@@ -347,18 +357,25 @@ struct TibyanTasbihWidget: Widget {
     .contentMarginsDisabled()
     .configurationDisplayName("تبيان: المسبحة")
     .description("الذكر الذي تعدّه، وزر يعدّ دون فتح التطبيق")
-    .supportedFamilies([.systemSmall, .systemMedium, .accessoryCircular])
+    .supportedFamilies(tasbihFamilies)
   }
 }
+
+// The lock screen's circular count exists on iOS only.
+#if os(iOS)
+private let tasbihFamilies: [WidgetFamily] = [.systemSmall, .systemMedium, .accessoryCircular]
+#else
+private let tasbihFamilies: [WidgetFamily] = [.systemSmall, .systemMedium]
 #endif
 
-/// The extension's widgets: the actions, and on iOS the misbaha.
+/// The extension's widgets: the actions and the misbaha, and on iOS the
+/// recitation's live activity.
 @main
 struct TibyanActionsBundle: WidgetBundle {
   var body: some Widget {
     TibyanActionsWidget()
-    #if os(iOS)
     TibyanTasbihWidget()
+    #if os(iOS)
     RecitationLiveActivity()
     #endif
   }

@@ -112,6 +112,12 @@ class AppDelegate: FlutterAppDelegate {
       let pending = defaults?.string(forKey: "pending_actions")
       defaults?.set("", forKey: "pending_actions")
       result(pending)
+    case "takeTasbih":
+      // The counts made on «المسبحة» widget (CountTasbihIntent), for the
+      // app's log (tasbih_platform.dart, `takePending`).
+      let n = defaults?.integer(forKey: "tasbih_pending") ?? 0
+      if n > 0 { defaults?.set(0, forKey: "tasbih_pending") }
+      result(n)
     default:
       result(FlutterMethodNotImplemented)
     }

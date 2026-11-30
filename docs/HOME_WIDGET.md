@@ -70,7 +70,8 @@ ruby tools/apple/add_widget_targets.rb macos
 | `tasbih_pending` | عدّات الأداة التي لم يأخذها التطبيق بعد (عدد صحيح) |
 
 - أندرويد: `TasbihWidgetProvider.kt` و`res/layout/tasbih_widget.xml`. الزر بث (`broadcast`) إلى المزود نفسه يزيد `tasbih_pending` ويهتز اهتزازة خفيفة ويعيد رسم الأداة.
-- iOS 17+: `TibyanTasbihWidget` داخل امتداد `TibyanActions` (صار `WidgetBundle` فيه الأداتان، فلا هدف جديد في Xcode ولا Bundle ID جديد). الزر `CountTasbihIntent` يزيد `tasbih_pending` في App Group. وعلى شاشة القفل (`accessoryCircular`) العدد فقط. لا أداة مسبحة على macOS.
+- iOS 17+: `TibyanTasbihWidget` داخل امتداد `TibyanActions` (صار `WidgetBundle` فيه الأداتان، فلا هدف جديد في Xcode ولا Bundle ID جديد). الزر `CountTasbihIntent` يزيد `tasbih_pending` في App Group. وعلى شاشة القفل (`accessoryCircular`) العدد فقط.
+- macOS 14+: الأداة نفسها في `TibyanActions` بالحجمين الصغير والمتوسط. التطبيق يكتب بياناتها عبر قناة `app.tibyan/widget` (`save`)، ويأخذ عدّاتها المعلقة بـ`takeTasbih` في `macos/Runner/AppDelegate.swift`.
 - عند فتح المسبحة أو عودة التطبيق من الخلفية يأخذ `absorbPending` عدّات الأداة المعلقة ويضيفها للذكر الحالي كأنها ضغطات (تُغلق الدورات إن بلغت الهدف) وتدخل سجل اليوم.
 
 ### أزرار الصوت والتطبيق مفتوح
