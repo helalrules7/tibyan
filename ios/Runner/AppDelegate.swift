@@ -654,7 +654,8 @@ final class PrayerChannel: NSObject, CLLocationManagerDelegate {
     let args = call.arguments as? [String: Any]
     switch call.method {
     case "locate":
-      locate(result)
+      locate(
+        ask: args?["ask"] as? Bool ?? true, precise: args?["precise"] as? Bool ?? false, result)
     case "play":
       play((args?["files"] as? [String]) ?? [], volume: Float(args?["volume"] as? Double ?? 0.7))
       result(nil)
@@ -670,16 +671,20 @@ final class PrayerChannel: NSObject, CLLocationManagerDelegate {
 
   // MARK: Location
 
-  private func locate(_ result: @escaping FlutterResult) {
+  /// One position. `ask`: the permission may be asked for (false: none
+  /// given yet → nil, no prompt). `precise` («أماكني»): about 100 m instead
+  /// of the reduced accuracy prayer times need (still reduced when the
+  /// reader turned «Precise Location» off). The reply has its accuracy.
+  private func locate(ask: Bool, precise: Bool, _ result: @escaping FlutterResult) {
     pending?(nil)
     pending = result
     let m = manager ?? CLLocationManager()
     manager = m
     m.delegate = self
-    m.desiredAccuracy = kCLLocationAccuracyReduced
+    m.desiredAccuracy = precise ? kCLLocationAccuracyHundredMeters : kCLLocationAccuracyReduced
     switch m.authorizationStatus {
     case .notDetermined:
-      m.requestWhenInUseAuthorization()
+      if ask { m.requestWhenInUseAuthorization() } else { finish(nil) }
     case .denied, .restricted:
       finish(nil)
     default:
@@ -709,7 +714,9 @@ final class PrayerChannel: NSObject, CLLocationManagerDelegate {
     pending = nil
     guard let r = r else { return }
     if let l = l {
-      r(["lat": l.coordinate.latitude, "lon": l.coordinate.longitude])
+      var reply: [String: Double] = ["lat": l.coordinate.latitude, "lon": l.coordinate.longitude]
+      if l.horizontalAccuracy >= 0 { reply["accuracy"] = l.horizontalAccuracy }
+      r(reply)
     } else {
       r(nil)
     }
