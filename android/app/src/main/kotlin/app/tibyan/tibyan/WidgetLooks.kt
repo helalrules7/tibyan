@@ -101,6 +101,27 @@ object WidgetLooks {
     return Look(views, shape)
   }
 
+  /**
+   * [slotId]'s colour and size (a share of the picture's height) in the
+   * picture widget [id] shows; null when there is none. For what the system
+   * draws over the picture (the prayer's countdown).
+   */
+  fun slotStyle(
+      data: SharedPreferences,
+      manager: AppWidgetManager,
+      id: Int,
+      face: String,
+      slotId: String,
+  ): Pair<Int, Float>? {
+    val spec = spec(data, face, shape(manager, id, face), variant(data, id)) ?: return null
+    val slots = spec.optJSONArray("slots") ?: return null
+    for (i in 0 until slots.length()) {
+      val s = slots.getJSONObject(i)
+      if (s.optString("id") == slotId) return color(s.optString("color")) to s.optDouble("size").toFloat()
+    }
+    return null
+  }
+
   /** The look's ground: the spec's, or the picture's corner. */
   private fun ground(spec: JSONObject, picture: Bitmap): Int =
       spec.optString("ground").takeIf { it.isNotEmpty() }?.let { color(it) }

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- «الصلاة القادمة», small, in the app's look (PrayerWidgetProvider.kt):
+     the picture with the day's text drawn in, and the countdown run by the
+     system in the star of the band across its top (widget_art.dart). -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/wl_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <ImageView
+        android:id="@+id/wl_image"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="fitXY" />
+
+    <LinearLayout
+        android:id="@+id/wl_taps"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+        <FrameLayout android:layout_width="match_parent"
+            android:layout_height="0dp" android:layout_weight="35">
+            <Chronometer
+                android:id="@+id/wl_timer"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:textStyle="bold"
+                android:textSize="11sp" />
+        </FrameLayout>
+        <FrameLayout android:id="@+id/wl_main" android:layout_width="match_parent"
+            android:layout_height="0dp" android:layout_weight="65" />
+    </LinearLayout>
+</FrameLayout>
