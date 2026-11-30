@@ -369,7 +369,12 @@ final appRouterProvider = Provider<GoRouter>(
           ),
           GoRoute(
             path: 'qibla',
-            builder: (context, state) => const LookTheme(child: QiblaScreen()),
+            // `?capture=<room>`: the camera opens to take that room's photo.
+            builder: (context, state) => LookTheme(
+              child: QiblaScreen(
+                captureFor: state.uri.queryParameters['capture'],
+              ),
+            ),
             routes: [
               // «أماكني»: opened only from the qibla screen's card.
               GoRoute(

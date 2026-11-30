@@ -4457,6 +4457,7 @@
   },
   "qiblaPhotoMissing": "لم تصل الصورة بعد من جهازك الآخر.",
   "qiblaPhotoSaved": "حُفظت الصورة",
+  "qiblaPhotoInstruction": "القبلة في اتجاه السهم",
   "qiblaRooms": "{n} من الغرف",
   "@qiblaRooms": {
     "placeholders": {

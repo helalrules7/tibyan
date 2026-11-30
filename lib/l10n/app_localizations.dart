@@ -10837,6 +10837,12 @@ abstract class AppLocalizations {
   /// **'حُفظت الصورة'**
   String get qiblaPhotoSaved;
 
+  /// No description provided for @qiblaPhotoInstruction.
+  ///
+  /// In ar, this message translates to:
+  /// **'القبلة في اتجاه السهم'**
+  String get qiblaPhotoInstruction;
+
   /// No description provided for @qiblaRooms.
   ///
   /// In ar, this message translates to:

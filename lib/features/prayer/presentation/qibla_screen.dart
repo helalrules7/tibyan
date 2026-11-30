@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io' show Platform;
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -16,6 +17,7 @@ import '../../../core/ui/responsive.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../mushaf/presentation/widgets/illuminated_frame.dart'
     show NumberFormatter;
+import '../data/qibla_photo.dart';
 import '../data/qibla_places_repository.dart';
 import '../domain/magnetic_declination.dart';
 import '../domain/qibla.dart';
@@ -52,6 +54,7 @@ class QiblaScreen extends ConsumerStatefulWidget {
     this.trueNorth,
     this.desktop,
     this.mapTiles = true,
+    this.captureFor,
   });
 
   /// The compass (tests); the device's by default.
@@ -66,6 +69,11 @@ class QiblaScreen extends ConsumerStatefulWidget {
 
   /// Whether the map loads OpenStreetMap tiles (off in tests: offline).
   final bool mapTiles;
+
+  /// «التقط صورة» from a room of «أماكني»: the room's id. The camera opens
+  /// at once; its picture, with the arrow and the Kaaba, becomes the
+  /// room's photo, and the screen closes back to the room.
+  final String? captureFor;
 
   @override
   ConsumerState<QiblaScreen> createState() => _QiblaScreenState();
@@ -102,6 +110,10 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
   void initState() {
     super.initState();
     if (_desktop) return;
+    if (widget.captureFor != null) {
+      _camera = true;
+      _suggestDone = true;
+    }
     if (ref.read(qiblaPlacesSupportedProvider)) unawaited(_locate());
     final source = widget.readings ?? (_mobile ? _device() : null);
     if (source == null) {
@@ -245,6 +257,37 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
     );
   }
 
+  /// The room's photo from the camera view's [picture] and [overlay], with
+  /// what to do and where in the band; then back to the room.
+  Future<void> _capture(Uint8List picture, ui.Image overlay) async {
+    final id = widget.captureFor;
+    if (id == null) return;
+    final l = AppLocalizations.of(context);
+    final date = MaterialLocalizations.of(context)
+        .formatMediumDate(DateTime.now());
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final arabic = l.localeName == 'ar';
+    final repo = ref.read(qiblaPlacesRepositoryProvider);
+    final places = await repo.places();
+    final owner = places.where((p) => p.spots.any((s) => s.uuid == id));
+    if (owner.isEmpty) return;
+    final room = owner.first.spots.firstWhere((s) => s.uuid == id);
+    final jpeg = await composeQiblaPhoto(
+      picture,
+      overlay: overlay,
+      title: l.qiblaPhotoInstruction,
+      // «·» next to Arabic digits reads as a zero: a comma there.
+      subtitle: arabic
+          ? '${room.name}، ${owner.first.row.name}، $date'
+          : '${room.name} · ${owner.first.row.name} · $date',
+      textDirection: arabic ? TextDirection.rtl : TextDirection.ltr,
+    );
+    overlay.dispose();
+    await repo.setPhoto(id, jpeg);
+    messenger?.showSnackBar(SnackBar(content: Text(l.qiblaPhotoSaved)));
+    if (mounted) Navigator.of(context).pop();
+  }
+
   /// «ليس الآن»: not again here for a while (with a fix), nor on this visit.
   Future<void> _notNow() async {
     setState(() {
@@ -376,7 +419,10 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
             QiblaCameraView(
               turn: turn,
               aligned: aligned,
-              onClose: () => setState(() => _camera = false),
+              onClose: widget.captureFor == null
+                  ? () => setState(() => _camera = false)
+                  : () => Navigator.of(context).pop(),
+              onCapture: widget.captureFor == null ? null : _capture,
             )
           else
             Center(

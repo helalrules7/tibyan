@@ -6408,6 +6408,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get qiblaPhotoSaved => 'Photo saved';
 
   @override
+  String get qiblaPhotoInstruction => 'The qibla is where the arrow points';
+
+  @override
   String qiblaRooms(String n) {
     return '$n rooms';
   }

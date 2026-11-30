@@ -2532,6 +2532,7 @@
   },
   "qiblaPhotoMissing": "The photo hasn't arrived from your other device yet.",
   "qiblaPhotoSaved": "Photo saved",
+  "qiblaPhotoInstruction": "The qibla is where the arrow points",
   "qiblaRooms": "{n} rooms",
   "@qiblaRooms": {
     "placeholders": {
