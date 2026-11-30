@@ -77,19 +77,39 @@ Each kind has a Material icon. Nothing new is drawn and no font changes.
 - **«ليس الآن»:** snoozes this spot for 30 days. The snooze stays on this
   device and does not sync.
 
+### Location (Ahmed, 2026-11-30)
+
+- Recognising a place needs a precise fix. Today Android asks only for
+  approximate location (`ACCESS_COARSE_LOCATION`), which can be up to
+  3 km off.
+- Android therefore also declares `ACCESS_FINE_LOCATION`. It is asked for
+  only when the reader taps «احفظ», and the reader may still pick
+  «approximate».
+- iOS is precise unless the reader picked approximate.
+- The native `locate` call gets two flags:
+  - `ask`: whether it may show the permission prompt
+  - `precise`: whether to ask for, and use, fine location
+- Recognition calls it with `ask: false`, so opening the qibla screen never
+  shows a permission prompt. Without the permission there is simply no
+  recognition.
+- Only foreground location is used, so Play needs no special declaration.
+
 ### Recognising a place
 
-- The qibla screen takes one coarse location fix, as «حدّد موقعي» does. If
+- The qibla screen takes one location fix, without a prompt (see above). If
   a saved place is within 150 m, a strip at the top shows «أنت في: المنزل»
-  with its rooms.
+  with its rooms. With an approximate fix the nearest place within 3 km is
+  shown instead.
 - Tapping a room opens its photo or mark full screen, with the bearing and
   the compass accuracy at capture.
 - There is no background location tracking.
 
 ### «أماكني»
 
-- A button named «أماكني» on the qibla screen opens the list of places with
-  their rooms. The feature has no other entry point.
+- A clear card named «أماكني» inside the qibla screen opens the list of
+  places with their rooms. It shows an icon and the number of saved places,
+  so it is more than a small button. It is the feature's only entry point:
+  nothing is added to the home screen (Ahmed, 2026-11-30).
 - From there the reader can:
   - add, rename or delete a place or a room
   - change the kind
