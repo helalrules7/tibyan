@@ -16,13 +16,18 @@ import '../../../core/ui/responsive.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../mushaf/presentation/widgets/illuminated_frame.dart'
     show NumberFormatter;
+import '../data/qibla_places_repository.dart';
 import '../domain/magnetic_declination.dart';
 import '../domain/qibla.dart';
+import '../domain/qibla_places.dart';
 import '../prayer_providers.dart';
+import '../services/prayer_runtime.dart' show prayerNativeProvider;
 import 'prayer_enable.dart' show choosePlace;
 import 'prayer_times_screen.dart' show prayerTimesLocation;
 import 'qibla_camera.dart';
 import 'qibla_map.dart';
+import 'qibla_places_screen.dart' show addQiblaRoom, openQiblaRoom;
+import 'qibla_places_widgets.dart';
 
 const qiblaLocation = '$prayerTimesLocation/qibla';
 
@@ -80,6 +85,13 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
   int _toast = 0;
   bool _toastOn = false;
 
+  /// One quiet location fix (never a prompt), to tell a saved place.
+  ({double lat, double lon, double? accuracy})? _fix;
+
+  /// «احفظ هذا الاتجاه؟» is showing / was answered on this visit.
+  bool _suggest = false;
+  bool _suggestDone = false;
+
   static bool get _mobile => !kIsWeb && (Platform.isAndroid || Platform.isIOS);
 
   bool get _desktop => widget.desktop ?? !_mobile;
@@ -90,6 +102,7 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
   void initState() {
     super.initState();
     if (_desktop) return;
+    if (ref.read(qiblaPlacesSupportedProvider)) unawaited(_locate());
     final source = widget.readings ?? (_mobile ? _device() : null);
     if (source == null) {
       _sensor = _Sensor.none;
@@ -153,6 +166,97 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
     _toastTimer = Timer(qiblaToastDuration, () {
       if (mounted) setState(() => _toastOn = false);
     });
+    _offerSave();
+  }
+
+  /// A precise fix if the reader already allowed it; no prompt here.
+  Future<void> _locate() async {
+    final fix = await ref
+        .read(prayerNativeProvider)
+        .locate(ask: false, precise: true);
+    if (mounted && fix != null) setState(() => _fix = fix);
+  }
+
+  /// The saved place within reach of the fix, if any.
+  QiblaPlace? _hereIn(List<QiblaPlace> places) {
+    final f = _fix;
+    if (f == null) return null;
+    return nearestPlace(
+      places,
+      f.lat,
+      f.lon,
+      latOf: (p) => p.row.lat,
+      lonOf: (p) => p.row.lon,
+      radius: recognitionRadius(f.accuracy),
+    )?.place;
+  }
+
+  /// Facing the qibla somewhere not saved (and not put off): «احفظ هذا
+  /// الاتجاه؟», once a visit. Shown by the reading's setState.
+  void _offerSave() {
+    if (_suggest || _suggestDone || !ref.read(qiblaPlacesSupportedProvider)) {
+      return;
+    }
+    final places = ref.read(qiblaPlacesProvider).value;
+    if (places == null || _hereIn(places) != null) return;
+    final f = _fix;
+    if (f != null &&
+        ref
+            .read(qiblaPlacesRepositoryProvider)
+            .snoozed(f.lat, f.lon, DateTime.now())) {
+      _suggestDone = true;
+      return;
+    }
+    _suggest = true;
+  }
+
+  /// «احفظ»: a precise fix (asked for now, the reader may refuse), the
+  /// place, then its first room.
+  Future<void> _save(QiblaPlaceKind kind) async {
+    final l = AppLocalizations.of(context);
+    final repo = ref.read(qiblaPlacesRepositoryProvider);
+    setState(() {
+      _suggest = false;
+      _suggestDone = true;
+    });
+    final fix =
+        await ref.read(prayerNativeProvider).locate(precise: true) ?? _fix;
+    if (mounted && fix != null) setState(() => _fix = fix);
+    final id = await repo.addPlace(
+      kind,
+      placeKindLabel(l, kind),
+      lat: fix?.lat,
+      lon: fix?.lon,
+    );
+    final place = (await repo.places()).where((p) => p.uuid == id).firstOrNull;
+    if (place == null || !mounted) return;
+    final city = ref.read(prayerSettingsProvider).place;
+    final bearing = fix != null
+        ? qiblaBearing(fix.lat, fix.lon)
+        : city == null
+        ? null
+        : qiblaBearing(city.lat, city.lon);
+    await addQiblaRoom(
+      context,
+      ref,
+      place,
+      bearing: bearing,
+      accuracy: _accuracy,
+    );
+  }
+
+  /// «ليس الآن»: not again here for a while (with a fix), nor on this visit.
+  Future<void> _notNow() async {
+    setState(() {
+      _suggest = false;
+      _suggestDone = true;
+    });
+    final f = _fix;
+    if (f != null) {
+      await ref
+          .read(qiblaPlacesRepositoryProvider)
+          .snooze(f.lat, f.lon, DateTime.now());
+    }
   }
 
   @override
@@ -178,6 +282,10 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
     final place = ref.watch(prayerSettingsProvider.select((s) => s.place));
     final digits = NumberFormatter(Locale(l.localeName));
     final arabic = l.localeName == 'ar';
+    final placesOn = ref.watch(qiblaPlacesSupportedProvider);
+    final here = placesOn
+        ? _hereIn(ref.watch(qiblaPlacesProvider).value ?? const [])
+        : null;
     final children = <Widget>[];
     if (place == null) {
       children.addAll([
@@ -249,8 +357,19 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
         children.addAll([
           from,
           const SizedBox(height: 8),
+          if (here != null) ...[
+            QiblaHereStrip(
+              place: here,
+              onRoom: (id) => openQiblaRoom(context, id),
+            ),
+            const SizedBox(height: 12),
+          ],
           if (live) ...[
             QiblaGuideBanner(turn: turn, aligned: aligned),
+            const SizedBox(height: 12),
+          ],
+          if (_suggest) ...[
+            QiblaSaveCard(onSave: _save, onNotNow: _notNow),
             const SizedBox(height: 12),
           ],
           if (_camera && live)
@@ -315,6 +434,10 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
           ],
         ]);
       }
+    }
+    // «أماكني»: the only way into the saved places.
+    if (placesOn) {
+      children.addAll([const SizedBox(height: 16), const QiblaPlacesCard()]);
     }
     return LookScaffold(
       maxWidth: _desktop ? ContentWidth.wide : ContentWidth.text,
