@@ -3680,6 +3680,8 @@
   "wn42DesktopBody": "تطبيقان لسطح المكتب، يُنزَّلان من موقع تبيان.",
   "widgetListen": "استمع",
   "widgetAyahWord": "آية",
+  "widgetTimeLeft": "متبقٍ",
+  "widgetPrayerDescription": "الصلاة القادمة وعدّ تنازلي لأذانها",
   "widgetTodayWird": "ورد اليوم",
   "widgetStartWird": "ابدأ الورد",
   "widgetDayOf": "اليوم {n} من {m}",

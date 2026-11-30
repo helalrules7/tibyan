@@ -27,6 +27,10 @@ const _texts = {
   'pct': '٤٨٪',
   'dhikr': 'سُبْحَانَ اللَّهِ',
   'count': '٢٠',
+  'prayer': 'العصر',
+  'adhan': 'الأذان ٢:٣٥ م',
+  'countdown': '١:١٢:٠٥',
+  'rest': 'المغرب ٤:٥٩ م   العشاء ٦:٢١ م',
 };
 
 /// The widgets' pictures in a few looks, with sample text in their slots

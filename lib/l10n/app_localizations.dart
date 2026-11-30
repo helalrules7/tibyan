@@ -8930,6 +8930,18 @@ abstract class AppLocalizations {
   /// **'آية'**
   String get widgetAyahWord;
 
+  /// No description provided for @widgetTimeLeft.
+  ///
+  /// In ar, this message translates to:
+  /// **'متبقٍ'**
+  String get widgetTimeLeft;
+
+  /// No description provided for @widgetPrayerDescription.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصلاة القادمة وعدّ تنازلي لأذانها'**
+  String get widgetPrayerDescription;
+
   /// No description provided for @widgetTodayWird.
   ///
   /// In ar, this message translates to:

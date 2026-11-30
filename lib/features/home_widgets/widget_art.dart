@@ -23,8 +23,8 @@ import 'zellige.dart';
 const widgetArtVersion = 3;
 
 /// What a picture is drawn for. [actionsDone]: the shortcuts with today's
-/// portion marked read.
-enum WidgetFace { verse, khatma, tasbih, actions, actionsDone }
+/// portion marked read. [prayer]: «الصلاة القادمة».
+enum WidgetFace { verse, khatma, tasbih, actions, actionsDone, prayer }
 
 /// The shapes drawn: a square (iOS small, Android 2×2), a wide one (iOS
 /// medium, Android 4×2) and, for the verse, a large one (iOS large,
@@ -280,6 +280,8 @@ class _Builder {
       case WidgetFace.actions:
       case WidgetFace.actionsDone:
         _actions();
+      case WidgetFace.prayer:
+        _prayer();
     }
     final art = MediaQuery(
       data: const MediaQueryData(textScaler: TextScaler.noScaling),
@@ -709,5 +711,96 @@ class _Builder {
         align: TextAlign.center,
       );
     }
+  }
+
+  /// «الصلاة القادمة»: the countdown to its adhan in the star (the widget
+  /// runs it: the `countdown` slot holds the adhan's time), the prayer's
+  /// name large, its adhan, and on the wide one the two after it.
+  void _prayer() {
+    if (small) {
+      _band(60);
+      final star = _star(Offset(size.width / 2, 30), 23);
+      _slots.add(
+        WidgetSlot(
+          'countdown',
+          Rect.fromLTWH(star.left - 6, star.center.dy - 9, star.width + 12, 18),
+          size: 12,
+          min: 8,
+          weight: 700,
+          color: goldText,
+          center: true,
+        ),
+      );
+      _text(_at(16, 70, size.width - 32, 16), l.nextPrayerLabel, 11, goldText);
+      _slots.add(
+        WidgetSlot(
+          'prayer',
+          _at(16, 88, size.width - 32, 36),
+          size: 28,
+          min: 14,
+          weight: 700,
+          color: ink,
+        ),
+      );
+      _slots.add(
+        WidgetSlot(
+          'adhan',
+          _at(16, 136, size.width - 32, 20),
+          size: 12,
+          color: sub,
+        ),
+      );
+      _taps['button'] = Offset.zero & size;
+      return;
+    }
+    final p = _panel(120);
+    final star = _star(p.center, 36);
+    _slots.add(
+      WidgetSlot(
+        'countdown',
+        Rect.fromLTWH(star.left - 4, star.center.dy - 14, star.width + 8, 22),
+        size: 17,
+        min: 10,
+        weight: 700,
+        color: goldText,
+        center: true,
+      ),
+    );
+    _text(
+      Rect.fromLTWH(star.left, star.center.dy + 9, star.width, 14),
+      l.widgetTimeLeft,
+      10,
+      sub,
+      weight: FontWeight.w400,
+      align: TextAlign.center,
+    );
+    _text(_at(20, 14, 200, 16), l.nextPrayerLabel, 11, goldText);
+    _slots.add(
+      WidgetSlot(
+        'prayer',
+        _at(20, 38, size.width - 160, 40),
+        size: 30,
+        min: 14,
+        weight: 700,
+        color: ink,
+      ),
+    );
+    _slots.add(
+      WidgetSlot(
+        'adhan',
+        _at(20, 82, size.width - 160, 20),
+        size: 13,
+        color: sub,
+      ),
+    );
+    _slots.add(
+      WidgetSlot(
+        'rest',
+        _at(20, 134, size.width - 160, 18),
+        size: 12,
+        color: sub,
+      ),
+    );
+    _taps['button'] = Offset.zero & size;
   }
 }
