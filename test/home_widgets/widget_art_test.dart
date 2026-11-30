@@ -37,7 +37,7 @@ void main() {
       for (final mode in ThemeModeId.values) {
         final look = widgetLook(style, mode);
         for (final face in WidgetFace.values) {
-          for (final shape in WidgetShape.values) {
+          for (final shape in widgetShapesFor(face)) {
             for (final l in [ar, en]) {
               final art = buildWidgetArt(face, shape, look, l);
               final spec = jsonDecode(art.spec('x.png')) as Map;
@@ -64,7 +64,8 @@ void main() {
     );
     expect(verse.rtl, isTrue);
     expect(verse.taps['button']!.center.dx, lessThan(182));
-    // The khatma in English: left to right, the button on the right.
+    // The khatma in English: left to right, the whole widget opens the
+    // portion; its share is a ring around the panel's star and a percent.
     final khatma = buildWidgetArt(
       WidgetFace.khatma,
       WidgetShape.medium,
@@ -72,15 +73,30 @@ void main() {
       en,
     );
     expect(khatma.rtl, isFalse);
-    expect(khatma.taps['button']!.center.dx, greaterThan(182));
-    // The manuscript's verse has its star for the verse number.
-    final manuscript = buildWidgetArt(
-      WidgetFace.verse,
-      WidgetShape.medium,
-      widgetLook(InterfaceStyle.makhtuta, ThemeModeId.light),
-      ar,
+    expect(khatma.taps['button'], Offset.zero & WidgetShape.medium.size);
+    expect(
+      khatma.slots.map((s) => s.id),
+      containsAll(['ring', 'pct', 'portion', 'day']),
     );
-    expect(manuscript.slots.map((s) => s.id), containsAll(['num', 'surah']));
+    // Every look's verse has its star for the verse number, the surah
+    // and the verse; the large one too.
+    for (final shape in widgetShapesFor(WidgetFace.verse)) {
+      final verse = buildWidgetArt(
+        WidgetFace.verse,
+        shape,
+        widgetLook(InterfaceStyle.makhtuta, ThemeModeId.light),
+        ar,
+      );
+      expect(
+        verse.slots.map((s) => s.id),
+        containsAll(['num', 'surah', 'text']),
+      );
+    }
+    expect(widgetShapesFor(WidgetFace.verse), contains(WidgetShape.large));
+    expect(
+      widgetShapesFor(WidgetFace.tasbih),
+      isNot(contains(WidgetShape.large)),
+    );
     // The ground a resized Android widget is filled with around the picture.
     final night = widgetLook(InterfaceStyle.layli, ThemeModeId.night);
     final spec = jsonDecode(
@@ -93,7 +109,7 @@ void main() {
     ) as Map;
     expect(
       spec['ground'],
-      '#${night.bg.toARGB32().toRadixString(16).padLeft(8, '0').toUpperCase()}',
+      '#${night.surface.toARGB32().toRadixString(16).padLeft(8, '0').toUpperCase()}',
     );
   });
 
@@ -101,7 +117,7 @@ void main() {
     for (final style in InterfaceStyle.values) {
       for (final mode in const [ThemeModeId.light, ThemeModeId.black]) {
         for (final face in WidgetFace.values) {
-          for (final shape in WidgetShape.values) {
+          for (final shape in widgetShapesFor(face)) {
             final art = buildWidgetArt(
               face,
               shape,
@@ -129,7 +145,9 @@ void main() {
         return Uint8List.fromList([1, 2, 3]);
       },
     );
-    final pictures = 6 * WidgetFace.values.length * WidgetShape.values.length;
+    final pictures =
+        6 *
+        WidgetFace.values.fold<int>(0, (n, f) => n + widgetShapesFor(f).length);
     await sync.follow(
       style: InterfaceStyle.handasi,
       mode: ThemeModeId.light,

@@ -5271,6 +5271,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get widgetListen => 'Listen';
 
   @override
+  String get widgetAyahWord => 'Verse';
+
+  @override
   String get widgetTodayWird => 'Today\'s portion';
 
   @override

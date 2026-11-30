@@ -5331,6 +5331,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get widgetListen => 'استمع';
 
   @override
+  String get widgetAyahWord => 'آية';
+
+  @override
   String get widgetTodayWird => 'ورد اليوم';
 
   @override

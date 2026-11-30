@@ -8924,6 +8924,12 @@ abstract class AppLocalizations {
   /// **'استمع'**
   String get widgetListen;
 
+  /// No description provided for @widgetAyahWord.
+  ///
+  /// In ar, this message translates to:
+  /// **'آية'**
+  String get widgetAyahWord;
+
   /// No description provided for @widgetTodayWird.
   ///
   /// In ar, this message translates to:

@@ -125,7 +125,7 @@ class WidgetLookSync {
       for (final (s, m) in variants) {
         final look = widgetLook(s, m);
         for (final face in WidgetFace.values) {
-          for (final shape in WidgetShape.values) {
+          for (final shape in widgetShapesFor(face)) {
             final art = buildWidgetArt(face, shape, look, l);
             // Android: not while the app is in the background, where the
             // engine has no surface to draw the picture with
