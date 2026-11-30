@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tibyan/core/ui/look_kit.dart';
+import 'package:tibyan/core/sync/cloud/cloud_store.dart';
+import 'package:tibyan/features/prayer/data/qibla_photo_sync.dart';
 import 'package:tibyan/features/prayer/data/qibla_places_repository.dart';
 import 'package:tibyan/features/prayer/domain/qibla.dart';
 import 'package:tibyan/features/prayer/domain/qibla_places.dart';
@@ -24,6 +26,7 @@ void main() {
     bool capture = false,
     Future<void> Function(QiblaPlacesRepository repo)? seed,
     Widget? screen,
+    List extra = const [],
   }) async {
     tester.view
       ..physicalSize = const Size(390, 1200)
@@ -38,6 +41,7 @@ void main() {
         qiblaShareProvider.overrideWithValue(
           (File f, String caption) async => shared.add((f.path, caption)),
         ),
+        ...extra,
       ],
     );
     final repo = container.read(qiblaPlacesRepositoryProvider);
@@ -216,5 +220,40 @@ void main() {
     expect(find.byKey(const ValueKey('qibla-photo-missing')), findsOneWidget);
     expect(find.byKey(const ValueKey('qibla-room-share')), findsNothing);
     expect(repo, isNotNull);
+  });
+
+  testWidgets('with sync on, a photo from another device comes on opening '
+      'the room', (tester) async {
+    final store = MemoryCloudStore();
+    late String room;
+    await pump(
+      tester,
+      extra: [
+        qiblaPhotoSyncProvider.overrideWith(
+          (ref) =>
+              QiblaPhotoSync(store, ref.watch(qiblaPlacesRepositoryProvider)),
+        ),
+      ],
+      seed: (repo) async {
+        room = await repo.addSpot(
+          await home(repo),
+          QiblaRoomKind.kids,
+          'غرفة الأطفال',
+        );
+        await repo.setPhoto(room, Uint8List.fromList([4, 2]));
+        final id = (await repo.spot(room))!.photo;
+        await repo.photoFile(id).delete();
+        store.blobs['qibla/$id.jpg'] = Uint8List.fromList([4, 2]);
+      },
+    );
+    await tester.tap(find.byKey(ValueKey('qibla-room-$room')));
+    await settle(tester);
+    expect(find.byKey(const ValueKey('qibla-photo-missing')), findsNothing);
+    // The test's bytes are no picture: the image is there, zero high.
+    expect(
+      find.byKey(const ValueKey('qibla-room-photo'), skipOffstage: false),
+      findsOneWidget,
+    );
+    expect(find.byKey(const ValueKey('qibla-room-share')), findsOneWidget);
   });
 }

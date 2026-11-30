@@ -12,6 +12,8 @@ import '../../../core/ui/responsive.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../mushaf/presentation/widgets/illuminated_frame.dart'
     show NumberFormatter;
+import '../../sync/sync_controller.dart';
+import '../data/qibla_photo_sync.dart';
 import '../data/qibla_places_repository.dart';
 import '../domain/qibla.dart';
 import '../domain/qibla_places.dart';
@@ -35,6 +37,14 @@ final qiblaShareProvider = Provider<QiblaShare>(
         ),
       ),
 );
+
+/// The rooms' photos from the reader's cloud, while sync is on here.
+final qiblaPhotoSyncProvider = Provider<QiblaPhotoSync?>((ref) {
+  final store = ref.watch(cloudStoreProvider);
+  final on = ref.watch(cloudSyncProvider.select((s) => s.enabled));
+  if (store == null || !on) return null;
+  return QiblaPhotoSync(store, ref.watch(qiblaPlacesRepositoryProvider));
+});
 
 /// «أماكني»: the saved places with their rooms. Opened only from the
 /// qibla screen.
@@ -419,12 +429,39 @@ class QiblaRoomScreen extends ConsumerWidget {
   }
 }
 
-/// A photo taken on another device that is not here yet.
-class QiblaPhotoMissing extends StatelessWidget {
+/// A photo taken on another device that is not here yet: fetched from
+/// the cloud once the room opens (the room then shows it), or a note.
+class QiblaPhotoMissing extends ConsumerStatefulWidget {
   const QiblaPhotoMissing({super.key, required this.spot, required this.photo});
 
   final String spot;
   final String photo;
+
+  @override
+  ConsumerState<QiblaPhotoMissing> createState() => _QiblaPhotoMissingState();
+}
+
+class _QiblaPhotoMissingState extends ConsumerState<QiblaPhotoMissing> {
+  bool _fetching = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final sync = ref.read(qiblaPhotoSyncProvider);
+    if (sync == null) return;
+    _fetching = true;
+    sync
+        .fetch(widget.photo)
+        .then((file) {
+          if (!mounted) return;
+          setState(() => _fetching = false);
+          // The room looks again and finds the file.
+          if (file != null) ref.invalidate(qiblaPlacesProvider);
+        })
+        .catchError((Object _) {
+          if (mounted) setState(() => _fetching = false);
+        });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -439,7 +476,13 @@ class QiblaPhotoMissing extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Icon(Icons.cloud_download_outlined, color: t.muted),
+          if (_fetching)
+            const SizedBox.square(
+              dimension: 20,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
+          else
+            Icon(Icons.cloud_download_outlined, color: t.muted),
           const SizedBox(width: 10),
           Expanded(child: Text(l.qiblaPhotoMissing)),
         ],
