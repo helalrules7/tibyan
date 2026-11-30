@@ -7,7 +7,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/settings/settings_controller.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../khatma/khatma_providers.dart' show reminderSchedulerProvider;
+import '../../khatma/khatma_providers.dart'
+    show homeWidgetSyncProvider, reminderSchedulerProvider;
 import '../../khatma/services/reminder_scheduler.dart';
 import '../data/adhan_catalog.dart';
 import '../data/adhan_downloads.dart';
@@ -18,6 +19,7 @@ import 'prayer_alarms.dart';
 import 'prayer_desktop.dart';
 import 'occasion_reminders.dart';
 import 'prayer_native.dart';
+import 'prayer_widget_feed.dart';
 import '../../adhkar/adhkar_providers.dart';
 import '../../adhkar/domain/adhkar_settings.dart' show planSalawat;
 import '../../adhkar/services/adhkar_reminders.dart';
@@ -132,6 +134,20 @@ class PrayerRuntime {
             .sync(_c.read(prayerSettingsProvider), _l);
       } catch (e) {
         debugPrint('prayer alerts: $e');
+      }
+      // «الصلاة القادمة» on the home screen: the coming days' times.
+      try {
+        await _c
+            .read(homeWidgetSyncProvider)
+            .writePrayers(
+              prayerWidgetEntries(
+                _c.read(prayerSettingsProvider),
+                _l,
+                DateTime.now(),
+              ),
+            );
+      } catch (e) {
+        debugPrint('prayer widget: $e');
       }
       try {
         await _c
