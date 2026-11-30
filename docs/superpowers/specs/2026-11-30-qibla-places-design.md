@@ -1,7 +1,6 @@
 # Qibla places (أماكن القبلة): design
 
-Draft of 2026-11-30, built from Ahmed's answers in the brainstorm. It is
-waiting for his review.
+Ahmed approved this design on 2026-11-30.
 
 ## Goal
 
@@ -89,7 +88,8 @@ Each kind has a Material icon. Nothing new is drawn and no font changes.
 
 ### «أماكني»
 
-- A button on the qibla screen opens the list of places with their rooms.
+- A button named «أماكني» on the qibla screen opens the list of places with
+  their rooms. The feature has no other entry point.
 - From there the reader can:
   - add, rename or delete a place or a room
   - change the kind
@@ -187,7 +187,9 @@ support folder, `qibla/<photo id>.jpg`, outside the database.
 
 ## Phases
 
-Each phase is a PR, tested by Ahmed on a device before any store upload.
+The three phases are built one after the other on one branch, and Ahmed
+tests them together on devices at the end (his choice). Nothing is built
+for a store before that.
 
 | Phase | What | Time |
 |---|---|---|
