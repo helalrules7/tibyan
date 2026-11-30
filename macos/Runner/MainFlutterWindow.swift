@@ -129,6 +129,74 @@ enum ICloudSyncChannel {
         if let e = coordError ?? removeError { throw e }
       }
       return nil
+    case "listFiles":
+      let dir = try photoFolder(call)
+      let items = (try? FileManager.default.contentsOfDirectory(
+        at: dir, includingPropertiesForKeys: nil)) ?? []
+      return items.compactMap { url -> String? in
+        var name = url.lastPathComponent
+        if name.hasPrefix("."), name.hasSuffix(".icloud") {
+          name = String(name.dropFirst().dropLast(".icloud".count))
+        }
+        return isPhotoName(name) ? name : nil
+      }
+    case "writeFile":
+      let dir = try photoFolder(call)
+      guard let args = call.arguments as? [String: Any],
+        let name = args["name"] as? String, isPhotoName(name),
+        let bytes = args["bytes"] as? FlutterStandardTypedData
+      else { throw SyncError.badArguments }
+      let url = dir.appendingPathComponent(name)
+      var coordError: NSError?
+      var writeError: Error?
+      NSFileCoordinator(filePresenter: nil).coordinate(
+        writingItemAt: url, options: .forReplacing, error: &coordError
+      ) { target in
+        do { try bytes.data.write(to: target, options: .atomic) } catch { writeError = error }
+      }
+      if let e = coordError ?? writeError { throw e }
+      return nil
+    case "readFile":
+      let dir = try photoFolder(call)
+      guard let args = call.arguments as? [String: Any],
+        let name = args["name"] as? String, isPhotoName(name)
+      else { throw SyncError.badArguments }
+      let url = dir.appendingPathComponent(name)
+      let status = try? url.resourceValues(forKeys: [.ubiquitousItemDownloadingStatusKey])
+        .ubiquitousItemDownloadingStatus
+      if !FileManager.default.fileExists(atPath: url.path) || (status != nil && status != .current)
+      {
+        // Not on this device yet: asked for now, read at a later try.
+        try? FileManager.default.startDownloadingUbiquitousItem(at: url)
+        return nil
+      }
+      var data: Data?
+      var coordError: NSError?
+      NSFileCoordinator(filePresenter: nil).coordinate(
+        readingItemAt: url, options: [], error: &coordError
+      ) { target in
+        data = try? Data(contentsOf: target)
+      }
+      return data.map { FlutterStandardTypedData(bytes: $0) }
+    case "deleteFile":
+      let dir = try photoFolder(call)
+      guard let args = call.arguments as? [String: Any],
+        let name = args["name"] as? String, isPhotoName(name)
+      else { throw SyncError.badArguments }
+      // The file, or its placeholder while it is not downloaded.
+      let placeholder = dir.appendingPathComponent(".\(name).icloud")
+      let url = FileManager.default.fileExists(atPath: placeholder.path)
+        ? placeholder : dir.appendingPathComponent(name)
+      guard FileManager.default.fileExists(atPath: url.path) else { return nil }
+      var coordError: NSError?
+      var removeError: Error?
+      NSFileCoordinator(filePresenter: nil).coordinate(
+        writingItemAt: url, options: .forDeleting, error: &coordError
+      ) { target in
+        do { try FileManager.default.removeItem(at: target) } catch { removeError = error }
+      }
+      if let e = coordError ?? removeError { throw e }
+      return nil
     default:
       return FlutterMethodNotImplemented
     }
@@ -143,6 +211,23 @@ enum ICloudSyncChannel {
       text = try? String(contentsOf: target, encoding: .utf8)
     }
     return text
+  }
+
+  /// `Sync/qibla`: the rooms' photos of «أماكني», apart from the sync files.
+  private static func photoFolder(_ call: FlutterMethodCall) throws -> URL {
+    guard let dir = folder() else { throw SyncError.unavailable }
+    guard let args = call.arguments as? [String: Any], args["folder"] as? String == "qibla"
+    else { throw SyncError.badArguments }
+    let sub = dir.appendingPathComponent("qibla", isDirectory: true)
+    try? FileManager.default.createDirectory(at: sub, withIntermediateDirectories: true)
+    return sub
+  }
+
+  /// A photo's name: `<uuid>.jpg`, nothing else.
+  private static func isPhotoName(_ name: String) -> Bool {
+    name.range(
+      of: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\.jpg$",
+      options: .regularExpression) != nil
   }
 
   enum SyncError: LocalizedError {
