@@ -134,6 +134,7 @@ SourceText? sourceText(String key, String languageCode) {
       t.credit,
       languageCode,
       version: entry.editionVersion,
+      link: entry.url,
     ),
   );
 }
@@ -151,8 +152,11 @@ String? creditLine(
   return resolveCredit(
     entry.of(languageCode).credit,
     languageCode,
-    version: version ?? entry.editionVersion,
-    link: link,
+    version:
+        Credits.remoteEntry(key)?.editionVersion ??
+        version ??
+        entry.editionVersion,
+    link: link ?? entry.url,
   );
 }
 

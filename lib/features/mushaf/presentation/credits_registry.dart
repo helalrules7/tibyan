@@ -13,7 +13,7 @@ typedef SourceText = ({
 
 /// One source's wording in Arabic and English, its link, the version the
 /// credit names when the caller has none, and an optional logo (a path on
-/// our own mirror, under `logos/`).
+/// our own mirror, under `logos/`, or an https URL on our own servers).
 class CreditEntry {
   const CreditEntry({
     required this.ar,
@@ -67,6 +67,32 @@ class CreditsFile {
   static bool isLogoPath(String logo) =>
       _logoPath.hasMatch(logo) && !logo.contains('..');
 
+  /// The only hosts an absolute logo URL may point at (our own servers).
+  static const logoHosts = {'altibyan.app', 'tibyan.ahmedhelal.dev'};
+
+  static final _logoName = RegExp(r'^[a-z0-9][a-z0-9._-]*\.(png|webp|jpg)$');
+
+  /// Whether [logo] is an https URL on one of [logoHosts] whose last path
+  /// part is a plain image file name (no query, port, user or `..`).
+  static bool isLogoUrl(String logo) {
+    final uri = Uri.tryParse(logo);
+    if (uri == null ||
+        uri.scheme != 'https' ||
+        !logoHosts.contains(uri.host) ||
+        uri.hasPort ||
+        uri.userInfo.isNotEmpty ||
+        uri.hasQuery ||
+        uri.hasFragment ||
+        logo.contains('..') ||
+        uri.pathSegments.isEmpty) {
+      return false;
+    }
+    return _logoName.hasMatch(uri.pathSegments.last);
+  }
+
+  /// A logo the app may load: a mirror path or an allowed absolute URL.
+  static bool isLogo(String logo) => isLogoPath(logo) || isLogoUrl(logo);
+
   static CreditEntry _entry(String key, Object? raw) {
     if (key.isEmpty || raw is! Map<String, dynamic>) {
       throw FormatException('entry $key');
@@ -79,7 +105,7 @@ class CreditsFile {
     }
 
     final logo = optional('logo');
-    if (logo != null && !isLogoPath(logo)) {
+    if (logo != null && !isLogo(logo)) {
       throw FormatException('$key.logo');
     }
     return CreditEntry(
@@ -126,7 +152,7 @@ abstract final class Credits {
   /// Lays [file] over the bundled credits when its version is not older.
   /// Returns whether it was applied.
   static bool apply(CreditsFile file) {
-    if (file.version < bundled.version) return false;
+    if (file.version < version) return false;
     _overlay = Map.unmodifiable(file.sources);
     _overlayVersion = file.version;
     return true;
@@ -140,6 +166,11 @@ abstract final class Credits {
 
   static CreditEntry? entry(String key) =>
       _overlay[key] ?? bundled.sources[key];
+
+  static CreditEntry? remoteEntry(String key) => _overlay[key];
+
+  static Iterable<String> get addedKeys =>
+      _overlay.keys.where((key) => !bundled.sources.containsKey(key));
 
   static Iterable<String> get keys => {
     ...bundled.sources.keys,

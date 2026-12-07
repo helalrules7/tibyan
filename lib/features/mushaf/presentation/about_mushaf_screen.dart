@@ -71,6 +71,8 @@ class AboutMushafScreen extends ConsumerWidget {
                             s.key,
                             Localizations.localeOf(context).languageCode,
                           );
+                          final credit = Credits.remoteEntry(s.key);
+                          final version = credit?.editionVersion ?? s.version;
                           return ExpansionTile(
                             leading: creditLogo(s.key),
                             title: Text(named?.title ?? s.title),
@@ -87,11 +89,11 @@ class AboutMushafScreen extends ConsumerWidget {
                               16,
                             ),
                             children: [
-                              if (s.version != null)
-                                Text(l.versionShort(s.version!)),
+                              if (version != null)
+                                Text(l.versionShort(version)),
                               Text(l.licenseLabel(named?.license ?? s.license)),
                               SelectableText(
-                                s.url,
+                                credit?.url ?? s.url,
                                 style: TextStyle(color: t.accent),
                               ),
                               const SizedBox(height: 6),
@@ -126,7 +128,9 @@ class AboutMushafScreen extends ConsumerWidget {
                     ),
                   for (final s in bundledSources)
                     if (s.key == recitationModelSourceKey)
-                      _RecitationModelSource(url: s.url)
+                      _RecitationModelSource(
+                        url: Credits.remoteEntry(s.key)?.url ?? s.url,
+                      )
                     else
                       Card(
                         child: Builder(
@@ -135,6 +139,7 @@ class AboutMushafScreen extends ConsumerWidget {
                               s.key,
                               Localizations.localeOf(context).languageCode,
                             )!;
+                            final credit = Credits.remoteEntry(s.key);
                             return ExpansionTile(
                               leading: creditLogo(s.key),
                               title: Text(named.title),
@@ -151,10 +156,15 @@ class AboutMushafScreen extends ConsumerWidget {
                                 16,
                               ),
                               children: [
-                                Text(l.versionShort(s.version.substring(0, 7))),
+                                Text(
+                                  l.versionShort(
+                                    credit?.editionVersion ??
+                                        s.version.substring(0, 7),
+                                  ),
+                                ),
                                 Text(l.licenseLabel(named.license)),
                                 SelectableText(
-                                  s.url,
+                                  credit?.url ?? s.url,
                                   style: TextStyle(color: t.goldText),
                                 ),
                                 const SizedBox(height: 6),
@@ -177,6 +187,7 @@ class AboutMushafScreen extends ConsumerWidget {
                             s.key,
                             Localizations.localeOf(context).languageCode,
                           )!;
+                          final credit = Credits.remoteEntry(s.key);
                           return ExpansionTile(
                             leading: creditLogo(s.key),
                             title: Text(named.title),
@@ -193,10 +204,14 @@ class AboutMushafScreen extends ConsumerWidget {
                               16,
                             ),
                             children: [
-                              Text(l.versionShort(s.version)),
+                              Text(
+                                l.versionShort(
+                                  credit?.editionVersion ?? s.version,
+                                ),
+                              ),
                               Text(l.licenseLabel(named.license)),
                               SelectableText(
-                                s.url,
+                                credit?.url ?? s.url,
                                 style: TextStyle(color: t.accent),
                               ),
                               const SizedBox(height: 6),
@@ -209,6 +224,8 @@ class AboutMushafScreen extends ConsumerWidget {
                         },
                       ),
                     ),
+                  for (final key in Credits.addedKeys)
+                    _AdditionalSource(key: ValueKey(key), sourceKey: key),
                   Card(
                     child: ExpansionTile(
                       title: Text(l.reciterPhotosTitle),
@@ -332,6 +349,41 @@ class AboutMushafScreen extends ConsumerWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _AdditionalSource extends StatelessWidget {
+  const _AdditionalSource({super.key, required this.sourceKey});
+
+  final String sourceKey;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final t = context.tokens.colors;
+    final named = sourceText(
+      sourceKey,
+      Localizations.localeOf(context).languageCode,
+    )!;
+    final credit = Credits.entry(sourceKey)!;
+    final url = credit.url;
+    final version = credit.editionVersion;
+    return Card(
+      child: ExpansionTile(
+        leading: creditLogo(sourceKey),
+        title: Text(named.title),
+        subtitle: Text(named.publisher, style: TextStyle(color: t.muted)),
+        expandedCrossAxisAlignment: CrossAxisAlignment.start,
+        childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        children: [
+          if (version != null) Text(l.versionShort(version)),
+          Text(l.licenseLabel(named.license)),
+          if (url != null)
+            SelectableText(url, style: TextStyle(color: t.accent)),
+          Text(named.credit, style: TextStyle(color: t.muted)),
+        ],
       ),
     );
   }

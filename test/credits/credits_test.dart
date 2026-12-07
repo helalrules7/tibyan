@@ -65,6 +65,7 @@ String _file(int version, {Map<String, Object?>? extra}) => jsonEncode({
         'credit': 'New line{version}',
       },
       'edition_version': '1.1.3',
+      'url': 'https://quranenc.com/en/browse/english_saheeh',
     },
     'brand-new': {
       'ar': {
@@ -118,6 +119,25 @@ void main() {
       expect(CreditsFile.isLogoPath('logos/a.png'), isTrue);
       expect(CreditsFile.isLogoPath('https://x.com/a.png'), isFalse);
       expect(CreditsFile.isLogoPath('logos/../a.png'), isFalse);
+      for (final ok in [
+        'https://altibyan.app/api/credits/logos/a.png',
+        'https://tibyan.ahmedhelal.dev/mirror/credits/v1/logos/b-1.jpg',
+      ]) {
+        expect(CreditsFile.isLogoUrl(ok), isTrue, reason: ok);
+      }
+      for (final bad in [
+        'http://altibyan.app/api/credits/logos/a.png',
+        'https://evil.test/a.png',
+        'https://altibyan.app.evil.test/a.png',
+        'https://user@altibyan.app/a.png',
+        'https://altibyan.app:8443/a.png',
+        'https://altibyan.app/a.png?x=1',
+        'https://altibyan.app/logos/../a.png',
+        'https://altibyan.app/a.svg',
+        'https://altibyan.app/',
+      ]) {
+        expect(CreditsFile.isLogoUrl(bad), isFalse, reason: bad);
+      }
     });
   });
 
@@ -192,7 +212,7 @@ void main() {
           }),
         );
         expect(await s.refresh(), isTrue);
-        expect(requests.single.url.toString(), '${creditsBaseUrl}credits.json');
+        expect(requests.single.url.toString(), creditsApiUrl);
         expect(requests.single.method, 'GET');
         expect(requests.single.url.query, isEmpty);
         expect(
@@ -200,6 +220,16 @@ void main() {
           'New line · version 1.1.3',
         );
         expect(sourceText('brand-new', 'ar')!.credit, 'مصدر جديد');
+        expect(Credits.addedKeys, contains('brand-new'));
+        expect(sourceText('quranenc-english-saheeh', 'en')!.title, 't');
+        expect(
+          Credits.remoteEntry('quranenc-english-saheeh')!.url,
+          'https://quranenc.com/en/browse/english_saheeh',
+        );
+        expect(
+          contentCredit('quranenc-english-saheeh', 'en', version: '1.1.2'),
+          'New line · version 1.1.3',
+        );
         // Keys the server did not send keep the bundled line.
         expect(sourceText('tanzil-uthmani', 'ar'), isNotNull);
       },
@@ -278,7 +308,7 @@ void main() {
         var calls = 0;
         final s = service(
           MockClient((r) async {
-            if (r.url.path.endsWith('credits.json')) {
+            if (r.url.toString() == creditsApiUrl) {
               return http.Response.bytes(
                 utf8.encode(_file(5, extra: {'logo': 'logos/new.png'})),
                 200,
@@ -302,6 +332,76 @@ void main() {
         expect(await broken.logo('brand-new'), isNull);
       },
     );
+
+    test('the API down: the mirror file is used instead', () async {
+      final urls = <String>[];
+      final s = service(
+        MockClient((r) async {
+          urls.add(r.url.toString());
+          if (r.url.toString() == creditsApiUrl) {
+            return http.Response('down', 502);
+          }
+          return http.Response.bytes(utf8.encode(_file(5)), 200);
+        }),
+      );
+      expect(await s.refresh(), isTrue);
+      expect(urls, [creditsApiUrl, '${creditsBaseUrl}credits.json']);
+      expect(sourceText('brand-new', 'ar')!.credit, 'مصدر جديد');
+    });
+
+    test('a stale fallback cannot replace newer cached credits', () async {
+      final api = service(
+        MockClient(
+          (_) async => http.Response.bytes(utf8.encode(_file(8)), 200),
+        ),
+      );
+      expect(await api.refresh(), isTrue);
+
+      final fallback = service(
+        MockClient(
+          (request) async => request.url.toString() == creditsApiUrl
+              ? http.Response('unavailable', 503)
+              : http.Response.bytes(utf8.encode(_file(5)), 200),
+        ),
+      );
+      expect(await fallback.refresh(force: true), isFalse);
+      expect(Credits.version, 8);
+
+      Credits.reset();
+      expect(await fallback.loadCached(), isTrue);
+      expect(Credits.version, 8);
+    });
+
+    test('absolute logo URLs: only from our hosts, cached', () async {
+      const url = 'https://altibyan.app/api/credits/logos/brand-abc.webp';
+      final webp = Uint8List.fromList([
+        ...'RIFF'.codeUnits,
+        0,
+        0,
+        0,
+        0,
+        ...'WEBPVP8 '.codeUnits,
+        0,
+      ]);
+      var calls = 0;
+      final s = service(
+        MockClient((r) async {
+          if (r.url.toString() == creditsApiUrl) {
+            return http.Response.bytes(
+              utf8.encode(_file(5, extra: {'logo': url})),
+              200,
+            );
+          }
+          calls++;
+          expect(r.url.toString(), url);
+          return http.Response.bytes(webp, 200);
+        }),
+      );
+      expect(await s.refresh(), isTrue);
+      expect((await s.logo('brand-new'))!.readAsBytesSync(), webp);
+      expect(await s.logo('brand-new'), isNotNull);
+      expect(calls, 1);
+    });
   });
 }
 
