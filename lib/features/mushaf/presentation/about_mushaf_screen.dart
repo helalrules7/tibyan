@@ -13,6 +13,7 @@ import '../../audio/recitation.dart';
 import '../../../l10n/app_localizations.dart';
 import '../mushaf_providers.dart';
 import '../../tasmee/data/tasmee_backend.dart';
+import '../data/credits_service.dart';
 import 'source_names.dart';
 import '../../tasbih/tasbih_providers.dart' show appAdhkarProvider;
 import '../../../core/ui/responsive.dart';
@@ -71,6 +72,7 @@ class AboutMushafScreen extends ConsumerWidget {
                             Localizations.localeOf(context).languageCode,
                           );
                           return ExpansionTile(
+                            leading: creditLogo(s.key),
                             title: Text(named?.title ?? s.title),
                             subtitle: Text(
                               named?.publisher ?? s.publisher,
@@ -94,7 +96,13 @@ class AboutMushafScreen extends ConsumerWidget {
                               ),
                               const SizedBox(height: 6),
                               Text(
-                                named?.credit ?? s.attribution,
+                                creditLine(
+                                      s.key,
+                                      Localizations.localeOf(context)
+                                          .languageCode,
+                                      version: s.version,
+                                    ) ??
+                                    s.attribution,
                                 style: TextStyle(color: t.muted),
                               ),
                               if (s.notice != null) ...[
@@ -128,6 +136,7 @@ class AboutMushafScreen extends ConsumerWidget {
                               Localizations.localeOf(context).languageCode,
                             )!;
                             return ExpansionTile(
+                              leading: creditLogo(s.key),
                               title: Text(named.title),
                               subtitle: Text(
                                 named.publisher,
@@ -169,6 +178,7 @@ class AboutMushafScreen extends ConsumerWidget {
                             Localizations.localeOf(context).languageCode,
                           )!;
                           return ExpansionTile(
+                            leading: creditLogo(s.key),
                             title: Text(named.title),
                             subtitle: Text(
                               named.publisher,
