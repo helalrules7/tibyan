@@ -413,7 +413,7 @@
 
 @media (max-width: 900px) {
   .x-devices-grid, .x-tasmee-grid, .x-hifz-grid { grid-template-columns: minmax(0, 1fr); }
-  .x-hifz-grid .x-phone-hifz { max-width: 230px; }
+  .x-hifz-grid .x-phone-hifz { max-width: 230px; margin-inline: auto; }
   .x-tasmee-demo { grid-template-columns: minmax(0, 1fr) minmax(0, 150px); }
 }
 @media (max-width: 560px) {
@@ -428,3 +428,4 @@
 .x-home .x-stores li { border-top: 1px solid rgb(196 170 118 / 60%); }
 .x-home .x-stores b { font-size: 1.05rem; }
 @media (max-width: 560px) { .x-home .x-stores { grid-template-columns: minmax(0, 1fr); } }
+.x-home main { overflow-x: clip; }
