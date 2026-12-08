@@ -32,6 +32,57 @@
     paint();
   }
 
+  /* ---------- tasmee demo (labelled, does not listen) ---------- */
+  var demo = $('[data-tasmee-demo]');
+  if (demo) {
+    var steps = $$('[data-step]', $('[data-tasmee-steps]')), words = $$('.x-demo-verse span', demo), note = $('[data-demo-note]', demo);
+    var demoTimer = 0, slip = Math.min(2, words.length - 1);
+    if (words[slip]) words[slip].classList.add('is-slip');
+    var still = !window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
+    var setStep = function (n) {
+      clearInterval(demoTimer);
+      demo.dataset.step = n;
+      steps.forEach(function (b) { b.setAttribute('aria-pressed', String(Number(b.dataset.step) === n)); });
+      note.textContent = note.dataset['n' + n];
+      words.forEach(function (w) { w.classList.remove('is-said'); });
+      if (n === 1) {
+        var i = 0;
+        if (still) { words.forEach(function (w) { w.classList.add('is-said'); }); return; }
+        demoTimer = setInterval(function () {
+          if (i < words.length) words[i++].classList.add('is-said');
+          else { words.forEach(function (w) { w.classList.remove('is-said'); }); i = 0; }
+        }, 650);
+      }
+    };
+    steps.forEach(function (b) { b.addEventListener('click', function () { setStep(Number(b.dataset.step)); }); });
+    setStep(0);
+  }
+
+  /* ---------- a day with Tibyan: tabs ---------- */
+  var daySec = $('[data-day]');
+  if (daySec) {
+    var tabs = $$('[data-day-tab]', daySec);
+    var pickDay = function (t, focus) {
+      tabs.forEach(function (b) {
+        var on = b === t;
+        b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1;
+        document.getElementById(b.getAttribute('aria-controls')).hidden = !on;
+      });
+      daySec.dataset.day = t.dataset.dayTab;
+      if (focus) t.focus();
+    };
+    tabs.forEach(function (b, i) {
+      b.addEventListener('click', function () { pickDay(b); });
+      b.addEventListener('keydown', function (e) {
+        var rtl = document.dir === 'rtl', d = { ArrowRight: rtl ? -1 : 1, ArrowLeft: rtl ? 1 : -1, Home: -99, End: 99 }[e.key];
+        if (d == null) return;
+        e.preventDefault();
+        var j = d === -99 ? 0 : d === 99 ? tabs.length - 1 : (i + d + tabs.length) % tabs.length;
+        pickDay(tabs[j], true);
+      });
+    });
+  }
+
   var reader = $('[data-reader]');
   if (!reader) return;
 
