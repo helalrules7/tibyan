@@ -54,19 +54,24 @@
         }, 650);
       }
     };
-    // While on screen and untouched, the demo walks its own steps; a click hands control to the visitor.
-    var tour = 0, touched = false, cur = 0;
+    // While on screen the demo walks its own steps (about 4 s each).
+    var tour = 0, cur = 0;
     var next = function () {
       cur = (cur + 1) % 4; setStep(cur);
-      tour = setTimeout(next, cur === 1 ? words.length * 650 + 900 : 3200);
+      tour = setTimeout(next, cur === 1 ? words.length * 650 + 1500 : 4000);
     };
     var stopTour = function () { clearTimeout(tour); tour = 0; };
-    steps.forEach(function (b) { b.addEventListener('click', function () { touched = true; stopTour(); setStep(cur = Number(b.dataset.step)); }); });
+    // A click jumps to that step; the tour carries on from there after a longer pause.
+    var visible = false;
+    steps.forEach(function (b) { b.addEventListener('click', function () {
+      stopTour(); setStep(cur = Number(b.dataset.step));
+      if (!still && visible) tour = setTimeout(next, cur === 1 ? words.length * 650 + 4000 : 7000);
+    }); });
     setStep(0);
     if (!still && 'IntersectionObserver' in window) {
       new IntersectionObserver(function (es) {
-        if (touched) return;
-        if (es[0].isIntersecting) { if (!tour) tour = setTimeout(next, 1600); } else { stopTour(); }
+        visible = es[0].isIntersecting;
+        if (visible) { if (!tour) tour = setTimeout(next, 1600); } else { stopTour(); }
       }, { threshold: 0.5 }).observe(demo);
     }
   }
