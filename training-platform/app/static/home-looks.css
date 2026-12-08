@@ -47,7 +47,7 @@
 
 /* ---------- C: the reader rises from the night — dark band with the statement, reader overlaps it ---------- */
 .look-c .x-star { display: none; }
-.look-c .x-open { padding: 0 0 clamp(40px, 5vw, 76px); background: var(--paper); overflow: hidden; isolation: isolate; }
+.look-c .x-open { padding: 0 0 clamp(40px, 5vw, 76px); background: var(--paper); overflow-x: clip; isolation: isolate; }
 .look-c .x-open-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
 .look-c .x-say {
   --pad: clamp(40px, 6vw, 88px);
@@ -55,13 +55,18 @@
   display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 8px 32px;
   padding-block: var(--pad); color: var(--d-paper);
 }
-/* the band: full-bleed, runs under the top of the reader; a very light
-   eight-point star lattice (the classic khatam tiling) at 6% gold */
+/* the band: full-bleed, runs under the top of the reader, with the
+   app's own khatam lattice (brand/pattern.svg) very light on top */
 .look-c .x-say::before {
-  content: ""; position: absolute; z-index: -1; inset: 0 -100vw clamp(-180px, -12vw, -120px);
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='none' stroke='%23C4AA76' stroke-opacity='.07' stroke-width='1'%3E%3Cpath d='M40 12l8.3 19.7L68 40l-19.7 8.3L40 68l-8.3-19.7L12 40l19.7-8.3z'/%3E%3Cpath d='M20.2 20.2L40 28.4l19.8-8.2-8.2 19.8 8.2 19.8L40 51.6l-19.8 8.2 8.2-19.8z'/%3E%3Cpath d='M0 0l8 8M80 0l-8 8M0 80l8-8M80 80l-8-8'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 80px 80px,
-    var(--d-night);
+  content: ""; position: absolute; z-index: -1; inset: -120px -100vw clamp(-180px, -12vw, -120px);
+  background: var(--d-night);
+}
+.look-c .x-say::after {
+  content: ""; position: absolute; z-index: -1; pointer-events: none;
+  inset: -120px -100vw clamp(-180px, -12vw, -120px);
+  background-color: var(--d-gold); opacity: .07;
+  -webkit-mask: var(--pattern-url) 0 0 / 104px 104px repeat;
+          mask: var(--pattern-url) 0 0 / 104px 104px repeat;
 }
 .look-c .x-say h1 { color: var(--d-paper); font-size: clamp(2rem, 4vw, 3.8rem); }
 .look-c .x-say h1 br { display: none; }
@@ -78,3 +83,14 @@
 }
 }
 .look-a .concept-reader, .look-c .concept-reader { color: var(--ink); }
+
+/* C: the top bar sits on the same dark band (the band reaches up under it) */
+.look-c { background: var(--d-night); }
+.look-c main { background: var(--paper); }
+.look-c > .x-wrap:not(.x-top) { background: var(--paper); box-shadow: 0 0 0 100vmax var(--paper); clip-path: inset(0 -100vmax); }
+.look-c .x-logo span { background: var(--d-paper); }
+.look-c .x-nav a { color: var(--d-paper); }
+.look-c .x-nav a:hover { color: var(--d-gold); }
+.look-c .x-nav .x-nav-get { border-color: var(--d-gold); color: var(--d-gold); }
+.look-c .x-nav .x-nav-get:hover { background: var(--d-gold); color: var(--d-night); }
+.look-c .x-skip:focus { color: var(--d-paper); }
