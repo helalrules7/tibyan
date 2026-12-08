@@ -51,6 +51,9 @@
       </article>
       <article class="feature-detail">
         {% set feature_title = 'القراءات وتلاواتها' if ar else 'Qiraat with audio' %}
+        <div class="feature-detail-media">
+          <a href="/static/screens/recitation-downloads.webp?v={{ asset_v }}" aria-label="{{ 'اختيار القارئ بحسب الرواية' if ar else 'Choosing a reciter by riwaya' }}"><img src="/static/screens/recitation-downloads.webp?v={{ asset_v }}" width="1206" height="2622" alt="{{ 'اختيار القارئ بحسب الرواية' if ar else 'Choosing a reciter by riwaya' }}" loading="lazy" decoding="async"></a>
+        </div>
         <h3>{{ feature_title }}</h3>
         <p>{{ 'مقاطع صوتية لأوجه القراءات في الآية، بعد مراجعتها.' if ar else 'Audio clips of the qiraat readings of a verse, once reviewed.' }}</p>
       </article>
@@ -206,6 +209,9 @@
       </article>
       <article class="feature-detail">
         {% set feature_title = 'الودجت' if ar else 'Home screen widgets' %}
+        <div class="feature-detail-media">
+          <a href="/static/screens/widget-settings.webp?v={{ asset_v }}" aria-label="{{ 'إعدادات ودجات تبيان' if ar else 'Tibyan widget settings' }}"><img src="/static/screens/widget-settings.webp?v={{ asset_v }}" width="1206" height="2622" alt="{{ 'إعدادات ودجات تبيان' if ar else 'Tibyan widget settings' }}" loading="lazy" decoding="async"></a>
+        </div>
         <h3>{{ feature_title }}</h3>
         <p>{{ 'ودجت للآية والورد والصلاة القادمة والاختصارات على الشاشة الرئيسية، بألوان شكل الواجهة.' if ar else 'Widgets for the verse, your daily portion, the next prayer and shortcuts, in your interface look’s colours.' }}</p>
       </article>
@@ -227,6 +233,9 @@
       </article>
       <article class="feature-detail">
         {% set feature_title = 'بدون إنترنت وبلا إعلانات' if ar else 'Offline, no ads' %}
+        <div class="feature-detail-media">
+          <a href="/static/screens/recitation-downloads.webp?v={{ asset_v }}" aria-label="{{ 'تنزيل التلاوات للاستماع دون إنترنت' if ar else 'Download recitations for offline listening' }}"><img src="/static/screens/recitation-downloads.webp?v={{ asset_v }}" width="1206" height="2622" alt="{{ 'تنزيل التلاوات للاستماع دون إنترنت' if ar else 'Download recitations for offline listening' }}" loading="lazy" decoding="async"></a>
+        </div>
         <h3>{{ feature_title }}</h3>
         <p>{{ 'كل شيء على جهازك، ولا إعلانات إطلاقًا.' if ar else 'Everything stays on your device, with no ads at all.' }}</p>
       </article>
