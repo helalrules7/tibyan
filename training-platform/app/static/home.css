@@ -294,3 +294,17 @@
 .x-home .x-nav .x-nav-get { border-color: var(--d-gold); color: var(--d-gold); }
 .x-home .x-nav .x-nav-get:hover { background: var(--d-gold); color: var(--d-night); }
 .x-home .x-skip:focus { color: var(--d-paper); }
+
+/* ---------- the waveform (real peaks of the playing file) ---------- */
+.x-wave { margin-top: 12px; }
+.x-wave-track { position: relative; height: 56px; }
+.x-wave-track canvas { display: block; width: 100%; height: 100%; }
+.x-wave-track input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.x-wave-track:focus-within { outline: 2px solid var(--teal-deep); outline-offset: 2px; border-radius: 6px; }
+.x-wave-row { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 6px; }
+[data-skip] { position: relative; }
+[data-skip] small { position: absolute; font-size: 9px; font-weight: 700; inset: 0; display: grid; place-items: center; }
+.x-wave-time, .x-dock-time { font-family: var(--f-head); font-size: var(--t-small); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.x-dock-time { color: var(--sage); white-space: nowrap; }
+.x-wave.is-loading canvas { opacity: .35; }
+@media (max-width: 640px) { .x-dock-time { display: none; } }

@@ -135,6 +135,17 @@
                 <span data-stage-play-label data-play-text="{{ 'تشغيل' if ar else 'Play' }}" data-pause-text="{{ 'إيقاف مؤقت' if ar else 'Pause' }}">{{ 'تشغيل' if ar else 'Play' }}</span>
               </button>
             </div>
+            <div class="x-wave" data-wave hidden>
+              <div class="x-wave-track">
+                <canvas data-wave-canvas aria-hidden="true"></canvas>
+                <input type="range" min="0" max="1000" value="0" step="1" data-wave-seek aria-label="{{ 'موضع التلاوة' if ar else 'Playback position' }}">
+              </div>
+              <div class="x-wave-row">
+                <button type="button" class="x-icon" data-skip="-10" aria-label="{{ 'رجوع عشر ثوانٍ' if ar else 'Back 10 seconds' }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4"/></svg><small>10</small></button>
+                <span class="x-wave-time" dir="ltr"><span data-t-now>0:00</span> / <span data-t-total>0:00</span></span>
+                <button type="button" class="x-icon" data-skip="10" aria-label="{{ 'تقدّم عشر ثوانٍ' if ar else 'Forward 10 seconds' }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4"/></svg><small>10</small></button>
+              </div>
+            </div>
             <details class="concept-reciter">
               <summary>{{ 'اختر القارئ' if ar else 'Choose a reciter' }}</summary>
               <ol class="concept-reciters" data-reciters>
@@ -251,6 +262,7 @@
         </button>
         <button type="button" class="x-icon" data-next aria-label="{{ 'الآية التالية' if ar else 'Next verse' }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 6v12M14 12 5 6v12z"/></svg></button>
       </div>
+      <span class="x-dock-time" dir="ltr"><span data-t-now>0:00</span> / <span data-t-total>0:00</span></span>
       <a class="x-dock-now" href="#reader"><b data-now-surah></b><span data-now-ayah></span></a>
       <label class="x-dock-pick"><span class="x-sr">{{ 'السورة' if ar else 'Surah' }}</span>
         <select data-surah-select>{% for s in surahs %}<option value="{{ s.id }}">{{ s.id }}. {{ s.name_ar if ar else s.name_en }}</option>{% endfor %}</select>
@@ -279,6 +291,7 @@
     "audioError": 'تعذّر تشغيل التلاوة من مصدرها. جرّب قارئًا آخر.' if ar else 'The recitation could not be played from its source. Try another reciter.',
     "noResults": 'لا نتائج. جرّب كلمة أخرى.' if ar else 'No results. Try another word.',
     "opening": 'الافتتاح' if ar else 'Opening',
+    "reciterOf": 'بصوت' if ar else 'recited by',
     "tapForTafsir": 'اضغط أيّ آية ليظهر تفسيرها هنا.' if ar else 'Tap any verse to read its tafsir here.'
   } | tojson }}</script>
   <script src="/static/home.js?v={{ asset_v }}" defer></script>
