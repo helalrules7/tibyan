@@ -31,6 +31,7 @@ import '../mushaf/presentation/mushaf_screen.dart';
 import '../mushaf/presentation/widgets/illuminated_frame.dart';
 import '../tasmee/presentation/tasmee_setup_screen.dart' show showTasmeeSetup;
 import 'back_twice_to_exit.dart';
+import 'hijri_chip.dart';
 import 'next_prayer_card.dart';
 import 'whats_new.dart';
 import '../adhkar/presentation/adhkar_screen.dart' show adhkarLocation;
@@ -442,7 +443,11 @@ class _TopBar extends StatelessWidget {
               alignment: AlignmentDirectional.centerStart,
               child: brand,
             ),
-            const Spacer(),
+            const SizedBox(width: 8),
+            // Today's Hijri date and the next occasion.
+            Expanded(
+              child: Align(child: HijriChip(compact: compact > .5)),
+            ),
           ],
           IconButton(
             tooltip: l.sectionSearch,

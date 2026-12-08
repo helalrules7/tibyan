@@ -16,12 +16,18 @@ import 'package:tibyan/features/prayer/presentation/prayer_settings_screen.dart'
 import 'package:tibyan/features/prayer/services/prayer_native.dart';
 import 'package:tibyan/features/prayer/services/prayer_runtime.dart';
 import 'package:tibyan/features/hifz/hifz_providers.dart';
+import 'package:tibyan/features/home/hijri_chip.dart';
 import 'package:tibyan/features/home/home_screen.dart';
+import 'package:tibyan/features/home/occasion_icons.dart';
+import 'package:tibyan/features/prayer/domain/countdown_occasions.dart';
+import 'package:tibyan/l10n/app_localizations.dart';
 import 'package:tibyan/features/home/whats_new.dart';
 import 'package:tibyan/features/khatma/khatma_providers.dart';
 import 'package:tibyan/features/mushaf/mushaf_providers.dart';
 import 'package:tibyan/features/prayer/prayer_providers.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
+
+import 'old_occasion_icons.dart';
 
 import '../features/prayer/prayer_calc_test.dart' show cairo;
 import '../tasmee/tasmee_test_env.dart';
@@ -65,6 +71,7 @@ void main() {
     Map<String, Object> prefs = const {},
     List overrides = const [],
     Future<void> Function()? then,
+    double pixelRatio = 2,
   }) async {
     tester.view
       ..physicalSize = phone
@@ -96,7 +103,7 @@ void main() {
     final object =
         key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
     final bytes = await tester.runAsync(() async {
-      final image = await object.toImage(pixelRatio: 2);
+      final image = await object.toImage(pixelRatio: pixelRatio);
       final d = await image.toByteData(format: ui.ImageByteFormat.png);
       image.dispose();
       return d!.buffer.asUint8List();
@@ -173,6 +180,8 @@ void main() {
 
   testWidgets('render: the pinned home bar', (tester) async {
     await loadFonts(tester);
+    debugHijriChipNow = DateTime(2026, 12, 8, 9, 41);
+    addTearDown(() => debugHijriChipNow = null);
     for (final night in [false, true]) {
       final tag = night ? 'dark' : 'light';
       for (final scrolled in [false, true]) {
@@ -311,6 +320,111 @@ void main() {
           },
         );
       }
+    }
+  }, skip: !run);
+
+  testWidgets('render: the occasion marks', (tester) async {
+    await loadFonts(tester);
+    for (final night in [false, true]) {
+      await shot(
+        tester,
+        'occasion-icons-${night ? 'dark' : 'light'}',
+        Builder(
+          builder: (context) {
+            final l = AppLocalizations.of(context);
+            return Scaffold(
+              body: SafeArea(
+                child: GridView.count(
+                  crossAxisCount: 3,
+                  padding: const EdgeInsets.all(16),
+                  children: [
+                    for (final o in CountdownOccasion.values)
+                      Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          OccasionIcon(o, size: 48),
+                          const SizedBox(height: 6),
+                          OccasionIcon(o, size: 14),
+                          const SizedBox(height: 6),
+                          Text(
+                            countdownName(l, o),
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(fontSize: 12),
+                          ),
+                        ],
+                      ),
+                  ],
+                ),
+              ),
+            );
+          },
+        ),
+        pixelRatio: 1,
+        night: night,
+      );
+    }
+  }, skip: !run);
+
+  testWidgets('render: old and new marks', (tester) async {
+    await loadFonts(tester);
+    await shot(
+      tester,
+      'icons-compare',
+      Builder(
+        builder: (context) {
+          final l = AppLocalizations.of(context);
+          return Scaffold(
+            body: SafeArea(
+              child: ListView(
+                padding: const EdgeInsets.all(12),
+                children: [
+                  for (final o in CountdownOccasion.values)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 4),
+                      child: Row(
+                        children: [
+                          SizedBox(
+                            width: 110,
+                            child: Text(
+                              countdownName(l, o),
+                              style: const TextStyle(fontSize: 11),
+                            ),
+                          ),
+                          OldOccasionIcon(o, size: 48),
+                          const SizedBox(width: 6),
+                          OldOccasionIcon(o, size: 14),
+                          const Spacer(),
+                          const Icon(Icons.arrow_back, size: 16),
+                          const Spacer(),
+                          OccasionIcon(o, size: 48),
+                          const SizedBox(width: 6),
+                          OccasionIcon(o, size: 14),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+      pixelRatio: 1,
+    );
+  }, skip: !run);
+
+  testWidgets('render: an occasion today', (tester) async {
+    await loadFonts(tester);
+    debugHijriChipNow = DateTime(2027, 2, 8, 9, 41); // 1 Ramadan 1448
+    addTearDown(() => debugHijriChipNow = null);
+    for (final night in [false, true]) {
+      await shot(
+        tester,
+        'home-bar-today-${night ? 'dark' : 'light'}',
+        const HomeScreen(),
+        night: night,
+        prefs: homePrefs,
+        overrides: homeOverrides,
+      );
     }
   }, skip: !run);
 }

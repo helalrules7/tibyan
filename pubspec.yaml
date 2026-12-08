@@ -157,6 +157,7 @@ flutter:
     - assets/tasbih/beads/
     - assets/prayer/
     - assets/adhkar/
+    - assets/icons/occasions/
 
   fonts:
     # Interface numbers outside the mushaf: digits and number signs cut from
