@@ -46,17 +46,27 @@
 .look-b .concept-listen { background: transparent; }
 
 /* ---------- C: the reader rises from the night — dark band with the statement, reader overlaps it ---------- */
-.look-c .x-open { padding: 0 0 clamp(40px, 5vw, 76px); background: linear-gradient(var(--d-night) 0 clamp(300px, 34vw, 420px), var(--paper) 0); }
-.look-c .x-open-grid { grid-template-columns: minmax(0, 1fr); gap: clamp(20px, 3vw, 40px); }
+.look-c .x-star { display: none; }
+.look-c .x-open { padding: 0 0 clamp(40px, 5vw, 76px); background: var(--paper); overflow: hidden; isolation: isolate; }
+.look-c .x-open-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
 .look-c .x-say {
-  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: end; gap: 8px 32px;
-  padding-top: clamp(32px, 5vw, 72px); color: var(--d-paper);
+  --pad: clamp(40px, 6vw, 88px);
+  position: relative;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 8px 32px;
+  padding-block: var(--pad); color: var(--d-paper);
 }
-.look-c .x-star { grid-row: 1 / 3; align-self: start; width: 46px; height: 46px; }
+/* the band: full-bleed, runs under the top of the reader; a very light
+   eight-point star lattice (the classic khatam tiling) at 6% gold */
+.look-c .x-say::before {
+  content: ""; position: absolute; z-index: -1; inset: 0 -100vw clamp(-180px, -12vw, -120px);
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='none' stroke='%23C4AA76' stroke-opacity='.07' stroke-width='1'%3E%3Cpath d='M40 12l8.3 19.7L68 40l-19.7 8.3L40 68l-8.3-19.7L12 40l19.7-8.3z'/%3E%3Cpath d='M20.2 20.2L40 28.4l19.8-8.2-8.2 19.8 8.2 19.8L40 51.6l-19.8 8.2 8.2-19.8z'/%3E%3Cpath d='M0 0l8 8M80 0l-8 8M0 80l8-8M80 80l-8-8'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 80px 80px,
+    var(--d-night);
+}
 .look-c .x-say h1 { color: var(--d-paper); font-size: clamp(2rem, 4vw, 3.8rem); }
 .look-c .x-say h1 br { display: none; }
-.look-c .x-lead { grid-column: 2; margin-top: 0; color: var(--d-sage); max-width: 52ch; }
-.look-c .x-open-actions { grid-column: 3; grid-row: 1 / 3; margin: 0; }
+.look-c .x-lead { grid-column: 1; margin-top: 0; color: var(--d-sage); max-width: 52ch; }
+.look-c .x-open-actions { grid-column: 2; grid-row: 1 / 3; margin: 0; }
 .look-c .x-open .x-btn { background: var(--d-gold); color: var(--d-night); }
 .look-c .x-open .x-link { color: var(--d-gold); }
 .look-c .concept-reader { box-shadow: 0 40px 80px -45px rgb(16 42 39 / 70%); border-radius: var(--r-panel); }
@@ -64,7 +74,7 @@
 
 @media (max-width: 860px) {
   .look-c .x-say { grid-template-columns: minmax(0, 1fr); }
-  .look-c .x-star, .look-c .x-lead, .look-c .x-open-actions { grid-column: 1; grid-row: auto; }
-  .look-c .x-open { background: linear-gradient(var(--d-night) 0 340px, var(--paper) 0); }
+  .look-c .x-lead, .look-c .x-open-actions { grid-column: 1; grid-row: auto; }
+}
 }
 .look-a .concept-reader, .look-c .concept-reader { color: var(--ink); }
