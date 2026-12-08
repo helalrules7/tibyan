@@ -90,13 +90,6 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   }
 
-  final prayerPrefs = {
-    prayerSettingsKey: const PrayerSettings(
-      enabled: true,
-      place: cairo,
-    ).encode(),
-  };
-
   testWidgets('render: salawat with the adhan', (tester) async {
     await loadFonts(tester);
     for (final night in [false, true]) {
