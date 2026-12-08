@@ -54,8 +54,21 @@
         }, 650);
       }
     };
-    steps.forEach(function (b) { b.addEventListener('click', function () { setStep(Number(b.dataset.step)); }); });
+    // While on screen and untouched, the demo walks its own steps; a click hands control to the visitor.
+    var tour = 0, touched = false, cur = 0;
+    var next = function () {
+      cur = (cur + 1) % 4; setStep(cur);
+      tour = setTimeout(next, cur === 1 ? words.length * 650 + 900 : 3200);
+    };
+    var stopTour = function () { clearTimeout(tour); tour = 0; };
+    steps.forEach(function (b) { b.addEventListener('click', function () { touched = true; stopTour(); setStep(cur = Number(b.dataset.step)); }); });
     setStep(0);
+    if (!still && 'IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) {
+        if (touched) return;
+        if (es[0].isIntersecting) { if (!tour) tour = setTimeout(next, 1600); } else { stopTour(); }
+      }, { threshold: 0.5 }).observe(demo);
+    }
   }
 
   /* ---------- a day with Tibyan: tabs ---------- */

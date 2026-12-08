@@ -361,11 +361,11 @@
 .x-day[data-day="maghrib"] { --sky: #EBD3B8; }
 .x-day[data-day="isha"] { --sky: #C9D2CE; }
 @property --sky { syntax: '<color>'; inherits: true; initial-value: #DCE3DA; }
-.x-day-tabs { display: flex; gap: 0; margin-block: var(--sp-3); border-bottom: 1px solid rgb(16 42 39 / 18%); overflow-x: auto; scrollbar-width: none; }
+.x-day-tabs { display: flex; justify-content: center; gap: 0; margin-block: var(--sp-3); border-bottom: 1px solid rgb(16 42 39 / 18%); overflow-x: auto; scrollbar-width: none; }
 .x-day-tabs button { flex: none; min-height: 48px; padding: 0 clamp(12px, 2vw, 26px); font-family: var(--f-head); font-weight: 600; color: var(--ink-2); border-bottom: 2px solid transparent; margin-bottom: -1px; }
 .x-day-tabs button[aria-selected="true"] { color: var(--d-night); border-bottom-color: var(--d-gold); }
 .x-day-tabs button:focus-visible { outline: 2px solid var(--d-night); outline-offset: -2px; }
-.x-day-panel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 260px); gap: clamp(20px, 5vw, 80px); align-items: center; }
+.x-day-panel { display: grid; grid-template-columns: minmax(0, 30ch) minmax(0, 260px); justify-content: center; gap: clamp(28px, 6vw, 96px); align-items: center; min-height: 0; }
 .x-day-panel[hidden] { display: none; }
 .x-day-panel p { font-size: clamp(1.15rem, 2vw, 1.5rem); color: var(--d-night); }
 .x-phone-day { width: 100%; }
@@ -429,3 +429,7 @@
 .x-home .x-stores b { font-size: 1.05rem; }
 @media (max-width: 560px) { .x-home .x-stores { grid-template-columns: minmax(0, 1fr); } }
 .x-home main { overflow-x: clip; }
+
+/* day: heading and fine print centred with the panel */
+.x-day h2, .x-day-fine { text-align: center; }
+.x-day-fine { margin-inline: auto; max-width: 60ch; }
