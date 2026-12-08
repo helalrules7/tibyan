@@ -103,7 +103,6 @@ def home_context(request: Request, db: Session) -> dict:
         my_os=stores.detect_os(request.headers.get("user-agent")),
         totals=public_totals(db),
         prefix=lang_prefix(request),
-        look=request.query_params.get("look") if request.query_params.get("look") in ("a", "b", "c") else None,
     )
 
 

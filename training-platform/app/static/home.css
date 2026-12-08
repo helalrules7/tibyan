@@ -240,3 +240,57 @@
 .x-store-primary svg, .x-stores b svg { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
 .x-store-primary svg .glyph, .x-stores svg .glyph { fill: currentColor; stroke: none; }
 .x-stores b { display: inline-flex; align-items: center; gap: 10px; }
+
+/* ============ Digital Serenity: the dark band, khatam pattern, gold rules ============ */
+.x-home {
+  --d-night: #102A27; --d-green: #356858; --d-gold: #C4AA76; --d-paper: #F5F1E8;
+  --d-ink: #161C19; --d-sage: #9DB4A6; --d-sand: #EDE8DA;
+}
+/* ---------- C: the reader rises from the night — dark band with the statement, reader overlaps it ---------- */
+.x-home .x-open { padding: 0 0 clamp(40px, 5vw, 76px); background: var(--paper); overflow-x: clip; isolation: isolate; }
+.x-home .x-open-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
+.x-home .x-say {
+  --pad: clamp(40px, 6vw, 88px);
+  position: relative;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 8px 32px;
+  padding-block: var(--pad); color: var(--d-paper);
+}
+/* the band: full-bleed, runs under the top of the reader, with the
+   app's own khatam lattice (brand/pattern.svg) very light on top */
+.x-home .x-say::before {
+  content: ""; position: absolute; z-index: -1; inset: -120px -100vw clamp(-180px, -12vw, -120px);
+  background: var(--d-night);
+}
+.x-home .x-say::after {
+  content: ""; position: absolute; z-index: -1; pointer-events: none;
+  inset: -120px -100vw clamp(-180px, -12vw, -120px);
+  background-color: var(--d-gold); opacity: .07;
+  -webkit-mask: var(--pattern-url) 0 0 / 104px 104px repeat;
+          mask: var(--pattern-url) 0 0 / 104px 104px repeat;
+}
+.x-home .x-say h1 { color: var(--d-paper); font-size: clamp(2rem, 4vw, 3.8rem); }
+.x-home .x-say h1 br { display: none; }
+.x-home .x-lead { grid-column: 1; margin-top: 0; color: var(--d-sage); max-width: 52ch; }
+.x-home .x-open-actions { grid-column: 2; grid-row: 1 / 3; margin: 0; }
+.x-home .x-open .x-btn { background: var(--d-gold); color: var(--d-night); }
+.x-home .x-open .x-link { color: var(--d-gold); }
+.x-home .concept-reader { box-shadow: 0 40px 80px -45px rgb(16 42 39 / 70%); border-radius: var(--r-panel); }
+.x-home .concept-reader .x-reader { height: clamp(440px, 62svh, 580px); }
+
+@media (max-width: 860px) {
+  .x-home .x-say { grid-template-columns: minmax(0, 1fr); }
+  .x-home .x-lead, .x-home .x-open-actions { grid-column: 1; grid-row: auto; }
+}
+}
+.x-home .concept-reader { color: var(--ink); }
+
+/* C: the top bar sits on the same dark band (the band reaches up under it) */
+.x-home { background: var(--d-night); }
+.x-home main { background: var(--paper); }
+.x-home > .x-wrap:not(.x-top) { background: var(--paper); box-shadow: 0 0 0 100vmax var(--paper); clip-path: inset(0 -100vmax); }
+.x-home .x-logo span { background: var(--d-paper); }
+.x-home .x-nav a { color: var(--d-paper); }
+.x-home .x-nav a:hover { color: var(--d-gold); }
+.x-home .x-nav .x-nav-get { border-color: var(--d-gold); color: var(--d-gold); }
+.x-home .x-nav .x-nav-get:hover { background: var(--d-gold); color: var(--d-night); }
+.x-home .x-skip:focus { color: var(--d-paper); }
