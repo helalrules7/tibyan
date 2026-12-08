@@ -6018,6 +6018,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get occasionFirstTen => 'First ten days of Dhu al-Hijjah';
 
   @override
+  String get occasionIsra => 'Al-Isra and Al-Mi\'raj';
+
+  @override
+  String get occasionQiblaChange => 'The change of the Qibla';
+
+  @override
   String get occasionShawwalSix => 'Six days of Shawwal';
 
   @override

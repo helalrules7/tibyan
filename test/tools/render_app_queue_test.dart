@@ -6,6 +6,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tibyan/features/prayer/domain/hijri_occasions.dart'
+    show gregorianOf;
+import 'package:tibyan/features/prayer/presentation/hijri_calendar_screen.dart';
 import 'package:tibyan/core/theme/theme_tokens.dart';
 import 'package:tibyan/core/ui/look_kit.dart';
 import 'package:tibyan/features/prayer/domain/prayer_settings.dart';
@@ -424,6 +427,43 @@ void main() {
         night: night,
         prefs: homePrefs,
         overrides: homeOverrides,
+      );
+    }
+  }, skip: !run);
+
+  testWidgets('render: al-Isra today on the chip', (tester) async {
+    await loadFonts(tester);
+    final isra = gregorianOf(1448, 7, 27, 0);
+    debugHijriChipNow = DateTime(isra.year, isra.month, isra.day, 9, 41);
+    addTearDown(() => debugHijriChipNow = null);
+    for (final night in [false, true]) {
+      await shot(
+        tester,
+        'home-bar-isra-${night ? 'dark' : 'light'}',
+        const HomeScreen(),
+        night: night,
+        prefs: homePrefs,
+        overrides: homeOverrides,
+      );
+    }
+  }, skip: !run);
+
+  testWidgets('render: the calendar with ranges and marks', (tester) async {
+    await loadFonts(tester);
+    final eid = gregorianOf(1448, 10, 5, 0);
+    for (final night in [false, true]) {
+      await shot(
+        tester,
+        'calendar-${night ? 'dark' : 'light'}',
+        HijriCalendarScreen(
+          now: DateTime.utc(eid.year, eid.month, eid.day, 10),
+        ),
+        night: night,
+        prefs: prayerPrefs,
+        then: () async {
+          final grid = find.byKey(const ValueKey('hijri-month-title'));
+          await Scrollable.ensureVisible(tester.element(grid), alignment: .02);
+        },
       );
     }
   }, skip: !run);

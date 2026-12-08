@@ -10208,6 +10208,18 @@ abstract class AppLocalizations {
   /// **'العشر الأوائل من ذي الحجة'**
   String get occasionFirstTen;
 
+  /// No description provided for @occasionIsra.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإسراء والمعراج'**
+  String get occasionIsra;
+
+  /// No description provided for @occasionQiblaChange.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحويل القبلة'**
+  String get occasionQiblaChange;
+
   /// No description provided for @occasionShawwalSix.
   ///
   /// In ar, this message translates to:

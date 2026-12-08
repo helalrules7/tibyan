@@ -2216,6 +2216,8 @@
   "occasionNext": "Next occasion",
   "occasionRamadan": "Ramadan",
   "occasionFirstTen": "First ten days of Dhu al-Hijjah",
+  "occasionIsra": "Al-Isra and Al-Mi'raj",
+  "occasionQiblaChange": "The change of the Qibla",
   "occasionShawwalSix": "Six days of Shawwal",
   "occasionTodayLabel": "Today: {name}",
   "occasionNewYear": "Islamic New Year",

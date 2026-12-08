@@ -4124,6 +4124,8 @@
   "occasionNext": "المناسبة القادمة",
   "occasionRamadan": "رمضان",
   "occasionFirstTen": "العشر الأوائل من ذي الحجة",
+  "occasionIsra": "الإسراء والمعراج",
+  "occasionQiblaChange": "تحويل القبلة",
   "occasionShawwalSix": "الست من شوال",
   "occasionTodayLabel": "اليوم: {name}",
   "@occasionTodayLabel": {

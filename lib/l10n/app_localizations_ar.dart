@@ -6079,6 +6079,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get occasionFirstTen => 'العشر الأوائل من ذي الحجة';
 
   @override
+  String get occasionIsra => 'الإسراء والمعراج';
+
+  @override
+  String get occasionQiblaChange => 'تحويل القبلة';
+
+  @override
   String get occasionShawwalSix => 'الست من شوال';
 
   @override

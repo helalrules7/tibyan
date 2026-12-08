@@ -4,12 +4,17 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/interface_style.dart';
+import '../../../core/theme/ornaments.dart' show GirihPainter;
 import '../../../core/ui/look_kit.dart';
 import '../../../core/ui/responsive.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../khatma/khatma_providers.dart' show reminderSchedulerProvider;
 import '../../mushaf/presentation/widgets/illuminated_frame.dart'
     show NumberFormatter;
+import '../../home/hijri_chip.dart' show countdownName;
+import '../../home/occasion_icons.dart';
+import '../domain/countdown_occasions.dart';
 import '../domain/hijri_occasions.dart';
 import '../domain/prayer_calc.dart';
 import '../domain/prayer_settings.dart';
@@ -354,6 +359,7 @@ class _MonthGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final t = context.tokens.colors;
+    final look = context.look;
     final digits = NumberFormatter(Locale(l.localeName));
     final firstDow = MaterialLocalizations.of(context).firstDayOfWeekIndex;
     final first = gregorianOf(month.year, month.month, 1, offset);
@@ -389,59 +395,126 @@ class _MonthGrid extends StatelessWidget {
         final g = DateTime(first.year, first.month, first.day + day - 1);
         final isToday = g == today;
         final occasion = occasionOn(month.month, day);
+        final mark = occasionMarkOn(month.month, day);
+        final range = inOccasionRange(month.month, day);
+        final name = mark != null
+            ? countdownName(l, mark)
+            : occasion != null
+            ? occasionName(l, occasion)
+            : null;
+        final marked = occasion != null || mark != null;
+        // The ranges: a shade darker than the look's colour, with its
+        // pattern; light ink on it.
+        final rangeBg = Color.lerp(look.accent, Colors.black, .22)!;
+        const rangeInk = Color(0xFFFFFCF6);
         final label = [
           if (isToday) l.hijriTodayLabel,
           '${digits(day)} $monthName ${digits(month.year)}',
           _gregorian(l, g),
-          if (occasion != null) occasionName(l, occasion),
+          ?name,
         ].join('، ');
         cells.add(
           Expanded(
             child: Semantics(
               label: label,
               selected: isToday,
+              button: name != null,
               excludeSemantics: true,
               child: Container(
                 key: isToday ? const ValueKey('hijri-today-cell') : null,
                 height: cellHeight,
                 margin: const EdgeInsets.all(2),
+                clipBehavior: Clip.antiAlias,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(12),
-                  color: isToday
+                  color: range
+                      ? rangeBg
+                      : isToday
                       ? t.goldText.withValues(alpha: .18)
-                      : occasion != null
+                      : marked
                       ? t.control.withValues(alpha: .10)
                       : null,
                   border: isToday
                       ? Border.all(color: t.goldText, width: 1.5)
                       : null,
                 ),
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Padding(
-                    padding: const EdgeInsets.all(2),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          digits(day),
-                          style: TextStyle(
-                            fontSize: 17,
-                            fontWeight: isToday || occasion != null
-                                ? FontWeight.w700
-                                : FontWeight.w500,
-                            color: isToday || occasion != null
-                                ? t.goldText
-                                : null,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    if (range)
+                      ExcludeSemantics(
+                        child: CustomPaint(
+                          key: ValueKey('hijri-range-$day'),
+                          painter: GirihPainter(
+                            rangeInk.withValues(alpha: .16),
+                            cell: 22,
                           ),
                         ),
-                        Text(
-                          digits(g.day),
-                          style: TextStyle(fontSize: 11, color: t.muted),
+                      ),
+                    Material(
+                      type: MaterialType.transparency,
+                      child: InkWell(
+                        key: ValueKey('hijri-day-$day'),
+                        onTap: name == null
+                            ? null
+                            : () {
+                                ScaffoldMessenger.of(context)
+                                  ..hideCurrentSnackBar()
+                                  ..showSnackBar(
+                                    SnackBar(
+                                      key: const ValueKey('hijri-day-name'),
+                                      content: Text(name),
+                                    ),
+                                  );
+                              },
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Padding(
+                            padding: const EdgeInsets.all(2),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  digits(day),
+                                  style: TextStyle(
+                                    fontSize: 17,
+                                    fontWeight: isToday || marked
+                                        ? FontWeight.w700
+                                        : FontWeight.w500,
+                                    color: range
+                                        ? rangeInk
+                                        : isToday || marked
+                                        ? t.goldText
+                                        : null,
+                                  ),
+                                ),
+                                Text(
+                                  digits(g.day),
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    color: range
+                                        ? rangeInk.withValues(alpha: .8)
+                                        : t.muted,
+                                  ),
+                                ),
+                                if (mark != null)
+                                  Padding(
+                                    padding: const EdgeInsets.only(top: 1),
+                                    child: OccasionIcon(
+                                      mark,
+                                      key: ValueKey('hijri-mark-$day'),
+                                      size: 14,
+                                      // On the dark range: light, to be seen.
+                                      color: range ? rangeInk : look.accent,
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
                         ),
-                      ],
+                      ),
                     ),
-                  ),
+                  ],
                 ),
               ),
             ),

@@ -6,6 +6,7 @@ import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tibyan/features/prayer/data/hijri_online.dart';
 import 'package:tibyan/features/prayer/domain/countdown_occasions.dart';
+import 'package:tibyan/features/prayer/domain/hijri_occasions.dart' show gregorianOf;
 import 'package:tibyan/features/prayer/domain/prayer_calc.dart';
 
 void main() {
@@ -87,12 +88,16 @@ void main() {
 
   test('rolls over day by day through two Hijri years: today on a start, '
       'then the next one, never stuck', () {
-    final order = CountdownOccasion.values.toList()
+    final order = CountdownOccasion.values.where((o) => o.countdown).toList()
       ..sort((a, b) => (a.month * 40 + a.day).compareTo(b.month * 40 + b.day));
     var day = DateTime(2026, 6, 1); // before the 1448 New Year
     CountdownOccasion? last;
     final seen = <CountdownOccasion>[];
-    for (var i = 0; i < 2 * 356; i++) {
+    for (
+      var i = 0;
+      i < 2 * 356;
+      i++, day = DateTime(day.year, day.month, day.day + 1)
+    ) {
       final n = nextCountdown(day, 0);
       expect(n.days, greaterThanOrEqualTo(0));
       final h = hijriOf(day, 0);
@@ -102,18 +107,49 @@ void main() {
       } else {
         expect(n.days, lessThan(240)); // Ashura to Ramadan is the longest gap
       }
+      seen.add(n.occasion);
+      // Never counted to: only its own day, outside the order.
+      if (!n.occasion.countdown) continue;
       if (n.occasion != last) {
         if (last != null) {
           // Always on to the following one in the year, wrapping.
           final want = order[(order.indexOf(last) + 1) % order.length];
           expect(n.occasion, want, reason: '$day');
         }
-        seen.add(n.occasion);
         last = n.occasion;
       }
-      day = DateTime(day.year, day.month, day.day + 1);
     }
     expect(seen.toSet(), CountdownOccasion.values.toSet());
+  });
+
+  test('al-Isra and the Qibla change: named only on their day, never '
+      'counted to; Ramadan before and after', () {
+    for (final (o, m, d) in [
+      (CountdownOccasion.isra, 7, 27),
+      (CountdownOccasion.qiblaChange, 8, 15),
+    ]) {
+      final on = gregorianOf(1448, m, d, 0);
+      final n = nextCountdown(on, 0);
+      expect(n.occasion, o);
+      expect(n.days, 0);
+      for (final other in [
+        on.subtract(const Duration(days: 1)),
+        on.add(const Duration(days: 1)),
+      ]) {
+        expect(nextCountdown(other, 0).occasion, CountdownOccasion.ramadan);
+      }
+    }
+    // Every other day of Rajab and Sha'ban counts to Ramadan.
+    var day = gregorianOf(1448, 7, 1, 0);
+    final end = gregorianOf(1448, 9, 1, 0);
+    while (day.isBefore(end)) {
+      final h = hijriOf(day, 0);
+      final n = nextCountdown(day, 0);
+      final own =
+          (h.hMonth == 7 && h.hDay == 27) || (h.hMonth == 8 && h.hDay == 15);
+      if (!own) expect(n.occasion, CountdownOccasion.ramadan, reason: '$day');
+      day = DateTime(day.year, day.month, day.day + 1);
+    }
   });
 
   test('Ramadan 1448: today on day 1, then the last ten, then Eid', () {

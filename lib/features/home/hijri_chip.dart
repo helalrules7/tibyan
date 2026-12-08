@@ -9,8 +9,8 @@ import '../mushaf/presentation/widgets/illuminated_frame.dart'
 import '../prayer/data/hijri_online.dart';
 import '../prayer/domain/countdown_occasions.dart';
 import '../prayer/domain/prayer_calc.dart' show hijriOf, placeToday;
-import '../prayer/presentation/prayer_times_screen.dart'
-    show prayerTimesLocation;
+import '../prayer/presentation/hijri_calendar_screen.dart'
+    show hijriCalendarLocation;
 import '../prayer/prayer_providers.dart';
 import '../prayer/services/occasion_reminders.dart' show hijriMonthName;
 import 'occasion_icons.dart';
@@ -23,6 +23,8 @@ DateTime? debugHijriChipNow;
 String countdownName(AppLocalizations l, CountdownOccasion o) => switch (o) {
   CountdownOccasion.newYear => l.occasionNewYear,
   CountdownOccasion.ashura => l.occasionAshura,
+  CountdownOccasion.isra => l.occasionIsra,
+  CountdownOccasion.qiblaChange => l.occasionQiblaChange,
   CountdownOccasion.ramadan => l.occasionRamadan,
   CountdownOccasion.lastTen => l.occasionLastTen,
   CountdownOccasion.eidFitr => l.occasionEidFitr,
@@ -85,7 +87,8 @@ class HijriChip extends ConsumerWidget {
         child: InkWell(
           key: const ValueKey('hijri-chip'),
           borderRadius: radius,
-          onTap: () => context.push('$prayerTimesLocation/hijri'),
+          // Over home, with back.
+          onTap: () => context.push(hijriCalendarLocation),
           child: Padding(
             padding: EdgeInsets.symmetric(
               horizontal: 10,
