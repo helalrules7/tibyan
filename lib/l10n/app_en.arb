@@ -2174,6 +2174,8 @@
   "adhanStop": "Stop the adhan",
   "adhanOpenTimes": "Open prayer times",
   "adhanNowLabel": "It is now time for",
+  "adhanNowDua": "The dua after the adhan — by Sheikh al-Shaarawy",
+  "adhanNowSalawat": "Salawat — by Sheikh al-Minshawi",
   "adhanOf": "{prayer} adhan",
   "downloadsSectionAdhan": "Adhan",
   "adhanSourcesTitle": "Adhan library",

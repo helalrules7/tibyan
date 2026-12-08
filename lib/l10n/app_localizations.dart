@@ -9998,6 +9998,18 @@ abstract class AppLocalizations {
   /// **'حان الآن موعد'**
   String get adhanNowLabel;
 
+  /// No description provided for @adhanNowDua.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدعاء بعد الأذان — بصوت الشيخ الشعراوي'**
+  String get adhanNowDua;
+
+  /// No description provided for @adhanNowSalawat.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصلاة على النبي — بصوت الشيخ المنشاوي'**
+  String get adhanNowSalawat;
+
   /// No description provided for @adhanOf.
   ///
   /// In ar, this message translates to:

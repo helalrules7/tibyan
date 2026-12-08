@@ -4061,6 +4061,8 @@
   "adhanStop": "إيقاف الأذان",
   "adhanOpenTimes": "فتح المواقيت",
   "adhanNowLabel": "حان الآن موعد",
+  "adhanNowDua": "الدعاء بعد الأذان — بصوت الشيخ الشعراوي",
+  "adhanNowSalawat": "الصلاة على النبي — بصوت الشيخ المنشاوي",
   "adhanOf": "أذان {prayer}",
   "@adhanOf": {
     "placeholders": {
