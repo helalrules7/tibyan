@@ -135,4 +135,10 @@ a.dl-btn:hover .dl-name { color: var(--teal); }
 }
 @media (max-width: 550px) {
   .feature-detail-grid { grid-template-columns: minmax(0, 1fr); }
+  .feature-detail:has(.feature-detail-media) { display: grid; grid-template-columns: minmax(0, 38%) minmax(0, 1fr); grid-template-rows: auto auto; align-content: center; padding-bottom: 0; }
+  .feature-detail-media { grid-row: 1 / 3; padding: 12px 8px; border-bottom: 0; border-inline-end: 1px solid var(--rule); gap: 8px; }
+  .feature-detail-media a { flex: 1 1 42px; }
+  .feature-detail-media img { max-height: 190px; }
+  .feature-detail:has(.feature-detail-media) h3 { align-self: end; }
+  .feature-detail:has(.feature-detail-media) p { padding-bottom: 12px; }
 }
