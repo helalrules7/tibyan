@@ -247,6 +247,7 @@ class PrayerSettings {
     this.duaAfter = false,
     this.salawatAdhan = SalawatPlacement.off,
     this.salawatSkip = const {},
+    this.salawatFirst = false,
     this.adhanVolume = defaultVolume,
     this.desktopAsked = false,
     this.tray = false,
@@ -308,6 +309,10 @@ class PrayerSettings {
   /// The prayers whose adhan comes without the salawat (each prayer's own
   /// switch; all with it until turned off).
   final Set<PrayerKind> salawatSkip;
+
+  /// After the adhan with the dua on too: the salawat before the dua
+  /// (false, the default: the dua first). One after the other.
+  final bool salawatFirst;
 
   /// Where the salawat plays with [p]'s adhan.
   SalawatPlacement salawatFor(PrayerKind p) =>
@@ -373,6 +378,7 @@ class PrayerSettings {
     bool? duaAfter,
     SalawatPlacement? salawatAdhan,
     Set<PrayerKind>? salawatSkip,
+    bool? salawatFirst,
     double? adhanVolume,
     bool? desktopAsked,
     bool? tray,
@@ -399,6 +405,7 @@ class PrayerSettings {
     duaAfter: duaAfter ?? this.duaAfter,
     salawatAdhan: salawatAdhan ?? this.salawatAdhan,
     salawatSkip: salawatSkip ?? this.salawatSkip,
+    salawatFirst: salawatFirst ?? this.salawatFirst,
     adhanVolume: (adhanVolume ?? this.adhanVolume).clamp(0.0, 1.0),
     desktopAsked: desktopAsked ?? this.desktopAsked,
     tray: tray ?? this.tray,
@@ -427,6 +434,7 @@ class PrayerSettings {
     'dua': duaAfter,
     'salawatAdhan': salawatAdhan.name,
     'salawatSkip': [for (final p in salawatSkip) p.name],
+    'salawatFirst': salawatFirst,
     'volume': adhanVolume,
     'desktopAsked': desktopAsked,
     'tray': tray,
@@ -496,6 +504,7 @@ class PrayerSettings {
         duaAfter: j['dua'] as bool? ?? d.duaAfter,
         salawatAdhan:
             _enum(SalawatPlacement.values, j['salawatAdhan']) ?? d.salawatAdhan,
+        salawatFirst: j['salawatFirst'] as bool? ?? d.salawatFirst,
         salawatSkip: {
           if (j['salawatSkip'] case final List<dynamic> l)
             for (final n in l) ?_enum(PrayerKind.values, n),

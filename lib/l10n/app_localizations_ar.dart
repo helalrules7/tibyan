@@ -5806,13 +5806,22 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get salawatAfterNote =>
-      'يُشغَّل التسجيل بعد انتهاء الأذان مباشرة، وقبل الدعاء إن كان مفعّلًا.';
+      'يُشغَّل التسجيل بعد انتهاء الأذان مباشرة، ويتبعه الدعاء أو يسبقه بحسب الترتيب الذي تختاره.';
 
   @override
   String get salawatBeforeAdhanOf => 'الصلاة على النبي قبل الأذان';
 
   @override
   String get salawatAfterAdhanOf => 'الصلاة على النبي بعد الأذان';
+
+  @override
+  String get salawatOrderTitle => 'الترتيب بعد الأذان';
+
+  @override
+  String get salawatOrderDuaFirst => 'الدعاء أولًا';
+
+  @override
+  String get salawatOrderSalawatFirst => 'الصلاة على النبي أولًا';
 
   @override
   String get prayerDuaAfter => 'الدعاء بعد الأذان';

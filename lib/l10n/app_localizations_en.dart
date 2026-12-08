@@ -5742,13 +5742,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get salawatAfterNote =>
-      'The recording plays right after the adhan ends, before the dua when that is on.';
+      'The recording plays right after the adhan ends, with the dua before or after it, in the order you choose.';
 
   @override
   String get salawatBeforeAdhanOf => 'Salawat before the adhan';
 
   @override
   String get salawatAfterAdhanOf => 'Salawat after the adhan';
+
+  @override
+  String get salawatOrderTitle => 'Order after the adhan';
+
+  @override
+  String get salawatOrderDuaFirst => 'Dua first';
+
+  @override
+  String get salawatOrderSalawatFirst => 'Salawat first';
 
   @override
   String get prayerDuaAfter => 'Dua after the adhan';

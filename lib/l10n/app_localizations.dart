@@ -9731,7 +9731,7 @@ abstract class AppLocalizations {
   /// No description provided for @salawatAfterNote.
   ///
   /// In ar, this message translates to:
-  /// **'يُشغَّل التسجيل بعد انتهاء الأذان مباشرة، وقبل الدعاء إن كان مفعّلًا.'**
+  /// **'يُشغَّل التسجيل بعد انتهاء الأذان مباشرة، ويتبعه الدعاء أو يسبقه بحسب الترتيب الذي تختاره.'**
   String get salawatAfterNote;
 
   /// No description provided for @salawatBeforeAdhanOf.
@@ -9745,6 +9745,24 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الصلاة على النبي بعد الأذان'**
   String get salawatAfterAdhanOf;
+
+  /// No description provided for @salawatOrderTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الترتيب بعد الأذان'**
+  String get salawatOrderTitle;
+
+  /// No description provided for @salawatOrderDuaFirst.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدعاء أولًا'**
+  String get salawatOrderDuaFirst;
+
+  /// No description provided for @salawatOrderSalawatFirst.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصلاة على النبي أولًا'**
+  String get salawatOrderSalawatFirst;
 
   /// No description provided for @prayerDuaAfter.
   ///

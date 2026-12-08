@@ -119,4 +119,27 @@ void main() {
     );
     expect(await m4aDuration(File('${dir.path}/none.m4a')), isNull);
   });
+
+  test('after the adhan: the dua first by default, else the salawat; '
+      'one after the other', () {
+    expect(PrayerSettings.decode('{}').salawatFirst, isFalse);
+    expect(afterAdhanQueue('adhan', salawat: 's', dua: 'd'), [
+      'adhan',
+      'd',
+      's',
+    ]);
+    expect(
+      afterAdhanQueue('adhan', salawat: 's', dua: 'd', salawatFirst: true),
+      ['adhan', 's', 'd'],
+    );
+    expect(afterAdhanQueue('adhan', salawat: 's'), ['adhan', 's']);
+    expect(afterAdhanQueue('adhan', dua: 'd', salawatFirst: true), [
+      'adhan',
+      'd',
+    ]);
+    final back = PrayerSettings.decode(
+      const PrayerSettings().copyWith(salawatFirst: true).encode(),
+    );
+    expect(back.salawatFirst, isTrue);
+  });
 }
