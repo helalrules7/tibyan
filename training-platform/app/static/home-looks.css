@@ -1,0 +1,70 @@
+/* Hero options for review (?look=a|b|c). Fonts are untouched: only
+   colour, layout, frame and one light ornament change. */
+.look-a, .look-b, .look-c {
+  --d-night: #102A27; --d-green: #356858; --d-gold: #C4AA76; --d-paper: #F5F1E8;
+  --d-ink: #161C19; --d-sage: #9DB4A6; --d-sand: #EDE8DA;
+}
+.x-star { display: block; width: 34px; height: 34px; margin-bottom: 14px; fill: none; stroke: var(--d-gold); stroke-width: 1.2; stroke-linejoin: round; }
+@media (prefers-reduced-motion: no-preference) {
+  .look-a .x-star, .look-b .x-star, .look-c .x-star { animation: x-star-in 1.6s cubic-bezier(.2,.7,.2,1) both; }
+  @keyframes x-star-in { from { opacity: 0; transform: rotate(-45deg) scale(.7); } }
+}
+
+/* ---------- A: night of the mushaf — the whole opening is dark, the reader is the lit page ---------- */
+.look-a .x-open {
+  background:
+    radial-gradient(60% 70% at 25% 40%, rgb(53 104 88 / 55%), transparent 70%),
+    var(--d-night);
+  color: var(--d-paper);
+  padding-block: clamp(36px, 6vw, 96px);
+}
+.look-a .x-say h1 { color: var(--d-paper); }
+.look-a .x-lead { color: var(--d-sage); }
+.look-a .x-open .x-btn { background: var(--d-gold); color: var(--d-night); }
+.look-a .x-open .x-link { color: var(--d-gold); }
+.look-a .concept-reader { box-shadow: 0 0 0 1px rgb(196 170 118 / 45%), 0 40px 90px -40px #000; border-radius: var(--r-panel); }
+.look-a .concept-listen { background: var(--d-sand); }
+
+/* ---------- B: the lit page — one centred column, the reader framed like a mushaf page ---------- */
+.look-b .x-open { background: var(--d-paper); padding-block: clamp(28px, 5vw, 80px); }
+.look-b .x-open-grid { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; max-width: 1040px; margin-inline: auto; }
+.look-b .x-say { display: flex; flex-direction: column; align-items: center; }
+.look-b .x-say h1 { color: var(--d-night); }
+.look-b .x-say h1 br { display: none; }
+.look-b .x-lead { margin-inline: auto; }
+.look-b .x-open-actions { justify-content: center; }
+.look-b .x-open .x-btn { background: var(--d-night); }
+.look-b .concept-reader {
+  width: 100%;
+  padding: 10px;
+  border-radius: calc(var(--r-panel) + 10px);
+  background: var(--d-sand);
+  box-shadow: inset 0 0 0 1px rgb(196 170 118 / 70%), 0 30px 60px -40px rgb(16 42 39 / 50%);
+  text-align: start;
+}
+.look-b .concept-reader .x-reader { height: clamp(440px, 64svh, 600px); }
+.look-b .concept-listen { background: transparent; }
+
+/* ---------- C: the reader rises from the night — dark band with the statement, reader overlaps it ---------- */
+.look-c .x-open { padding: 0 0 clamp(40px, 5vw, 76px); background: linear-gradient(var(--d-night) 0 clamp(300px, 34vw, 420px), var(--paper) 0); }
+.look-c .x-open-grid { grid-template-columns: minmax(0, 1fr); gap: clamp(20px, 3vw, 40px); }
+.look-c .x-say {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: end; gap: 8px 32px;
+  padding-top: clamp(32px, 5vw, 72px); color: var(--d-paper);
+}
+.look-c .x-star { grid-row: 1 / 3; align-self: start; width: 46px; height: 46px; }
+.look-c .x-say h1 { color: var(--d-paper); font-size: clamp(2rem, 4vw, 3.8rem); }
+.look-c .x-say h1 br { display: none; }
+.look-c .x-lead { grid-column: 2; margin-top: 0; color: var(--d-sage); max-width: 52ch; }
+.look-c .x-open-actions { grid-column: 3; grid-row: 1 / 3; margin: 0; }
+.look-c .x-open .x-btn { background: var(--d-gold); color: var(--d-night); }
+.look-c .x-open .x-link { color: var(--d-gold); }
+.look-c .concept-reader { box-shadow: 0 40px 80px -45px rgb(16 42 39 / 70%); border-radius: var(--r-panel); }
+.look-c .concept-reader .x-reader { height: clamp(440px, 62svh, 580px); }
+
+@media (max-width: 860px) {
+  .look-c .x-say { grid-template-columns: minmax(0, 1fr); }
+  .look-c .x-star, .look-c .x-lead, .look-c .x-open-actions { grid-column: 1; grid-row: auto; }
+  .look-c .x-open { background: linear-gradient(var(--d-night) 0 340px, var(--paper) 0); }
+}
+.look-a .concept-reader, .look-c .concept-reader { color: var(--ink); }

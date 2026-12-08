@@ -31,8 +31,9 @@
   {% include "_site_head.html" %}
   <link rel="preload" href="/static/fonts/uthmanic_hafs_v20.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="/static/home.css?v={{ asset_v }}">
+  {% if look %}<link rel="stylesheet" href="/static/home-looks.css?v={{ asset_v }}">{% endif %}
 </head>
-<body class="x">
+<body class="x{% if look %} look-{{ look }}{% endif %}">
   <a class="x-skip" href="#reader">{{ 'انتقل إلى القارئ' if ar else 'Skip to the reader' }}</a>
 
   {% set is_home = true %}
@@ -44,7 +45,8 @@
     <section class="x-open" id="open" aria-labelledby="open-title">
       <div class="x-wrap x-open-grid">
         <div class="x-say">
-          <h1 id="open-title">{{ 'القرآن،' if ar else 'The Quran,' }}<br>{{ 'أقرب إلى يومك.' if ar else 'closer to your day.' }}</h1>
+          {% if look %}<svg class="x-star" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4l5.9 14.1L44 24l-14.1 5.9L24 44l-5.9-14.1L4 24l14.1-5.9z"/><path d="M10 10l14 6 14-6-6 14 6 14-14-6-14 6 6-14z"/></svg>{% endif %}
+          <h1 id="open-title">{{ 'القرآن،' if ar else 'The Quran,' }} <br>{{ 'أقرب إلى يومك.' if ar else 'closer to your day.' }}</h1>
           <p class="x-lead">{{ 'مصحف وتفسير وتلاوة وتسميع على هاتفك وحاسوبك، بلا إعلانات.' if ar else 'Read, listen, explore tafsir and recite from memory on your phone or computer. No ads.' }}</p>
           <div class="x-open-actions">
             <a class="x-btn" href="#get">{{ 'نزّل تبيان' if ar else 'Get Tibyan' }}</a>
