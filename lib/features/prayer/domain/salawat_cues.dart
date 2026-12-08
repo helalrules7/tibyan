@@ -62,6 +62,18 @@ List<SalawatCue> planSalawatBefore(
   return out;
 }
 
+/// What plays after the adhan's [main] file, one after the other: the
+/// salawat and the dua in the reader's order (the dua first by default).
+List<String> afterAdhanQueue(
+  String main, {
+  String? salawat,
+  String? dua,
+  bool salawatFirst = false,
+}) => [
+  main,
+  if (salawatFirst) ...[?salawat, ?dua] else ...[?dua, ?salawat],
+];
+
 /// Whether [prayer]'s adhan at [adhanAt] ends with the salawat: «after»,
 /// or «before» whose cue could not start whole in time.
 bool salawatAfterAdhan(

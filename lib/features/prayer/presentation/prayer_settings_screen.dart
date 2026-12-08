@@ -384,6 +384,29 @@ class PrayerSettingsScreen extends ConsumerWidget {
                     onSelectionChanged: (v) =>
                         ctrl.update((x) => x.copyWith(salawatAdhan: v.first)),
                   ),
+                  // With the dua too: which comes first after
+                  // the adhan (also when «before» had no time).
+                  if (s.duaAfter) ...[
+                    const SizedBox(height: 10),
+                    Text(l.salawatOrderTitle),
+                    const SizedBox(height: 6),
+                    SegmentedButton<bool>(
+                      key: const ValueKey('prayer-salawat-order'),
+                      segments: [
+                        ButtonSegment(
+                          value: false,
+                          label: Text(l.salawatOrderDuaFirst),
+                        ),
+                        ButtonSegment(
+                          value: true,
+                          label: Text(l.salawatOrderSalawatFirst),
+                        ),
+                      ],
+                      selected: {s.salawatFirst},
+                      onSelectionChanged: (v) =>
+                          ctrl.update((x) => x.copyWith(salawatFirst: v.first)),
+                    ),
+                  ],
                   const SizedBox(height: 6),
                   Text(
                     s.salawatAdhan == SalawatPlacement.before

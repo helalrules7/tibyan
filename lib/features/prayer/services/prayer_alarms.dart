@@ -166,12 +166,14 @@ class PrayerAlarms {
     if (!await main.exists()) return const [];
     final dua = await adhan.fileOf(duaSlug, 'dua_shaarawy.m4a');
     final salawat = salawatAfter ? await salawatFile() : null;
-    return [
+    return afterAdhanQueue(
       main.path,
-      ?salawat,
-      if (s.duaAfter && adhan.isInstalled(duaSlug) && await dua.exists())
-        dua.path,
-    ];
+      salawat: salawat,
+      dua: s.duaAfter && adhan.isInstalled(duaSlug) && await dua.exists()
+          ? dua.path
+          : null,
+      salawatFirst: s.salawatFirst,
+    );
   }
 
   /// Minshawi's salawat on the device, or null.

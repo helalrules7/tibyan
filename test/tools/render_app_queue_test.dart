@@ -188,4 +188,29 @@ void main() {
       );
     }
   }, skip: !run);
+
+  testWidgets('render: the order after the adhan', (tester) async {
+    await loadFonts(tester);
+    for (final night in [false, true]) {
+      await shot(
+        tester,
+        'order-${night ? 'dark' : 'light'}',
+        const PrayerSettingsScreen(),
+        night: night,
+        prefs: {
+          prayerSettingsKey: const PrayerSettings(
+            enabled: true,
+            place: cairo,
+            duaAfter: true,
+            salawatAdhan: SalawatPlacement.after,
+          ).encode(),
+        },
+        then: () async {
+          final sw = find.byKey(const ValueKey('prayer-salawat'));
+          await tester.scrollUntilVisible(sw, 200);
+          await Scrollable.ensureVisible(tester.element(sw), alignment: .1);
+        },
+      );
+    }
+  }, skip: !run);
 }
