@@ -6,6 +6,7 @@ import 'package:tibyan/features/prayer/data/m4a_duration.dart';
 import 'package:tibyan/features/prayer/domain/prayer_plan.dart';
 import 'package:tibyan/features/prayer/domain/prayer_settings.dart';
 import 'package:tibyan/features/prayer/domain/salawat_cues.dart';
+import 'package:tibyan/features/prayer/services/prayer_native.dart';
 
 /// A tiny MP4: `ftyp`, then `moov` holding a version-0 `mvhd`.
 Uint8List fakeM4a({required int scale, required int length}) {
@@ -141,5 +142,32 @@ void main() {
       const PrayerSettings().copyWith(salawatFirst: true).encode(),
     );
     expect(back.salawatFirst, isTrue);
+  });
+
+  group('a stopped salawat never holds the adhan', () {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    test('stopping the salawat leaves the adhan free', () async {
+      final n = PrayerNative(nativeForTest: true);
+      n.playingQuiet = true;
+      await n.stop();
+      expect(n.stoppedRecently, isTrue); // another salawat is held
+      expect(n.adhanHeld, isFalse); // the adhan plays on time
+    });
+
+    test('stopping an adhan still holds a duplicate adhan', () async {
+      final n = PrayerNative(nativeForTest: true);
+      n.playingQuiet = false;
+      await n.stop();
+      expect(n.adhanHeld, isTrue);
+    });
+
+    test('a salawat is not counted as an adhan playing', () {
+      final n = PrayerNative(nativeForTest: true);
+      n.playing.value = true;
+      n.playingQuiet = true;
+      expect(n.adhanPlaying, isFalse);
+      n.playingQuiet = false;
+      expect(n.adhanPlaying, isTrue);
+    });
   });
 }

@@ -244,7 +244,9 @@ class PrayerRuntime {
 
   Future<void> _playCue(SalawatCue c) async {
     final native = _c.read(prayerNativeProvider);
-    if (native.stoppedRecently) return;
+    if (native.stoppedRecently || native.adhanPlaying) return;
+    // Late: it would run into the adhan, which always starts on time.
+    if (DateTime.now().difference(c.start) > salawatStartGrace) return;
     final path = await _c.read(prayerAlarmsProvider).salawatFile();
     if (path == null) return;
     _cuePlayed.add(c.adhanAt.millisecondsSinceEpoch);
@@ -254,6 +256,7 @@ class PrayerRuntime {
       title: l.salawatNoticeTitle,
       body: l.salawatAudioName,
       volume: _c.read(prayerSettingsProvider).forPrayer(c.prayer).adhanVolume,
+      quiet: true,
     );
   }
 
@@ -272,7 +275,7 @@ class PrayerRuntime {
     for (final a in _plan) {
       if (a.kind != AlertKind.atTime || a.sound != AlertSound.adhan) continue;
       if (wasPlayed(a.prayerAt)) continue;
-      if (_c.read(prayerNativeProvider).stoppedRecently) continue;
+      if (_c.read(prayerNativeProvider).adhanHeld) continue;
       if (a.at.isAfter(now) || !a.at.isAfter(since)) continue;
       if (now.difference(a.at) > const Duration(minutes: 2)) continue;
       markPlayed(a.prayerAt);

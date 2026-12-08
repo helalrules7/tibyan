@@ -677,6 +677,7 @@ class _FakeNative extends PrayerNative {
     String payload = '',
     bool preview = false,
     double volume = 0.7,
+    bool quiet = false,
   }) async {
     played.add(files);
     previews.add(preview);
