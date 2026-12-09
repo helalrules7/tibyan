@@ -1,13 +1,9 @@
 {# The home after the reader: the app itself, recitation, a day, memorization.
    Every screen is a real Tibyan screenshot (static/screens). #}
-{% macro shot(key, w, h, alt, cls='', lazy=true, zoom=true) -%}
-{% if zoom %}
-<a class="x-shot {{ cls }}" data-screenshot href="/static/screens/{{ key }}.webp?v={{ asset_v }}" aria-label="{{ ('كبّر لقطة: ' ~ alt) if ar else ('Enlarge screenshot: ' ~ alt) }}">
-{% else %}
-<span class="x-shot {{ cls }}">
-{% endif %}
-  <img src="/static/screens/{{ key }}.webp?v={{ asset_v }}" width="{{ w }}" height="{{ h }}" alt="{{ alt }}"{% if lazy %} loading="lazy"{% endif %} decoding="async">
-{% if zoom %}</a>{% else %}</span>{% endif %}
+{% macro shot(key, w, h, alt) -%}
+<span class="x-shot">
+  <img src="/static/screens/{{ key }}.webp?v={{ asset_v }}" width="{{ w }}" height="{{ h }}" alt="{{ alt }}" loading="lazy" decoding="async">
+</span>
 {%- endmacro %}
 
 {# ---------- 1. the app on every screen: desktop spread with a phone in front ---------- #}
@@ -20,10 +16,10 @@
     </div>
     <div class="x-devices-stage" data-reveal-stage>
       <figure class="x-laptop">
-        <div class="x-laptop-screen">{{ shot('desktop-spread', 1400, 875, 'المصحف على الحاسوب بصفحتين' if ar else 'The mushaf on a computer, two pages', zoom=false) }}</div>
+        <div class="x-laptop-screen">{{ shot('desktop-spread', 1400, 875, 'المصحف على الحاسوب بصفحتين' if ar else 'The mushaf on a computer, two pages') }}</div>
         <div class="x-laptop-base" aria-hidden="true"></div>
       </figure>
-      <figure class="x-phone x-phone-front">{{ shot('player-highlight', 540, 1200, 'التلاوة مع تظليل الكلمة' if ar else 'Recitation with word highlight', zoom=false) }}</figure>
+      <figure class="x-phone x-phone-front">{{ shot('player-highlight', 540, 1200, 'التلاوة مع تظليل الكلمة' if ar else 'Recitation with word highlight') }}</figure>
     </div>
   </div>
 </section>
