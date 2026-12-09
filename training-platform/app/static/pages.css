@@ -161,7 +161,6 @@ a.dl-btn:hover .dl-name { color: var(--teal); }
   border-color: var(--teal);
   color: var(--teal-deep);
 }
-.feature-category h2, #editions { scroll-margin-top: 90px; }
 .feature-index + .feature-category { margin-top: var(--sp-2); }
 .feature-category > h2 { color: var(--teal-deep); }
 .feature-detail-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 2vw, 24px); margin-top: var(--sp-3); }

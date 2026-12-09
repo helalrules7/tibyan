@@ -11,23 +11,25 @@
   <a href="https://train.altibyan.app/">{{ 'منصة التدريب' if ar else 'Training platform' }}</a>
   <a href="{{ lang_href if lang_href is defined else '/lang/' ~ ('en' if ar else 'ar') }}" lang="{{ 'en' if ar else 'ar' }}">{{ 'English' if ar else 'العربية' }}</a>
 {%- endmacro %}
-<header class="x-top x-wrap">
-  <a class="x-logo" href="{{ pfx }}/" aria-label="{{ 'تبيان، الصفحة الرئيسية' if ar else 'Tibyan home' }}"><span aria-hidden="true"></span></a>
-  <nav class="x-nav" aria-label="{{ 'روابط الموقع' if ar else 'Site links' }}">
-    {{ nav_links() }}
-    <a class="x-nav-get" href="{{ '#get' if is_home else pfx ~ '/download' }}">{{ 'نزّل تبيان' if ar else 'Get Tibyan' }}</a>
-  </nav>
-  <button class="x-menu-toggle" type="button" aria-label="{{ menu_title }}" aria-expanded="false" aria-controls="site-drawer" aria-haspopup="dialog" hidden>
-    <span aria-hidden="true"></span>
-  </button>
-  <dialog class="x-menu-drawer" id="site-drawer" aria-labelledby="site-drawer-title">
-    <div class="x-menu-head">
-      <h2 id="site-drawer-title">{{ menu_title }}</h2>
-      <button class="x-menu-close" type="button" aria-label="{{ 'أغلق القائمة' if ar else 'Close menu' }}" autofocus>×</button>
-    </div>
-    <nav class="x-menu-links" aria-labelledby="site-drawer-title">
+<header class="x-site-bar">
+  <div class="x-top x-wrap">
+    <a class="x-logo" href="{{ pfx }}/" aria-label="{{ 'تبيان، الصفحة الرئيسية' if ar else 'Tibyan home' }}"><span aria-hidden="true"></span></a>
+    <nav class="x-nav" aria-label="{{ 'روابط الموقع' if ar else 'Site links' }}">
       {{ nav_links() }}
+      <a class="x-nav-get" href="{{ '#get' if is_home else pfx ~ '/download' }}">{{ 'نزّل تبيان' if ar else 'Get Tibyan' }}</a>
     </nav>
-  </dialog>
+    <button class="x-menu-toggle" type="button" aria-label="{{ menu_title }}" aria-expanded="false" aria-controls="site-drawer" aria-haspopup="dialog" hidden>
+      <span aria-hidden="true"></span>
+    </button>
+    <dialog class="x-menu-drawer" id="site-drawer" aria-labelledby="site-drawer-title">
+      <div class="x-menu-head">
+        <h2 id="site-drawer-title">{{ menu_title }}</h2>
+        <button class="x-menu-close" type="button" aria-label="{{ 'أغلق القائمة' if ar else 'Close menu' }}" autofocus>×</button>
+      </div>
+      <nav class="x-menu-links" aria-labelledby="site-drawer-title">
+        {{ nav_links() }}
+      </nav>
+    </dialog>
+  </div>
 </header>
 <script src="/static/site-nav.js?v={{ asset_v }}" defer></script>

@@ -287,7 +287,7 @@
 /* C: the top bar sits on the same dark band (the band reaches up under it) */
 .x-home { background: var(--d-night); }
 .x-home main { background: var(--paper); }
-.x-home > .x-wrap:not(.x-top) { background: var(--paper); box-shadow: 0 0 0 100vmax var(--paper); clip-path: inset(0 -100vmax); }
+.x-home > .x-wrap { background: var(--paper); box-shadow: 0 0 0 100vmax var(--paper); clip-path: inset(0 -100vmax); }
 .x-home .x-logo span { background: var(--d-paper); }
 .x-home .x-nav a { color: var(--d-paper); }
 .x-home .x-nav a:hover { color: var(--d-gold); }
