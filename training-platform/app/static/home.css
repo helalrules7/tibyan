@@ -285,7 +285,7 @@
 .x-home .concept-reader { color: var(--ink); }
 
 /* Keep the navigation in the opening band’s palette while scrolling. */
-.x-home .x-site-bar { --bar-color: var(--d-night); --bar-glass: rgb(16 42 39 / 77%); }
+.x-home .x-site-bar { --bar-color: var(--d-night); --bar-glass: rgb(11 29 27 / 77%); }
 .x-home .x-top::before {
   content: "";
   position: absolute;
