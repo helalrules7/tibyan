@@ -6,7 +6,8 @@ import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tibyan/features/prayer/data/hijri_online.dart';
 import 'package:tibyan/features/prayer/domain/countdown_occasions.dart';
-import 'package:tibyan/features/prayer/domain/hijri_occasions.dart' show gregorianOf;
+import 'package:tibyan/features/prayer/domain/hijri_occasions.dart'
+    show gregorianOf;
 import 'package:tibyan/features/prayer/domain/prayer_calc.dart';
 
 void main() {
