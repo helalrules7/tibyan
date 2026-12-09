@@ -1,4 +1,14 @@
 (function () {
+  const bar = document.querySelector('.x-site-bar');
+  if (bar) {
+    function updateBar() {
+      bar.classList.toggle('is-scrolled', window.scrollY > 2);
+    }
+    window.addEventListener('scroll', updateBar, { passive: true });
+    window.addEventListener('pageshow', updateBar);
+    updateBar();
+  }
+
   const button = document.querySelector('.x-menu-toggle');
   const drawer = document.getElementById('site-drawer');
   if (!button || !drawer || typeof drawer.showModal !== 'function') return;

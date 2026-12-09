@@ -284,7 +284,8 @@
 }
 .x-home .concept-reader { color: var(--ink); }
 
-/* C: the top bar sits on the same dark band (the band reaches up under it) */
+/* Keep the navigation in the opening band’s palette while scrolling. */
+.x-home .x-site-bar { --bar-color: var(--d-night); --bar-glass: rgb(16 42 39 / 89%); --bar-edge: rgb(196 170 118 / 23%); }
 .x-home { background: var(--d-night); }
 .x-home main { background: var(--paper); }
 .x-home > .x-wrap { background: var(--paper); box-shadow: 0 0 0 100vmax var(--paper); clip-path: inset(0 -100vmax); }
