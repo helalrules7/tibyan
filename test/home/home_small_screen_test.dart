@@ -166,9 +166,8 @@ void main() {
       final bar = find.byKey(const ValueKey('home-top-bar'));
       final top = tester.getRect(bar);
       expect(top.height, closeTo(72, 1)); // 60 + its padding
-      BoxDecoration deco() =>
-          tester.widget<DecoratedBox>(bar).decoration as BoxDecoration;
-      expect(deco().boxShadow, isEmpty);
+      final shadow = find.byKey(const ValueKey('home-top-bar-shadow'));
+      expect(shadow, findsNothing);
       final list = find
           .descendant(
             of: find.byType(PinnedHomeBar),
@@ -187,9 +186,9 @@ void main() {
       final scrolled = tester.getRect(bar);
       expect(scrolled.top, top.top);
       expect(scrolled.height, closeTo(50, 1)); // 46 + its padding
-      expect(deco().boxShadow, isNotEmpty);
-      expect(deco().color, isNull);
-      expect(deco().boxShadow!.single.blurStyle, BlurStyle.outer);
+      final shadowRect = tester.getRect(shadow);
+      expect(shadowRect.top, scrolled.bottom);
+      expect(shadowRect.height, 10);
       expect(
         tester.widget<IconButton>(find.byType(IconButton).first).iconSize,
         20,

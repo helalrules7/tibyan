@@ -1291,35 +1291,52 @@ class _PinnedHomeBarState extends State<PinnedHomeBar> {
   Widget build(BuildContext context) {
     final still = MediaQuery.disableAnimationsOf(context);
     final dark = Theme.of(context).brightness == Brightness.dark;
-    return Column(
-      children: [
-        TweenAnimationBuilder<double>(
-          tween: Tween(end: _scrolled ? 1 : 0),
-          duration: still ? Duration.zero : const Duration(milliseconds: 180),
-          curve: Curves.easeOut,
-          builder: (context, t, _) => DecoratedBox(
+    return TweenAnimationBuilder<double>(
+      tween: Tween(end: _scrolled ? 1 : 0),
+      duration: still ? Duration.zero : const Duration(milliseconds: 180),
+      curve: Curves.easeOut,
+      child: widget.list(_controller),
+      builder: (context, t, list) => Column(
+        children: [
+          Padding(
             key: const ValueKey('home-top-bar'),
-            decoration: BoxDecoration(
-              boxShadow: [
+            padding: EdgeInsets.fromLTRB(16, 8 - 6 * t, 16, 4 - 2 * t),
+            child: widget.bar(t),
+          ),
+          Expanded(
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                list!,
                 if (t > 0)
-                  BoxShadow(
-                    color: Colors.black.withValues(
-                      alpha: (dark ? .35 : .08) * t,
+                  Positioned(
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    height: 10,
+                    child: IgnorePointer(
+                      child: DecoratedBox(
+                        key: const ValueKey('home-top-bar-shadow'),
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              Colors.black.withValues(
+                                alpha: (dark ? .35 : .08) * t,
+                              ),
+                              Colors.transparent,
+                            ],
+                          ),
+                        ),
+                      ),
                     ),
-                    blurRadius: 10,
-                    blurStyle: BlurStyle.outer,
-                    offset: const Offset(0, 2),
                   ),
               ],
             ),
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(16, 8 - 6 * t, 16, 4 - 2 * t),
-              child: widget.bar(t),
-            ),
           ),
-        ),
-        Expanded(child: widget.list(_controller)),
-      ],
+        ],
+      ),
     );
   }
 }
