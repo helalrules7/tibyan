@@ -310,6 +310,8 @@ class _MonthHeader extends StatelessWidget {
   }
 }
 
+const _dayCellMargin = 2.0;
+
 class _MonthPager extends StatelessWidget {
   const _MonthPager({
     required this.controller,
@@ -329,9 +331,10 @@ class _MonthPager extends StatelessWidget {
   Widget build(BuildContext context) {
     final scale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 2.0);
     final cell = 52.0 * (1 + (scale - 1) * .6);
+    final weekdayHeight = 28 * scale;
     return SizedBox(
-      // A weekday row and six weeks.
-      height: cell * 6 + 28 * scale,
+      // Each week includes the day tiles' top and bottom margins.
+      height: (cell + 2 * _dayCellMargin) * 6 + weekdayHeight,
       child: PageView.builder(
         controller: controller,
         onPageChanged: onPage,
@@ -340,6 +343,7 @@ class _MonthPager extends StatelessWidget {
           today: today,
           offset: offset,
           cellHeight: cell,
+          weekdayHeight: weekdayHeight,
         ),
       ),
     );
@@ -352,12 +356,14 @@ class _MonthGrid extends StatelessWidget {
     required this.today,
     required this.offset,
     required this.cellHeight,
+    required this.weekdayHeight,
   });
 
   final HijriMonth month;
   final DateTime today;
   final int offset;
   final double cellHeight;
+  final double weekdayHeight;
 
   @override
   Widget build(BuildContext context) {
@@ -374,17 +380,22 @@ class _MonthGrid extends StatelessWidget {
     final monthName = hijriMonthName(l, month.month);
     final rows = <Widget>[
       ExcludeSemantics(
-        child: Row(
-          children: [
-            for (var i = 0; i < 7; i++)
-              Expanded(
-                child: Text(
-                  names[(firstDow + i) % 7],
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: t.muted, fontSize: 12),
+        child: SizedBox(
+          height: weekdayHeight,
+          child: Row(
+            children: [
+              for (var i = 0; i < 7; i++)
+                Expanded(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      names[(firstDow + i) % 7],
+                      style: TextStyle(color: t.muted, fontSize: 12),
+                    ),
+                  ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     ];
@@ -427,7 +438,7 @@ class _MonthGrid extends StatelessWidget {
               child: Container(
                 key: isToday ? const ValueKey('hijri-today-cell') : null,
                 height: cellHeight,
-                margin: const EdgeInsets.all(2),
+                margin: const EdgeInsets.all(_dayCellMargin),
                 clipBehavior: Clip.antiAlias,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(12),

@@ -220,6 +220,29 @@ void main() {
       }
     });
 
+    testWidgets('all six weeks of Dhu al-Hijjah fit above the occasions', (
+      tester,
+    ) async {
+      final date = gregorianOf(1448, 12, 1, 0);
+      for (final scale in [1.0, 2.0]) {
+        await tester.pumpWidget(const SizedBox());
+        await pump(
+          tester,
+          now: DateTime.utc(date.year, date.month, date.day, 10),
+          textScale: scale,
+        );
+        final day = hijriMonthLength((year: 1448, month: 12));
+        final lastDay = find.byKey(ValueKey('hijri-day-$day'));
+        final pager = find.byType(PageView);
+        expect(lastDay, findsOneWidget);
+        expect(
+          tester.getRect(lastDay).bottom,
+          lessThanOrEqualTo(tester.getRect(pager).bottom),
+        );
+        expect(tester.takeException(), isNull);
+      }
+    });
+
     testWidgets('Shawwal: Eid days are dark patterned ranges with the Eid '
         'mark; the six continue as a range; a tap names the day', (
       tester,
