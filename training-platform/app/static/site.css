@@ -97,13 +97,11 @@
 html:has(.x-site-bar) { scroll-padding-block-start: calc(78px + env(safe-area-inset-top, 0px)); }
 .x-site-bar {
   --bar-color: var(--paper);
-  --bar-glass: rgb(246 241 232 / 89%);
-  --bar-edge: var(--rule);
+  --bar-glass: rgb(246 241 232 / 78%);
   position: sticky;
   inset-block-start: 0;
   z-index: 30;
   padding-block-start: env(safe-area-inset-top, 0px);
-  border-bottom: 1px solid transparent;
 }
 .x-site-bar::before {
   content: "";
@@ -113,7 +111,6 @@ html:has(.x-site-bar) { scroll-padding-block-start: calc(78px + env(safe-area-in
   pointer-events: none;
   background: var(--bar-color);
 }
-.x-site-bar.is-scrolled { border-bottom-color: var(--bar-edge); }
 .x-site-bar.is-scrolled::after {
   content: "";
   position: absolute;

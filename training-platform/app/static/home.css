@@ -285,7 +285,18 @@
 .x-home .concept-reader { color: var(--ink); }
 
 /* Keep the navigation in the opening band’s palette while scrolling. */
-.x-home .x-site-bar { --bar-color: var(--d-night); --bar-glass: rgb(16 42 39 / 89%); --bar-edge: rgb(196 170 118 / 23%); }
+.x-home .x-site-bar { --bar-color: var(--d-night); --bar-glass: rgb(16 42 39 / 77%); }
+.x-home .x-top::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--d-gold);
+  opacity: .07;
+  -webkit-mask: var(--pattern-url) 0 0 / 104px 104px repeat;
+          mask: var(--pattern-url) 0 0 / 104px 104px repeat;
+}
 .x-home { background: var(--d-night); }
 .x-home main { background: var(--paper); }
 .x-home > .x-wrap { background: var(--paper); box-shadow: 0 0 0 100vmax var(--paper); clip-path: inset(0 -100vmax); }
