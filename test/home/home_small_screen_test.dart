@@ -1,6 +1,8 @@
 import 'dart:io';
 
 import 'package:drift/native.dart';
+import 'package:flutter/foundation.dart'
+    show debugDefaultTargetPlatformOverride;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -148,6 +150,31 @@ void main() {
       }
     }
   }
+
+  testWidgets('the desktop Hijri chip is centered in the top bar', (
+    tester,
+  ) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    for (final size in const [Size(640, 800), Size(1280, 800)]) {
+      for (final english in [false, true]) {
+        await tester.pumpWidget(const SizedBox());
+        await pump(
+          tester,
+          size: size,
+          scale: 1.3,
+          style: InterfaceStyle.makhtuta,
+          elderly: false,
+          english: english,
+        );
+        final bar = find.byKey(const ValueKey('home-wide-top-bar'));
+        final chip = find.byKey(const ValueKey('hijri-chip'));
+        expect(tester.getCenter(chip), tester.getCenter(bar));
+        expect(tester.takeException(), isNull);
+      }
+    }
+    debugDefaultTargetPlatformOverride = null;
+  });
 
   testWidgets('the phone bar stays pinned, gets a shadow and shrinks once '
       'scrolled; at once with reduce motion', (tester) async {

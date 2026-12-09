@@ -391,6 +391,7 @@ class _TopBar extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final look = context.look;
     final wide = isWide(context);
+    final centered = wide || isDesktopPlatform;
     // 60 → 46 high, icons 24 → 20, the wordmark with them.
     final k = 1 - compact * (14 / 60);
     final iconSize = 24 - 4 * compact;
@@ -421,46 +422,65 @@ class _TopBar extends StatelessWidget {
       ),
       InterfaceStyle.layli => TibyanWordmark(color: look.goldText, height: 46),
     };
+    final actions = [
+      IconButton(
+        tooltip: l.sectionSearch,
+        iconSize: iconSize,
+        onPressed: () => context.go('/search'),
+        icon: Icon(Icons.search, color: look.ink),
+      ),
+      IconButton(
+        tooltip: l.openSettings,
+        iconSize: iconSize,
+        onPressed: () => context.go('/settings'),
+        icon: Icon(Icons.tune, color: look.ink),
+      ),
+    ];
+    final chip = Align(child: HijriChip(compact: compact > .5));
     return SizedBox(
+      key: centered ? const ValueKey('home-wide-top-bar') : null,
       height: 60 * k,
       child: Row(
         children: [
-          if (wide)
+          if (centered) ...[
             Expanded(
-              child: Semantics(
-                header: true,
-                child: Text(
-                  l.appTagline,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: lookTitleStyle(context, size: 22 * _scale(context)),
-                ),
+              child: wide
+                  ? Semantics(
+                      header: true,
+                      child: Text(
+                        l.appTagline,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: lookTitleStyle(
+                          context,
+                          size: 22 * _scale(context),
+                        ),
+                      ),
+                    )
+                  : FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerStart,
+                      child: brand,
+                    ),
+            ),
+            Expanded(flex: 2, child: chip),
+            Expanded(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerEnd,
+                child: Row(mainAxisSize: MainAxisSize.min, children: actions),
               ),
-            )
-          else ...[
+            ),
+          ] else ...[
             Transform.scale(
               scale: k,
               alignment: AlignmentDirectional.centerStart,
               child: brand,
             ),
             const SizedBox(width: 8),
-            // Today's Hijri date and the next occasion.
-            Expanded(
-              child: Align(child: HijriChip(compact: compact > .5)),
-            ),
+            Expanded(child: chip),
+            ...actions,
           ],
-          IconButton(
-            tooltip: l.sectionSearch,
-            iconSize: iconSize,
-            onPressed: () => context.go('/search'),
-            icon: Icon(Icons.search, color: look.ink),
-          ),
-          IconButton(
-            tooltip: l.openSettings,
-            iconSize: iconSize,
-            onPressed: () => context.go('/settings'),
-            icon: Icon(Icons.tune, color: look.ink),
-          ),
         ],
       ),
     );
