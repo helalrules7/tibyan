@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tibyan/features/home/hijri_chip.dart';
+import 'package:tibyan/features/home/occasion_icons.dart';
 import 'package:tibyan/core/ui/look_kit.dart';
 import 'package:tibyan/features/khatma/services/reminder_scheduler.dart';
 import 'package:tibyan/features/prayer/domain/countdown_occasions.dart';
@@ -201,6 +202,22 @@ void main() {
       await tester.ensureVisible(sw);
       await settle(tester);
       expect(tester.widget<SwitchListTile>(sw).value, isFalse);
+
+      final row = find.byKey(const ValueKey('occasion-ramadanStart'));
+      final icon = find.descendant(
+        of: row,
+        matching: find.byType(OccasionIcon),
+      );
+      expect(
+        tester.widget<OccasionIcon>(icon).occasion,
+        CountdownOccasion.ramadan,
+      );
+      final labels = find.descendant(of: row, matching: find.byType(Text));
+      expect(labels, findsNWidgets(3));
+      final right = tester.getTopRight(labels.first).dx;
+      for (var i = 1; i < 3; i++) {
+        expect(tester.getTopRight(labels.at(i)).dx, right);
+      }
     });
 
     testWidgets('Shawwal: Eid days are dark patterned ranges with the Eid '

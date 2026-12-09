@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tibyan/features/adhkar/presentation/adhkar_settings_screen.dart';
 import 'package:tibyan/features/prayer/domain/hijri_occasions.dart'
     show gregorianOf;
 import 'package:tibyan/features/prayer/presentation/hijri_calendar_screen.dart';
@@ -153,12 +154,11 @@ void main() {
         await shot(
           tester,
           'settings-$card-open-$tag',
-          const SettingsScreen(),
+          card == 'adhan'
+              ? const PrayerSettingsScreen()
+              : const AdhkarSettingsScreen(),
           night: night,
           prefs: prayerPrefs,
-          then: () async {
-            await tester.tap(find.byKey(ValueKey('settings-card.$card')));
-          },
         );
       }
     }

@@ -190,6 +190,10 @@ class _HijriCalendarScreenState extends ConsumerState<HijriCalendarScreen> {
                         for (final u in upcoming) ...[
                           _OccasionRow(
                             key: ValueKey('occasion-${u.occasion.name}'),
+                            mark: occasionMarkOn(
+                              u.occasion.month,
+                              u.occasion.day,
+                            ),
                             name: occasionName(l, u.occasion),
                             hijri:
                                 '${occasionDateLabel(l, u.occasion)} '
@@ -584,11 +588,13 @@ class _OccasionCard extends StatelessWidget {
 class _OccasionRow extends StatelessWidget {
   const _OccasionRow({
     super.key,
+    required this.mark,
     required this.name,
     required this.hijri,
     required this.gregorian,
   });
 
+  final CountdownOccasion? mark;
   final String name;
   final String hijri;
   final String gregorian;
@@ -602,18 +608,34 @@ class _OccasionRow extends StatelessWidget {
         constraints: const BoxConstraints(minHeight: 56),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          child: Row(
             children: [
-              Text(
-                name,
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
+              SizedBox.square(
+                dimension: 30,
+                child: mark == null
+                    ? null
+                    : Center(child: OccasionIcon(mark!, size: 24)),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      name,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    Text(hijri, style: const TextStyle(fontSize: 14)),
+                    Text(
+                      gregorian,
+                      style: TextStyle(fontSize: 13, color: t.muted),
+                    ),
+                  ],
                 ),
               ),
-              Text(hijri, style: const TextStyle(fontSize: 14)),
-              Text(gregorian, style: TextStyle(fontSize: 13, color: t.muted)),
             ],
           ),
         ),

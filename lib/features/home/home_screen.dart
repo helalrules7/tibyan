@@ -1290,7 +1290,6 @@ class _PinnedHomeBarState extends State<PinnedHomeBar> {
   @override
   Widget build(BuildContext context) {
     final still = MediaQuery.disableAnimationsOf(context);
-    final ground = Theme.of(context).scaffoldBackgroundColor;
     final dark = Theme.of(context).brightness == Brightness.dark;
     return Column(
       children: [
@@ -1301,7 +1300,6 @@ class _PinnedHomeBarState extends State<PinnedHomeBar> {
           builder: (context, t, _) => DecoratedBox(
             key: const ValueKey('home-top-bar'),
             decoration: BoxDecoration(
-              color: Color.lerp(ground.withValues(alpha: 0), ground, t),
               boxShadow: [
                 if (t > 0)
                   BoxShadow(
@@ -1309,6 +1307,7 @@ class _PinnedHomeBarState extends State<PinnedHomeBar> {
                       alpha: (dark ? .35 : .08) * t,
                     ),
                     blurRadius: 10,
+                    blurStyle: BlurStyle.outer,
                     offset: const Offset(0, 2),
                   ),
               ],

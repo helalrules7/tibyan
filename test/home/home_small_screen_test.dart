@@ -188,6 +188,8 @@ void main() {
       expect(scrolled.top, top.top);
       expect(scrolled.height, closeTo(50, 1)); // 46 + its padding
       expect(deco().boxShadow, isNotEmpty);
+      expect(deco().color, isNull);
+      expect(deco().boxShadow!.single.blurStyle, BlurStyle.outer);
       expect(
         tester.widget<IconButton>(find.byType(IconButton).first).iconSize,
         20,
