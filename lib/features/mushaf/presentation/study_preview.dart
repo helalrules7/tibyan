@@ -1,0 +1,316 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/settings/app_settings.dart';
+import '../../../core/ui/look_kit.dart';
+import '../../audio/recitation.dart';
+import '../data/page_pack.dart';
+import '../data/riwaya_data.dart';
+import '../mushaf_providers.dart';
+
+const studyPreviewEnabled = bool.fromEnvironment('TIBYAN_STUDY_PREVIEW');
+
+enum StudyAction { tafsir, words, note }
+
+Future<StudyAction?> showStudyPreview(
+  BuildContext context, {
+  required String reference,
+}) => showModalBottomSheet<StudyAction>(
+  context: context,
+  showDragHandle: true,
+  isScrollControlled: true,
+  useSafeArea: true,
+  builder: (context) => LookTheme(
+    child: FractionallySizedBox(
+      heightFactor: .56,
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+        children: [
+          Text(
+            studyText(context, 'مساحة التدبّر', 'Reflection space'),
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+          Text(reference),
+          const SizedBox(height: 16),
+          for (final (action, icon, ar, en) in [
+            (
+              StudyAction.tafsir,
+              Icons.menu_book_outlined,
+              'قارن التفاسير',
+              'Compare tafsirs',
+            ),
+            (
+              StudyAction.words,
+              Icons.notes,
+              'معاني كلمات الآية',
+              'Verse word meanings',
+            ),
+            (StudyAction.note, Icons.edit_note, 'اكتب ملاحظة', 'Write a note'),
+          ])
+            ListTile(
+              leading: Icon(icon),
+              title: Text(studyText(context, ar, en)),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).pop(action),
+            ),
+        ],
+      ),
+    ),
+  ),
+);
+
+String studyText(BuildContext context, String ar, String en) =>
+    Localizations.localeOf(context).languageCode == 'ar' ? ar : en;
+
+Future<bool?> showVoiceStudyPreview(BuildContext context) =>
+    showModalBottomSheet<bool>(
+      context: context,
+      showDragHandle: true,
+      builder: (_) => const LookTheme(child: _VoicePreview()),
+    );
+
+class _VoicePreview extends StatefulWidget {
+  const _VoicePreview();
+
+  @override
+  State<_VoicePreview> createState() => _VoicePreviewState();
+}
+
+class _VoicePreviewState extends State<_VoicePreview> {
+  bool _listening = false;
+  String? _result;
+
+  Future<void> _listen() async {
+    setState(() {
+      _listening = true;
+      _result = null;
+    });
+    try {
+      final locale = Localizations.localeOf(context);
+      final words = await const MethodChannel('app.tibyan/study_voice')
+          .invokeListMethod<String>(
+            'listen',
+            locale.languageCode == 'ar' ? 'ar-EG' : 'en-US',
+          );
+      if (!mounted) return;
+      if (words?.any(isTafsirVoiceCommand) ?? false) {
+        Navigator.of(context).pop(true);
+        return;
+      }
+      setState(() => _result = words?.firstOrNull ?? '');
+    } on PlatformException {
+      if (mounted) setState(() => _result = '');
+    } on MissingPluginException {
+      if (mounted) setState(() => _result = '');
+    } finally {
+      if (mounted) setState(() => _listening = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => SafeArea(
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            studyText(context, 'الوضع الصوتي', 'Voice controls'),
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+          Text(
+            studyText(
+              context,
+              'قل: «افتح تفسير الآية». يستخدم الزر خدمة التعرّف على الكلام في جهازك.',
+              'Say “Open the verse explanation”. The button uses your device’s speech service.',
+            ),
+          ),
+          const SizedBox(height: 16),
+          FilledButton.icon(
+            onPressed: _listening ? null : _listen,
+            icon: const Icon(Icons.mic_none),
+            label: Text(studyText(context, 'اضغط وتكلّم', 'Press and speak')),
+          ),
+          if (_result case final String result)
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                result.isEmpty
+                    ? studyText(
+                        context,
+                        'لم يصل أمر صوتي. جرّب مرة أخرى.',
+                        'No voice command received. Try again.',
+                      )
+                    : studyText(
+                        context,
+                        'سمعت: «$result». جرّب «افتح تفسير الآية».',
+                        'Heard “$result”. Try “Open the verse explanation”.',
+                      ),
+              ),
+            ),
+          TextButton(
+            onPressed: _listening
+                ? null
+                : () => Navigator.of(context).pop(true),
+            child: Text(
+              studyText(context, 'افتح التفسير باللمس', 'Open tafsir by touch'),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+bool isTafsirVoiceCommand(String input) {
+  final command = input
+      .toLowerCase()
+      .replaceAll(RegExp('[أإآ]'), 'ا')
+      .replaceAll(RegExp('[ً-ْـ]'), '')
+      .replaceAll(RegExp(r'[^a-z\u0621-\u064a ]'), ' ')
+      .replaceAll(RegExp(r'\s+'), ' ')
+      .trim();
+  return const {
+    'افتح تفسير الاية',
+    'افتح تفسير الايه',
+    'افتح التفسير',
+    'تفسير الاية',
+    'open the verse explanation',
+    'open tafsir',
+    'open the tafsir',
+  }.contains(command);
+}
+
+class QiraatStudyPreview extends ConsumerStatefulWidget {
+  const QiraatStudyPreview({
+    super.key,
+    required this.surah,
+    required this.ayah,
+    required this.reference,
+  });
+  final int surah;
+  final int ayah;
+  final String reference;
+
+  @override
+  ConsumerState<QiraatStudyPreview> createState() => _QiraatStudyPreviewState();
+}
+
+class _QiraatStudyPreviewState extends ConsumerState<QiraatStudyPreview> {
+  late final Future<int?> _warsh = _mappedWarsh();
+  bool _loading = false;
+  bool _unavailable = false;
+
+  Future<int?> _mappedWarsh() async {
+    final installer = PagePackInstaller(
+      root: ref.read(packsDirProvider),
+      spec: PagePackSpec.of(MushafEdition.warsh),
+    );
+    if (!installer.isInstalled) return null;
+    final data = await RiwayaData.load(installer.dir);
+    final matches = data.verses.where(
+      (verse) =>
+          verse.surah == widget.surah &&
+          verse.hafsFrom == widget.ayah &&
+          verse.hafsTo == widget.ayah,
+    );
+    return matches.length == 1 ? matches.single.ayah : null;
+  }
+
+  Future<void> _play(Riwaya riwaya, int ayah) async {
+    setState(() {
+      _loading = true;
+      _unavailable = false;
+    });
+    try {
+      final reciters = await ref.read(allRecitersProvider.future);
+      for (final reciter in reciters.where((r) => r.riwaya == riwaya.name)) {
+        if (!mounted) return;
+        final timings = await ref
+            .read(mushafRepositoryProvider)
+            .timings(reciter.id, widget.surah);
+        if (!mounted) return;
+        if (!timings.any((timing) => timing.ayah == ayah)) continue;
+        await ref
+            .read(recitationProvider.notifier)
+            .play(widget.surah, from: ayah, to: ayah, reciter: reciter);
+        return;
+      }
+      if (mounted) setState(() => _unavailable = true);
+    } on Exception {
+      if (mounted) setState(() => _unavailable = true);
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(
+      title: Text(studyText(context, 'مختبر القراءات', 'Qiraat lab')),
+    ),
+    body: SafeArea(
+      child: ListView(
+        padding: const EdgeInsets.all(20),
+        children: [
+          Text(widget.reference, style: Theme.of(context).textTheme.titleLarge),
+          const SizedBox(height: 16),
+          OutlinedButton.icon(
+            onPressed: _loading ? null : () => _play(Riwaya.hafs, widget.ayah),
+            icon: const Icon(Icons.play_arrow),
+            label: Text(studyText(context, 'استمع إلى حفص', 'Listen to Hafs')),
+          ),
+          const SizedBox(height: 12),
+          FutureBuilder<int?>(
+            future: _warsh,
+            builder: (context, snapshot) {
+              final ayah = snapshot.data;
+              if (snapshot.connectionState != ConnectionState.done) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              if (ayah == null) {
+                return Text(
+                  studyText(
+                    context,
+                    'تحتاج مقارنة ورش إلى مصحفه المثبّت وموضع يطابق آية حفص بدقة.',
+                    'Warsh comparison requires an installed Warsh mushaf and an exact verse match.',
+                  ),
+                );
+              }
+              return OutlinedButton.icon(
+                onPressed: _loading ? null : () => _play(Riwaya.warsh, ayah),
+                icon: const Icon(Icons.play_arrow),
+                label: Text(
+                  studyText(context, 'استمع إلى ورش', 'Listen to Warsh'),
+                ),
+              );
+            },
+          ),
+          const SizedBox(height: 12),
+          if (_unavailable)
+            Text(
+              studyText(
+                context,
+                'لا يتوفر توقيت صوتي لهذا الموضع.',
+                'No timed audio is available here.',
+              ),
+            ),
+          TextButton(
+            onPressed: () => ref.read(recitationProvider.notifier).stop(),
+            child: Text(studyText(context, 'أوقف التلاوة', 'Stop recitation')),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            studyText(
+              context,
+              'تجربة استماع. شرح أوجه الاختلاف يحتاج مراجعة علمية قبل عرضه.',
+              'Listening preview. Explanations of differences require scholarly review.',
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
