@@ -11,7 +11,6 @@ import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
 import android.provider.Settings
-import android.speech.RecognizerIntent
 import android.view.KeyEvent
 import com.ryanheise.audioservice.AudioServiceActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -21,37 +20,14 @@ import java.io.File
 // AudioServiceActivity keeps one Flutter engine for the app and the
 // background recitation service.
 class MainActivity : AudioServiceActivity() {
-    private var pendingStudyVoice: MethodChannel.Result? = null
+    private var studyVoice: StudyVoice? = null
     private var pendingSave: Pair<List<String>, MethodChannel.Result>? = null
     private var tasbih: TasbihNative? = null
     private var prayer: PrayerNative? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app.tibyan/study_voice")
-            .setMethodCallHandler { call, result ->
-                if (call.method != "listen") {
-                    result.notImplemented()
-                } else if (pendingStudyVoice != null) {
-                    result.error("busy", null, null)
-                } else {
-                    val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
-                        .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                        .putExtra(RecognizerIntent.EXTRA_LANGUAGE, call.arguments as? String ?: "ar-EG")
-                        .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3)
-                        .putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
-                    pendingStudyVoice = result
-                    try {
-                        startActivityForResult(intent, STUDY_VOICE_REQUEST)
-                    } catch (_: android.content.ActivityNotFoundException) {
-                        pendingStudyVoice = null
-                        result.error("unavailable", null, null)
-                    } catch (_: SecurityException) {
-                        pendingStudyVoice = null
-                        result.error("unavailable", null, null)
-                    }
-                }
-            }
+        studyVoice = StudyVoice(this, flutterEngine.dartExecutor.binaryMessenger)
         tasbih = TasbihNative(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
         // «مواقيت الصلاة»: one coarse position, the adhan and its alarms.
         prayer = PrayerNative(this, flutterEngine.dartExecutor.binaryMessenger)
@@ -152,20 +128,9 @@ class MainActivity : AudioServiceActivity() {
         return super.dispatchKeyEvent(event)
     }
 
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode != STUDY_VOICE_REQUEST) return
-        val pending = pendingStudyVoice
-        pendingStudyVoice = null
-        pending?.success(
-            if (resultCode == RESULT_OK) data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)
-            else null
-        )
-    }
-
     override fun onDestroy() {
-        pendingStudyVoice?.success(null)
-        pendingStudyVoice = null
+        studyVoice?.dispose()
+        studyVoice = null
         WatchBridge.onPending = null
         tasbih?.dispose()
         tasbih = null
@@ -180,6 +145,7 @@ class MainActivity : AudioServiceActivity() {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         val granted = grantResults.isNotEmpty() &&
             grantResults[0] == PackageManager.PERMISSION_GRANTED
+        if (studyVoice?.permissions(requestCode, granted) == true) return
         if (prayer?.onPermissionResult(requestCode, granted) == true) return
         if (requestCode != SAVE_REQUEST) return
         val (paths, result) = pendingSave ?: return
@@ -276,7 +242,6 @@ class MainActivity : AudioServiceActivity() {
     }
 
     companion object {
-        private const val STUDY_VOICE_REQUEST = 7302
         private const val SAVE_REQUEST = 7301
         const val EXTRA_LOCK_SCREEN = "app.tibyan.ADHAN_LOCK_SCREEN"
     }

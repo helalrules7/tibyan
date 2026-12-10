@@ -68,6 +68,7 @@ import '../../../core/router/cover_observer.dart';
 import '../../../core/router/app_back_scope.dart';
 import '../../khatma/khatma_providers.dart';
 import '../../khatma/presentation/journal_screen.dart';
+import '../../khatma/data/activity_repository.dart' show reflectionVerses;
 import '../../khatma/presentation/reader_khatma.dart';
 import '../data/mushaf_repository.dart';
 import '../data/tajweed.dart';
@@ -109,6 +110,13 @@ part 'mushaf_screen_panes.dart';
 /// Name of a surah in the interface language (names from Tanzil metadata).
 String surahName(BuildContext context, SurahRow s) =>
     Localizations.localeOf(context).languageCode == 'ar' ? s.nameAr : s.nameEn;
+
+final _reflectionMarkersProvider = StreamProvider<Set<(int, int)>>(
+  (ref) => ref
+      .watch(activityRepositoryProvider)
+      .watchReflections()
+      .map((notes) => {for (final note in notes) ...reflectionVerses(note)}),
+);
 
 /// The page view of the chosen edition.
 class MushafScreen extends ConsumerStatefulWidget {
@@ -1069,6 +1077,18 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
     final marks = fasilTints(allMarks, fasilLook, (m) {
       return editionKeyOf(riwaya, m.surah, m.ayah);
     });
+    final reflectionColor = context.look.accent.withValues(alpha: .14);
+    for (final (surah, ayah)
+        in ref.watch(_reflectionMarkersProvider).value ??
+            const <(int, int)>{}) {
+      if (riwaya == null) {
+        marks.putIfAbsent((surah: surah, ayah: ayah), () => reflectionColor);
+      } else {
+        for (final verse in riwaya.versesOnHafs(surah, ayah)) {
+          marks.putIfAbsent(verse, () => reflectionColor);
+        }
+      }
+    }
     final fawasil = fasilMarksOf(
       allMarks,
       fasilLook,
@@ -2151,6 +2171,21 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
       f();
     };
     VoidCallback? maybe(VoidCallback? f) => f == null ? null : act(f);
+    Future<void> openReflection() async {
+      final data = _riwaya;
+      final verses = <VerseKey>{
+        for (final verse in range)
+          if (data == null) verse else ...data.toHafs(verse.surah, verse.ayah),
+      };
+      if (verses.isEmpty) return;
+      await showReflectionSheet(
+        context,
+        surah: verses.first.surah,
+        ayah: verses.first.ayah,
+        additionalVerses: [for (final v in verses.skip(1)) (v.surah, v.ayah)],
+      );
+    }
+
     final preview = studyPreviewEnabled && range.length == 1;
     String reference() {
       final verse = range.first;
@@ -2232,6 +2267,7 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
         onStudyPreview: !preview
             ? null
             : act(() async {
+                if (!embedded) onClose();
                 final action = await showStudyPreview(
                   context,
                   reference: reference(),
@@ -2244,11 +2280,7 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
                   case StudyAction.words:
                     await showVerseMeanings(context, verses: [h]);
                   case StudyAction.note:
-                    await showReflectionSheet(
-                      context,
-                      surah: h.surah,
-                      ayah: h.ayah,
-                    );
+                    await openReflection();
                 }
               }),
         onQiraatPreview: !preview || edition.isRiwaya
@@ -2377,8 +2409,8 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
           );
         }),
         onReflect: act(() {
-          final h = hafsKeyOf(_riwaya, range.first);
-          showReflectionSheet(context, surah: h.surah, ayah: h.ayah);
+          if (!embedded) onClose();
+          unawaited(openReflection());
         }),
         // The text is Tanzil's, which is the Hafs text: a riwaya
         // edition shares only the picture of its page.

@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -78,6 +81,7 @@ class _VoicePreview extends StatefulWidget {
 }
 
 class _VoicePreviewState extends State<_VoicePreview> {
+  static const _voice = MethodChannel('app.tibyan/study_voice');
   bool _listening = false;
   String? _result;
 
@@ -88,11 +92,10 @@ class _VoicePreviewState extends State<_VoicePreview> {
     });
     try {
       final locale = Localizations.localeOf(context);
-      final words = await const MethodChannel('app.tibyan/study_voice')
-          .invokeListMethod<String>(
-            'listen',
-            locale.languageCode == 'ar' ? 'ar-EG' : 'en-US',
-          );
+      final words = await _voice.invokeListMethod<String>(
+        'listen',
+        locale.languageCode == 'ar' ? 'ar-EG' : 'en-US',
+      );
       if (!mounted) return;
       if (words?.any(isTafsirVoiceCommand) ?? false) {
         Navigator.of(context).pop(true);
@@ -106,6 +109,14 @@ class _VoicePreviewState extends State<_VoicePreview> {
     } finally {
       if (mounted) setState(() => _listening = false);
     }
+  }
+
+  @override
+  void dispose() {
+    if (_listening) {
+      unawaited(_voice.invokeMethod<void>('cancel').catchError((Object _) {}));
+    }
+    super.dispose();
   }
 
   @override
@@ -131,7 +142,13 @@ class _VoicePreviewState extends State<_VoicePreview> {
           FilledButton.icon(
             onPressed: _listening ? null : _listen,
             icon: const Icon(Icons.mic_none),
-            label: Text(studyText(context, 'اضغط وتكلّم', 'Press and speak')),
+            label: Text(
+              studyText(
+                context,
+                _listening ? 'جاري الاستماع…' : 'اضغط وتكلّم',
+                _listening ? 'Listening…' : 'Press and speak',
+              ),
+            ),
           ),
           if (_result case final String result)
             Semantics(
@@ -199,11 +216,14 @@ class QiraatStudyPreview extends ConsumerStatefulWidget {
 }
 
 class _QiraatStudyPreviewState extends ConsumerState<QiraatStudyPreview> {
-  late final Future<int?> _warsh = _mappedWarsh();
+  late final Future<RiwayaVerse?> _warsh = _mappedWarsh();
+  late final _hafs = ref
+      .read(mushafRepositoryProvider)
+      .ayah(widget.surah, widget.ayah);
   bool _loading = false;
   bool _unavailable = false;
 
-  Future<int?> _mappedWarsh() async {
+  Future<RiwayaVerse?> _mappedWarsh() async {
     final installer = PagePackInstaller(
       root: ref.read(packsDirProvider),
       spec: PagePackSpec.of(MushafEdition.warsh),
@@ -216,7 +236,13 @@ class _QiraatStudyPreviewState extends ConsumerState<QiraatStudyPreview> {
           verse.hafsFrom == widget.ayah &&
           verse.hafsTo == widget.ayah,
     );
-    return matches.length == 1 ? matches.single.ayah : null;
+    if (matches.length != 1) return null;
+    final bytes = await File('${installer.dir.path}/${data.fontFile}')
+        .readAsBytes();
+    await (FontLoader(
+      'TibyanComparisonWarsh',
+    )..addFont(Future.value(ByteData.sublistView(bytes)))).load();
+    return matches.single;
   }
 
   Future<void> _play(Riwaya riwaya, int ayah) async {
@@ -257,36 +283,79 @@ class _QiraatStudyPreviewState extends ConsumerState<QiraatStudyPreview> {
         children: [
           Text(widget.reference, style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 16),
-          OutlinedButton.icon(
-            onPressed: _loading ? null : () => _play(Riwaya.hafs, widget.ayah),
-            icon: const Icon(Icons.play_arrow),
-            label: Text(studyText(context, 'استمع إلى حفص', 'Listen to Hafs')),
-          ),
-          const SizedBox(height: 12),
-          FutureBuilder<int?>(
-            future: _warsh,
-            builder: (context, snapshot) {
-              final ayah = snapshot.data;
-              if (snapshot.connectionState != ConnectionState.done) {
-                return const Center(child: CircularProgressIndicator());
-              }
-              if (ayah == null) {
-                return Text(
-                  studyText(
-                    context,
-                    'تحتاج مقارنة ورش إلى مصحفه المثبّت وموضع يطابق آية حفص بدقة.',
-                    'Warsh comparison requires an installed Warsh mushaf and an exact verse match.',
-                  ),
+          FutureBuilder(
+            future: _hafs,
+            builder: (context, hafs) => FutureBuilder(
+              future: _warsh,
+              builder: (context, warsh) {
+                final source = hafs.data;
+                final verse = warsh.data;
+                final hafsWords = RiwayaData.riwayaWords(
+                  source?.verseText ?? '',
                 );
-              }
-              return OutlinedButton.icon(
-                onPressed: _loading ? null : () => _play(Riwaya.warsh, ayah),
-                icon: const Icon(Icons.play_arrow),
-                label: Text(
-                  studyText(context, 'استمع إلى ورش', 'Listen to Warsh'),
-                ),
-              );
-            },
+                final warshWords = RiwayaData.riwayaWords(verse?.text ?? '');
+                final changed = <int>{
+                  if (hafsWords.length == warshWords.length)
+                    for (var i = 0; i < hafsWords.length; i++)
+                      if (_writtenForm(hafsWords[i]) !=
+                          _writtenForm(warshWords[i]))
+                        i,
+                };
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (source != null)
+                      _readingText(
+                        studyText(context, 'حفص عن عاصم', 'Hafs from Asim'),
+                        hafsWords,
+                        'UthmanicHafs',
+                        changed,
+                      ),
+                    OutlinedButton.icon(
+                      onPressed: _loading
+                          ? null
+                          : () => _play(Riwaya.hafs, widget.ayah),
+                      icon: const Icon(Icons.play_arrow),
+                      label: Text(
+                        studyText(context, 'استمع إلى حفص', 'Listen to Hafs'),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    if (warsh.connectionState != ConnectionState.done)
+                      const Center(child: CircularProgressIndicator())
+                    else if (verse == null)
+                      Text(
+                        studyText(
+                          context,
+                          'تحتاج مقارنة ورش إلى مصحفه المثبّت وموضع يطابق آية حفص بدقة.',
+                          'Warsh comparison requires an installed Warsh mushaf and an exact verse match.',
+                        ),
+                      )
+                    else ...[
+                      _readingText(
+                        studyText(context, 'ورش عن نافع', 'Warsh from Nafi'),
+                        warshWords,
+                        'TibyanComparisonWarsh',
+                        changed,
+                      ),
+                      OutlinedButton.icon(
+                        onPressed: _loading
+                            ? null
+                            : () => _play(Riwaya.warsh, verse.ayah),
+                        icon: const Icon(Icons.play_arrow),
+                        label: Text(
+                          studyText(
+                            context,
+                            'استمع إلى ورش',
+                            'Listen to Warsh',
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                );
+              },
+            ),
           ),
           const SizedBox(height: 12),
           if (_unavailable)
@@ -305,9 +374,51 @@ class _QiraatStudyPreviewState extends ConsumerState<QiraatStudyPreview> {
           Text(
             studyText(
               context,
-              'تجربة استماع. شرح أوجه الاختلاف يحتاج مراجعة علمية قبل عرضه.',
-              'Listening preview. Explanations of differences require scholarly review.',
+              'النصان من مصحفَي الروايتين. قارن الرسم وعلامات الضبط كما تظهر في كل مصحف.',
+              'Compare the spelling and marks as printed in the two mushafs.',
             ),
+          ),
+        ],
+      ),
+    ),
+  );
+
+  String _writtenForm(String word) => word.replaceAll(RegExp('[ـۖ-ۜ]'), '');
+
+  Widget _readingText(
+    String name,
+    List<String> words,
+    String font,
+    Set<int> changed,
+  ) => Card(
+    child: Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(name, style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: 10),
+          Text.rich(
+            TextSpan(
+              children: [
+                for (var i = 0; i < words.length; i++) ...[
+                  if (i != 0) const TextSpan(text: ' '),
+                  TextSpan(
+                    text: words[i],
+                    style: changed.contains(i)
+                        ? TextStyle(
+                            backgroundColor: Theme.of(context)
+                                .colorScheme
+                                .primary
+                                .withValues(alpha: .17),
+                          )
+                        : null,
+                  ),
+                ],
+              ],
+            ),
+            textDirection: TextDirection.rtl,
+            style: TextStyle(fontFamily: font, fontSize: 27, height: 1.9),
           ),
         ],
       ),
