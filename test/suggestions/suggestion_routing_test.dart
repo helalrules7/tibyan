@@ -116,7 +116,10 @@ void main() {
     SuggestionKind.wirdPace: ('/mushaf', {'page': '244'}),
     SuggestionKind.khatmaSchedule: ('/khatma', {'plan': 'k1'}),
     SuggestionKind.adhanIqama: ('/mushaf', {'page': '244'}),
-    SuggestionKind.reflectVerses: ('/mushaf', {'s': '3', 'a': '8', 'study': '1'}),
+    SuggestionKind.reflectVerses: (
+      '/mushaf',
+      {'s': '3', 'a': '8', 'study': '1'},
+    ),
     SuggestionKind.afterLapse: ('/mushaf', {'page': '244'}),
     SuggestionKind.weeklySummary: (
       '/tasmee',
@@ -161,9 +164,15 @@ void main() {
     });
     expect(resolve(routes['tasmee']!), '/tasmee');
     expect(resolve(routes['widget']!), '/settings/section/:id');
-    expect(Uri.parse(routes['widget']!).queryParameters['focus'], 'homeWidgets');
+    expect(
+      Uri.parse(routes['widget']!).queryParameters['focus'],
+      'homeWidgets',
+    );
     expect(resolve(routes['nightLook']!), '/settings/section/:id');
-    expect(Uri.parse(routes['nightLook']!).queryParameters['focus'], 'lightMode');
+    expect(
+      Uri.parse(routes['nightLook']!).queryParameters['focus'],
+      'lightMode',
+    );
     expect(resolve(routes['tafsirDownloads']!), '/downloads');
     expect(resolve(routes['qiblaPlaces']!), '/prayer/qibla/places');
   });
@@ -180,7 +189,10 @@ void main() {
 
   test('a notification link opens its route over home', () {
     final link = suggestionNotificationLink('/hifz/similar?a=2:48&b=2:123');
-    expect(suggestionLinkTarget(Uri.parse(link)), '/hifz/similar?a=2:48&b=2:123');
+    expect(
+      suggestionLinkTarget(Uri.parse(link)),
+      '/hifz/similar?a=2:48&b=2:123',
+    );
     // Only the app's own routes: nothing else is opened from a link.
     expect(
       suggestionLinkTarget(Uri.parse('tibyan://suggest?to=https://x.y')),

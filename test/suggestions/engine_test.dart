@@ -88,8 +88,10 @@ void main() {
         lastAt: now,
       );
       expect(
-        only(SuggestionSignals(now: now, confused: [pair(1)]),
-            SuggestionKind.mutashabihat),
+        only(
+          SuggestionSignals(now: now, confused: [pair(1)]),
+          SuggestionKind.mutashabihat,
+        ),
         isNull,
       );
       final c = only(
@@ -197,8 +199,10 @@ void main() {
         weakest: (surah: 36, ayahs: 83),
       );
       expect(
-        only(SuggestionSignals(now: now, week: week),
-            SuggestionKind.weeklySummary),
+        only(
+          SuggestionSignals(now: now, week: week),
+          SuggestionKind.weeklySummary,
+        ),
         isNull,
       );
       final c = only(
@@ -264,9 +268,7 @@ void main() {
           readingDays: 5,
         ),
       );
-      final routes = {
-        for (final c in engine.discover(s)) c.subject: c.route,
-      };
+      final routes = {for (final c in engine.discover(s)) c.subject: c.route};
       expect(routes, {
         'tasmee': '/tasmee',
         'widget': '/settings/section/appearance?focus=homeWidgets',
@@ -276,9 +278,14 @@ void main() {
       });
       final used = SuggestionSignals(
         now: now,
-        features: {FeatureId.tasmee: FeatureUse(first: now, last: now, uses: 1)},
+        features: {
+          FeatureId.tasmee: FeatureUse(first: now, last: now, uses: 1),
+        },
       );
-      expect(engine.discover(used).map((c) => c.subject), isNot(contains('tasmee')));
+      expect(
+        engine.discover(used).map((c) => c.subject),
+        isNot(contains('tasmee')),
+      );
     });
   });
 
@@ -323,7 +330,8 @@ void main() {
 
     test('a discovery shown once never returns', () {
       final d = SuggestionSignals(now: now);
-      final key = engine.rank(d, const {})
+      final key = engine
+          .rank(d, const {})
           .firstWhere((c) => c.kind == SuggestionKind.discover)
           .key;
       final after = engine.rank(d, {

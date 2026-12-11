@@ -79,10 +79,13 @@ void main() {
     // also runs on a database that already has the tables.
     expect(old.schemaVersion, 14);
     await old.customSelect('SELECT 1').get();
-    final tables = (await old
-            .customSelect("SELECT name FROM sqlite_master WHERE type='table'")
-            .get())
-        .map((r) => r.read<String>('name'));
+    final tables =
+        (await old
+                .customSelect(
+                  "SELECT name FROM sqlite_master WHERE type='table'",
+                )
+                .get())
+            .map((r) => r.read<String>('name'));
     expect(tables, containsAll(['suggestion_state', 'feature_usage']));
     await old.close();
   });
