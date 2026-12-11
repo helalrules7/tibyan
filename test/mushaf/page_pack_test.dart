@@ -7,6 +7,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:tibyan/core/settings/app_settings.dart';
+import 'package:tibyan/features/books/data/book_pack.dart';
+import 'package:tibyan/features/content_extras/english_tafsir.dart';
+import 'package:tibyan/features/content_extras/tafsir_library.dart';
 import 'package:tibyan/features/mushaf/data/background_packs.dart';
 import 'package:tibyan/features/mushaf/data/page_pack.dart';
 
@@ -225,6 +228,16 @@ void main() {
     for (final e in MushafEdition.values) {
       final spec = PagePackSpec.of(e);
       expect(downloadablePackSpec(spec.id), same(spec), reason: e.name);
+    }
+  });
+
+  test('every downloadable pack resolves for progress and install', () {
+    for (final spec in [
+      for (final b in BookPackSpec.all) b.pack,
+      for (final t in TafsirTextPackSpec.english) t.pack,
+      for (final t in tafsirLibraryPacks) t.pack,
+    ]) {
+      expect(downloadablePackSpec(spec.id), isNotNull, reason: spec.id);
     }
   });
 }
