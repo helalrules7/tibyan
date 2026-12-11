@@ -81,13 +81,27 @@ SuggestionText suggestionText(
   Suggestion s,
   List<SurahRow>? surahRows,
 ) {
-  final l = AppLocalizations.of(context);
   final digits = NumberFormatter(Localizations.localeOf(context));
+  return suggestionTextOf(
+    AppLocalizations.of(context),
+    digits,
+    (id) => surahRows == null || id < 1 || id > surahRows.length
+        ? digits(id)
+        : surahName(context, surahRows[id - 1]),
+    s,
+  );
+}
+
+/// [suggestionText] without a widget (the notification): [surah] names a
+/// surah by its number.
+SuggestionText suggestionTextOf(
+  AppLocalizations l,
+  NumberFormatter digits,
+  String Function(int) surah,
+  Suggestion s,
+) {
   final c = Counts(l, digits);
   int n(String k) => (s.args[k] as num?)?.toInt() ?? 0;
-  String surah(int id) => surahRows == null || id < 1 || id > surahRows.length
-      ? digits(id)
-      : surahName(context, surahRows[id - 1]);
   String verse(int su, int a) => l.sgVerse(surah(su), digits(a));
 
   final reasons = <String>[

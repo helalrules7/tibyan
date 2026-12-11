@@ -3,6 +3,9 @@ import 'dart:io';
 
 import 'package:app_links/app_links.dart';
 
+import 'features/suggestions/domain/suggestion_routes.dart'
+    show suggestionLinkTarget;
+import 'features/suggestions/suggestion_runtime.dart';
 import 'features/mushaf/data/credits_service.dart';
 import 'features/content_extras/tafsir_library.dart'
     show removeStaleTafsirPacks, tafsirLibrarySpecsProvider;
@@ -394,10 +397,24 @@ void _startKhatma(ProviderContainer container) {
     onHide: () => PaintingBinding.instance.imageCache.clear(),
   );
 
+  // «الاقتراحات»: features used and the day's single notification.
+  final suggestions = SuggestionRuntime(container)..start();
+
   Future<void> open(Uri? link) async {
     if (link == null) return;
     // Google Assistant's «open app feature»: the shortcut's own link.
     final uri = assistantFeatureLink(link) ?? link;
+    if (uri.queryParameters.containsKey('homeWidget')) {
+      suggestions.widgetOpened();
+    }
+    // «الاقتراحات»: the day's suggestion, its exact place over home.
+    final suggested = suggestionLinkTarget(uri);
+    if (suggested != null) {
+      container.read(launchTargetProvider).value = true;
+      await container.read(appRouterReadyProvider).future;
+      await openOverHome(container.read(appRouterProvider), suggested);
+      return;
+    }
     // A prayer alert: the full-screen adhan (or the times).
     if (uri.scheme == 'tibyan' && uri.host == 'prayer') {
       container.read(launchTargetProvider).value = true;

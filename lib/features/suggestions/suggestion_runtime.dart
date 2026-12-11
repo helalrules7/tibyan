@@ -1,0 +1,144 @@
+import 'dart:async';
+
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../core/router/app_router.dart';
+import '../../core/settings/settings_controller.dart';
+import '../../l10n/app_localizations.dart';
+import '../audio/recitation.dart';
+import '../khatma/khatma_providers.dart';
+import '../mushaf/mushaf_providers.dart';
+import '../mushaf/presentation/widgets/illuminated_frame.dart'
+    show NumberFormatter;
+import 'data/signals_reader.dart';
+import 'domain/feature_routes.dart';
+import 'domain/notice_plan.dart';
+import 'domain/signals.dart';
+import 'domain/suggestion_routes.dart';
+import 'presentation/suggestion_text.dart';
+import 'suggestion_merge.dart';
+import 'suggestion_providers.dart';
+
+/// The one suggestion notification's id.
+const suggestionNoticeId = 7800;
+
+/// The Android channel of the suggestion notification.
+const suggestionChannelId = 'app.tibyan.suggestions';
+
+/// Keeps the suggestions' quiet work going while the app runs: notes the
+/// features used (by the screens opened and the surah listened to), and
+/// plans the day's single notification, at launch, on resume and when its
+/// switch changes. All on the device.
+class SuggestionRuntime {
+  SuggestionRuntime(this.container);
+
+  final ProviderContainer container;
+  AppLifecycleListener? _life;
+  String? _lastLocation;
+  int? _lastSurah;
+
+  void start() {
+    final router = container.read(appRouterProvider);
+    router.routerDelegate.addListener(() => _onRoute(router));
+    container.listen(recitationProvider, (_, s) {
+      if (!s.active || s.surah == _lastSurah) return;
+      _lastSurah = s.surah;
+      _note(FeatureId.listenSurah(s.surah));
+    });
+    container.listen(suggestionsNotifyProvider, (_, _) => unawaited(plan()));
+    _life = AppLifecycleListener(onResume: () => unawaited(plan()));
+    unawaited(plan());
+  }
+
+  void dispose() => _life?.dispose();
+
+  void _onRoute(GoRouter router) {
+    final uri = router.routerDelegate.currentConfiguration.uri;
+    final at = uri.toString();
+    if (at == _lastLocation) return;
+    _lastLocation = at;
+    for (final f in featuresAt(uri)) {
+      _note(f);
+    }
+  }
+
+  void _note(String id) => unawaited(
+    container.read(suggestionStoreProvider).noteFeature(id).catchError((_) {}),
+  );
+
+  /// A home screen widget opened the app.
+  void widgetOpened() => _note(FeatureId.widget);
+
+  /// Plans (or cancels) the day's notification, or merges it into the
+  /// wird reminder.
+  Future<void> plan() async {
+    try {
+      final scheduler = container.read(reminderSchedulerProvider);
+      final enabled = container.read(suggestionsNotifyProvider);
+      final merge = container.read(suggestionWirdLineProvider.notifier);
+      final before = container.read(suggestionWirdLineProvider);
+      if (!enabled) {
+        await scheduler.cancelOnce(suggestionNoticeId);
+        merge.set(null);
+        if (before != null) {
+          await container.read(khatmaServiceProvider).refresh();
+        }
+        return;
+      }
+      final list = await container.read(suggestionsProvider.future);
+      final now = container.read(suggestionClockProvider)();
+      final reader = await container.read(signalsReaderProvider.future);
+      final month = await reader.sessionsSince(
+        now.subtract(const Duration(days: 30)),
+      );
+      final khatma = await container.read(khatmaStatusProvider.future);
+      final plan = planNotice(
+        now: now,
+        enabled: enabled,
+        hasSuggestion: list.isNotEmpty,
+        usualMinute: SignalsReader.usualMinute(month),
+        wirdMinute: khatma?.row.reminderTime,
+      );
+      final l = lookupAppLocalizations(
+        container.read(settingsProvider).resolvedLocale,
+      );
+      final surahs = await container.read(surahsProvider.future);
+      final digits = NumberFormatter(Locale(l.localeName));
+      String surah(int id) {
+        if (id < 1 || id > surahs.length) return digits(id);
+        final r = surahs[id - 1];
+        return l.localeName == 'ar' ? r.nameAr : r.nameEn;
+      }
+
+      switch (plan) {
+        case NoNotice():
+          await scheduler.cancelOnce(suggestionNoticeId);
+          merge.set(null);
+        case MergeWithWird():
+          await scheduler.cancelOnce(suggestionNoticeId);
+          final t = suggestionTextOf(l, digits, surah, list.first);
+          merge.set(t.title);
+        case SeparateNotice(:final at):
+          merge.set(null);
+          final s = list.first;
+          final t = suggestionTextOf(l, digits, surah, s);
+          await scheduler.scheduleOnce(
+            id: suggestionNoticeId,
+            at: at,
+            title: t.title,
+            body: t.body,
+            payload: suggestionNotificationLink(s.route),
+            channel: l.sgNotifyChannel,
+            channelId: suggestionChannelId,
+          );
+      }
+      if (before != container.read(suggestionWirdLineProvider)) {
+        await container.read(khatmaServiceProvider).refresh();
+      }
+    } catch (e) {
+      debugPrint('suggestions: $e');
+    }
+  }
+}
