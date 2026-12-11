@@ -2267,9 +2267,9 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
         onStudyPreview: !preview
             ? null
             : act(() async {
-                if (!embedded) onClose();
-                final action = await showStudyPreview(
+                final action = await openStudyPreview(
                   context,
+                  closeServices: embedded ? () {} : onClose,
                   reference: reference(),
                 );
                 if (!mounted || action == null) return;

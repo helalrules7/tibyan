@@ -16,6 +16,17 @@ const studyPreviewEnabled = bool.fromEnvironment('TIBYAN_STUDY_PREVIEW');
 
 enum StudyAction { tafsir, words, note }
 
+/// Closes the verse services first, so the page stays visible above the
+/// reflection sheet, then opens the sheet.
+Future<StudyAction?> openStudyPreview(
+  BuildContext context, {
+  required VoidCallback closeServices,
+  required String reference,
+}) {
+  closeServices();
+  return showStudyPreview(context, reference: reference);
+}
+
 Future<StudyAction?> showStudyPreview(
   BuildContext context, {
   required String reference,
@@ -84,11 +95,13 @@ class _VoicePreviewState extends State<_VoicePreview> {
   static const _voice = MethodChannel('app.tibyan/study_voice');
   bool _listening = false;
   String? _result;
+  String? _error;
 
   Future<void> _listen() async {
     setState(() {
       _listening = true;
       _result = null;
+      _error = null;
     });
     try {
       final locale = Localizations.localeOf(context);
@@ -102,10 +115,10 @@ class _VoicePreviewState extends State<_VoicePreview> {
         return;
       }
       setState(() => _result = words?.firstOrNull ?? '');
-    } on PlatformException {
-      if (mounted) setState(() => _result = '');
+    } on PlatformException catch (e) {
+      if (mounted) setState(() => _error = e.code);
     } on MissingPluginException {
-      if (mounted) setState(() => _result = '');
+      if (mounted) setState(() => _error = 'unavailable');
     } finally {
       if (mounted) setState(() => _listening = false);
     }
@@ -150,6 +163,11 @@ class _VoicePreviewState extends State<_VoicePreview> {
               ),
             ),
           ),
+          if (_error case final String code)
+            Semantics(
+              liveRegion: true,
+              child: Text(voiceErrorText(context, code)),
+            ),
           if (_result case final String result)
             Semantics(
               liveRegion: true,
@@ -179,6 +197,45 @@ class _VoicePreviewState extends State<_VoicePreview> {
       ),
     ),
   );
+}
+
+/// A clear message for each way listening can fail; the touch button
+/// stays under it as the fallback.
+String voiceErrorText(BuildContext context, String code) {
+  final (ar, en) = switch (code) {
+    'permission' || 'recognition_9' => (
+      'لم يُسمح باستخدام الميكروفون. اسمح به من إعدادات الجهاز، أو افتح التفسير باللمس.',
+      'Microphone access was not allowed. Allow it in the device settings, or open tafsir by touch.',
+    ),
+    'unavailable' ||
+    'recognition_5' ||
+    'recognition_10' ||
+    'recognition_11' => (
+      'خدمة التعرّف على الكلام غير متاحة على هذا الجهاز. افتح التفسير باللمس.',
+      'Speech recognition is not available on this device. Open tafsir by touch.',
+    ),
+    'recognition_12' || 'recognition_13' => (
+      'لغة التعرّف على الكلام غير متاحة في خدمة جهازك. افتح التفسير باللمس.',
+      'Your device\'s speech service does not support this language. Open tafsir by touch.',
+    ),
+    'recognition_1' || 'recognition_2' || 'recognition_4' => (
+      'تعذّر الوصول إلى خدمة التعرّف على الكلام، وقد تحتاج إلى الإنترنت. جرّب مرة أخرى أو افتح التفسير باللمس.',
+      'Could not reach the speech service; it may need the internet. Try again or open tafsir by touch.',
+    ),
+    'timeout' || 'recognition_6' || 'recognition_7' => (
+      'لم أسمع أمرًا واضحًا. جرّب مرة أخرى وقل «افتح تفسير الآية».',
+      'No clear command was heard. Try again and say “Open the verse explanation”.',
+    ),
+    'busy' || 'recognition_8' => (
+      'خدمة التعرّف مشغولة الآن. جرّب بعد لحظة.',
+      'The speech service is busy. Try again in a moment.',
+    ),
+    _ => (
+      'تعذّر التعرّف على الكلام. جرّب مرة أخرى أو افتح التفسير باللمس.',
+      'Speech could not be recognized. Try again or open tafsir by touch.',
+    ),
+  };
+  return studyText(context, ar, en);
 }
 
 bool isTafsirVoiceCommand(String input) {
@@ -224,25 +281,19 @@ class _QiraatStudyPreviewState extends ConsumerState<QiraatStudyPreview> {
   bool _unavailable = false;
 
   Future<RiwayaVerse?> _mappedWarsh() async {
-    final installer = PagePackInstaller(
-      root: ref.read(packsDirProvider),
-      spec: PagePackSpec.of(MushafEdition.warsh),
+    final match = await exactRiwayaVerse(
+      ref.read(packsDirProvider),
+      MushafEdition.warsh,
+      widget.surah,
+      widget.ayah,
     );
-    if (!installer.isInstalled) return null;
-    final data = await RiwayaData.load(installer.dir);
-    final matches = data.verses.where(
-      (verse) =>
-          verse.surah == widget.surah &&
-          verse.hafsFrom == widget.ayah &&
-          verse.hafsTo == widget.ayah,
-    );
-    if (matches.length != 1) return null;
-    final bytes = await File('${installer.dir.path}/${data.fontFile}')
-        .readAsBytes();
+    if (match == null) return null;
+    final (verse, data, dir) = match;
+    final bytes = await File('${dir.path}/${data.fontFile}').readAsBytes();
     await (FontLoader(
       'TibyanComparisonWarsh',
     )..addFont(Future.value(ByteData.sublistView(bytes)))).load();
-    return matches.single;
+    return verse;
   }
 
   Future<void> _play(Riwaya riwaya, int ayah) async {
@@ -424,4 +475,27 @@ class _QiraatStudyPreviewState extends ConsumerState<QiraatStudyPreview> {
       ),
     ),
   );
+}
+
+/// The one riwaya verse that is exactly Hafs [surah]:[ayah], from the
+/// installed pack of [edition]; null when the pack is not on the device or
+/// the verse is split, merged or not counted there (no reliable match).
+Future<(RiwayaVerse, RiwayaData, Directory)?> exactRiwayaVerse(
+  Directory packsDir,
+  MushafEdition edition,
+  int surah,
+  int ayah,
+) async {
+  final installer = PagePackInstaller(
+    root: packsDir,
+    spec: PagePackSpec.of(edition),
+  );
+  if (!installer.isInstalled) return null;
+  final data = await RiwayaData.load(installer.dir);
+  final matches = data.verses.where(
+    (verse) =>
+        verse.surah == surah && verse.hafsFrom == ayah && verse.hafsTo == ayah,
+  );
+  if (matches.length != 1) return null;
+  return (matches.single, data, installer.dir);
 }
