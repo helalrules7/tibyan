@@ -12,6 +12,7 @@ import 'features/content_extras/tafsir_library.dart'
 
 import 'package:audio_session/audio_session.dart';
 
+import 'package:home_widget/home_widget.dart';
 import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform;
 import 'package:flutter/services.dart';
@@ -61,6 +62,7 @@ import 'features/audio/word_timing_packs.dart';
 import 'features/khatma/khatma_providers.dart';
 import 'features/khatma/domain/day.dart';
 import 'core/ui/raster_guard.dart';
+import 'core/settings/app_language_sync.dart';
 import 'features/khatma/services/home_widget_sync.dart';
 import 'features/khatma/services/verse_of_day.dart';
 import 'features/khatma/services/reminder_scheduler.dart';
@@ -399,6 +401,24 @@ void _startKhatma(ProviderContainer container) {
 
   // «الاقتراحات»: features used and the day's single notification.
   final suggestions = SuggestionRuntime(container)..start();
+
+  // The app's language for the native side (the adhan's buttons, the
+  // widgets): at launch, on every change and on resume (a language that
+  // follows the device may change while away).
+  if (Platform.isAndroid) {
+    final lang = AppLanguageSync(
+      (v) async => HomeWidget.saveWidgetData<String>('lang', v),
+    );
+    void syncLang() => unawaited(
+      lang.set(
+        lookupAppLocalizations(container.read(settingsProvider).resolvedLocale)
+            .localeName,
+      ),
+    );
+    syncLang();
+    container.listen(settingsProvider, (_, _) => syncLang());
+    AppLifecycleListener(onResume: syncLang);
+  }
 
   Future<void> open(Uri? link) async {
     if (link == null) return;
