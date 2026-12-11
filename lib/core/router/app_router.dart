@@ -72,6 +72,7 @@ import '../../features/settings/settings_screen.dart';
 import '../../features/settings/storage_screen.dart';
 import '../../features/sync/sync_screen.dart';
 import '../../features/suggestions/presentation/compare_verses_screen.dart';
+import '../../features/suggestions/presentation/suggestions_settings_screen.dart';
 import '../settings/app_settings.dart';
 import '../ui/look_kit.dart';
 import '../settings/settings_controller.dart';
@@ -297,6 +298,12 @@ final appRouterProvider = Provider<GoRouter>(
                 path: 'tasmee',
                 builder: (context, state) =>
                     const LookTheme(child: TasmeeSettingsScreen()),
+              ),
+              // «الاقتراحات»: the card, the notification and the kinds.
+              GoRoute(
+                path: 'suggestions',
+                builder: (context, state) =>
+                    const LookTheme(child: SuggestionsSettingsScreen()),
               ),
             ],
           ),

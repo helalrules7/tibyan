@@ -1,0 +1,180 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../core/theme/interface_style.dart';
+import '../../../core/ui/look_kit.dart';
+import '../../../core/ui/responsive.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../khatma/khatma_providers.dart' show reminderSchedulerProvider;
+import '../../mushaf/presentation/study_preview.dart' show studyPreviewEnabled;
+import '../domain/suggestion.dart';
+import '../domain/suggestion_routes.dart';
+import '../suggestion_providers.dart';
+import 'suggestion_text.dart';
+
+/// Settings › «الاقتراحات»: the card, the notification, each kind, and
+/// «امسح ما تعلّمه التطبيق».
+class SuggestionsSettingsScreen extends ConsumerWidget {
+  const SuggestionsSettingsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final look = context.look;
+    final learned = ref.watch(learnedStateProvider).value ?? const {};
+    final card = ref.watch(suggestionsCardProvider);
+    final notify = ref.watch(suggestionsNotifyProvider);
+
+    Widget group(String title, List<Widget> children) => Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsetsDirectional.only(start: 4, bottom: 6),
+            child: Text(
+              title,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                color: look.goldText,
+              ),
+            ),
+          ),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: look.surface,
+              borderRadius: BorderRadius.circular(look.radius),
+              border: Border.all(color: look.line),
+            ),
+            child: Column(children: children),
+          ),
+        ],
+      ),
+    );
+
+    return LookScaffold(
+      maxWidth: ContentWidth.text,
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            LookTopBar(title: l.sgSettingsTitle),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+                children: [
+                  group(l.sgSettingsTitle, [
+                    SwitchListTile(
+                      key: const ValueKey('sg-card'),
+                      title: Text(l.sgSettingsCard),
+                      value: card,
+                      onChanged: (v) =>
+                          ref.read(suggestionsCardProvider.notifier).set(v),
+                    ),
+                    SwitchListTile(
+                      key: const ValueKey('sg-notify'),
+                      title: Text(l.sgSettingsNotify),
+                      subtitle: Text(
+                        l.sgSettingsNotifyHint,
+                        style: TextStyle(color: look.sub),
+                      ),
+                      value: notify,
+                      onChanged: (v) async {
+                        if (v) {
+                          await ref
+                              .read(reminderSchedulerProvider)
+                              .requestPermission();
+                        }
+                        await ref
+                            .read(suggestionsNotifyProvider.notifier)
+                            .set(v);
+                      },
+                    ),
+                  ]),
+                  group(l.sgSettingsKinds, [
+                    for (final k in SuggestionKind.values)
+                      SwitchListTile(
+                        key: ValueKey('sg-kind-${k.name}'),
+                        secondary: Icon(kindIcon(k), color: look.accent),
+                        title: Text(kindLabel(l, k)),
+                        value: learned[k.switchKey]?.enabled ?? true,
+                        onChanged: (v) async {
+                          await ref
+                              .read(suggestionStoreProvider)
+                              .setKindEnabled(k, v);
+                          ref.read(suggestionsRefreshProvider.notifier).bump();
+                        },
+                      ),
+                  ]),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(Icons.shield_outlined, size: 18, color: look.accent),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          l.sgSettingsPrivacy,
+                          style: TextStyle(fontSize: 13, color: look.sub),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  if (studyPreviewEnabled)
+                    ListTile(
+                      key: const ValueKey('sg-ramadan-preview'),
+                      leading: const Icon(Icons.nightlight_outlined),
+                      title: Text(l.sgRamadanPreview),
+                      onTap: () => context.push('$ramadanRoute?preview=1'),
+                    ),
+                  OutlinedButton(
+                    key: const ValueKey('sg-clear'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: Theme.of(context).colorScheme.error,
+                      minimumSize: const Size.fromHeight(48),
+                    ),
+                    onPressed: () => _clear(context, ref),
+                    child: Text(l.sgClear),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _clear(BuildContext context, WidgetRef ref) async {
+    final l = AppLocalizations.of(context);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (d) => AlertDialog(
+        title: Text(l.sgClear),
+        content: Text(l.sgClearConfirm),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(d, false),
+            child: Text(l.sgCancel),
+          ),
+          TextButton(
+            key: const ValueKey('sg-clear-confirm'),
+            onPressed: () => Navigator.pop(d, true),
+            child: Text(l.sgClear),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    await ref.read(suggestionStoreProvider).clearAll();
+    ref.read(suggestionsRefreshProvider.notifier).bump();
+    if (!context.mounted) return;
+    ScaffoldMessenger.maybeOf(context)
+        ?.showSnackBar(SnackBar(content: Text(l.sgClearDone)));
+    unawaited(Future.value());
+  }
+}

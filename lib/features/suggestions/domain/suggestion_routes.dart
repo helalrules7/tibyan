@@ -56,9 +56,11 @@ const hifzPlanRoute = '/hifz/plan';
 const ramadanRoute = '/ramadan';
 
 /// A suggestion notification's payload: `tibyan://suggest?to=<route>`.
-String suggestionNotificationLink(String route) =>
-    Uri(scheme: 'tibyan', host: 'suggest', queryParameters: {'to': route})
-        .toString();
+String suggestionNotificationLink(String route) => Uri(
+  scheme: 'tibyan',
+  host: 'suggest',
+  queryParameters: {'to': route},
+).toString();
 
 /// The route a suggestion notification opens; null when [link] is not one,
 /// or names anything but one of the app's own routes.
