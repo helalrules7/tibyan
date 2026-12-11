@@ -9,6 +9,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tibyan/features/suggestions/suggestion_providers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tibyan/app.dart';
 import 'package:tibyan/core/db/content_database.dart';
@@ -117,6 +118,7 @@ void main() {
             featureFlagsProvider.overrideWithValue(flags),
             sharedPreferencesProvider.overrideWithValue(shared),
             contentDatabaseProvider.overrideWithValue(db),
+            suggestionsProvider.overrideWith((ref) async => const []),
             userDatabaseProvider.overrideWithValue(user),
             readingPositionProvider.overrideWith((ref) => Stream.value(null)),
             appAdhkarProvider.overrideWith((ref) => adhkar),

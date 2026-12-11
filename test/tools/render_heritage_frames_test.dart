@@ -9,6 +9,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tibyan/features/suggestions/suggestion_providers.dart';
 import 'package:path/path.dart' as p;
 import 'package:tibyan/core/db/content_database.dart';
 import 'package:tibyan/core/settings/app_settings.dart';
@@ -197,6 +198,7 @@ void main() {
                   overrides: [
                     themeRegistryProvider.overrideWithValue(registry),
                     contentDatabaseProvider.overrideWithValue(db),
+                    suggestionsProvider.overrideWith((ref) async => const []),
                     packRootProvider.overrideWithValue(root),
                     editionProvider.overrideWithValue(edition),
                   ],

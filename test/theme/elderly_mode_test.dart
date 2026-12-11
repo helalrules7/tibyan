@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tibyan/features/suggestions/suggestion_providers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tibyan/core/settings/app_settings.dart';
 import 'package:tibyan/core/settings/settings_controller.dart';
@@ -99,6 +100,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          suggestionsProvider.overrideWith((ref) async => const []),
           themeRegistryProvider.overrideWithValue(registry),
           sharedPreferencesProvider.overrideWithValue(prefs),
           packRootProvider.overrideWithValue(
