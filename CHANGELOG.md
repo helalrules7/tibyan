@@ -6,6 +6,23 @@ All notable changes to Tibyan are recorded here. The format follows
 
 ## [Unreleased]
 
+## [2.0.0] (build 72) - 2026-12-11
+
+### Added
+- «الاقتراحات»: one card on home under «متابعة القراءة» that learns from the reader's own records on the device, with twelve kinds: memory review, similar verses (mutashabihat), wird pace, khatma on schedule, between adhan and iqama, verses to reflect on, a lighter wird after a break, the Friday summary, reflection notes, tafsir, tasbih and adhkar, and «اكتشف تبيان». Each has «لاحقًا», a «لماذا؟» sheet and a switch to turn its kind off; every button opens the exact place.
+- An optional daily suggestion notification, off by default: at most one a day, at the usual reading time, merged with the wird reminder when they are close; it opens over home with a back button.
+- Settings › «الاقتراحات»: the card and the notification, a switch per kind, a privacy note and «امسح ما تعلّمه التطبيق».
+- «خطة الحفظ»: the new amount set by last week's tasmee retention (lower under 75%, higher over 85%), review always first.
+- «رحلة السورة»: read, listen, tafsir, tadabbur, memorize and tasmee, each step found from the records, with «تابع» to the next.
+- «خريطة المصحف»: every page of the edition (every surah in a riwaya) read, memorized or in need of review; a tap opens the page or its tasmee.
+- «خطة رمضان»: two weeks before Ramadan, one or two khatmas from the reader's speed and prayer times; «اعتمد الخطة» creates the khatma and its reminders, with the last ten nights for review.
+- Two similar verses side by side, their differing words marked, then their tasmee.
+- «الأذان» (Android): when the adhan is on but notifications, «Alarms & reminders», the adhan channel or full-screen notifications stop it, a card at the top of home and a row at the top of «إعدادات الأذان» name the exact problem and open its system page; «تمّ» when all pass. After an update or a reboot, a notice «الأذان يحتاج إذنًا» is posted at once, at most once a day. The suggestions card also shows on the elderly home.
+
+### Changed
+- What the app learns (suggestion state and features used) syncs with the reader's devices through their own account and is in the backup; clearing it clears the other devices too. User database schema 14.
+- Links to a verse without its page open on that verse's page in the edition being read; the tasmee setup and the reflection journal open from links on a verse range or a surah.
+
 ## [1.0.7] - 2026-12-09
 
 ### Added
