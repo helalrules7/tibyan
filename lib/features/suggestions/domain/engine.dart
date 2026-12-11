@@ -129,10 +129,13 @@ class SuggestionEngine {
         ],
       );
     }
-    final recent = s.mistakes
-        .where((m) => m.words >= 3 && s.now.difference(m.lastAt).inDays <= 7)
-        .toList()
-      ..sort((a, b) => b.words.compareTo(a.words));
+    final recent =
+        s.mistakes
+            .where(
+              (m) => m.words >= 3 && s.now.difference(m.lastAt).inDays <= 7,
+            )
+            .toList()
+          ..sort((a, b) => b.words.compareTo(a.words));
     if (recent.isEmpty) return null;
     final m = recent.first;
     return Suggestion(

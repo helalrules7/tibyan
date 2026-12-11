@@ -44,7 +44,10 @@ String verseLabel(BuildContext context, WidgetRef ref, int surah, int ayah) {
 /// The reader's notes on verses: newest first, searchable; each opens
 /// its verse.
 class JournalScreen extends ConsumerStatefulWidget {
-  const JournalScreen({super.key});
+  const JournalScreen({super.key, this.surah});
+
+  /// Only the notes on this surah (a suggestion's link); null: all.
+  final int? surah;
 
   @override
   ConsumerState<JournalScreen> createState() => _JournalScreenState();
@@ -57,7 +60,12 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final t = context.tokens.colors;
-    final notes = ref.watch(_journalProvider(_query)).value;
+    final only = widget.surah;
+    final notes = ref
+        .watch(_journalProvider(_query))
+        .value
+        ?.where((n) => only == null || n.surah == only)
+        .toList();
     return LookScaffold(
       maxWidth: ContentWidth.text,
       body: SafeArea(

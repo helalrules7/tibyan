@@ -9,7 +9,8 @@ import '../../core/theme/theme_tokens.dart' show ThemeModeId;
 import '../../core/settings/settings_controller.dart';
 import '../adhkar/adhkar_providers.dart';
 import '../adhkar/data/adhkar_data.dart' show AdhkarTime;
-import '../content_extras/tafsir_library.dart' show installedTafsirPacksProvider;
+import '../content_extras/tafsir_library.dart'
+    show installedTafsirPacksProvider;
 import '../khatma/khatma_providers.dart';
 import '../khatma/services/home_widget_sync.dart' show homeWidgetsSupported;
 import '../mushaf/mushaf_providers.dart';
@@ -68,8 +69,7 @@ class SuggestionToggle extends Notifier<bool> {
   final bool fallback;
 
   @override
-  bool build() =>
-      ref.read(sharedPreferencesProvider).getBool(key) ?? fallback;
+  bool build() => ref.read(sharedPreferencesProvider).getBool(key) ?? fallback;
 
   Future<void> set(bool on) async {
     state = on;
@@ -138,9 +138,7 @@ final suggestionSignalsProvider = FutureProvider<SuggestionSignals>((
       );
     }
     if (k != null && k.behind > 0) {
-      final daily = p == null
-          ? 20
-          : math.max(1, p.range.to - p.range.from + 1);
+      final daily = p == null ? 20 : math.max(1, p.range.to - p.range.from + 1);
       late = KhatmaLate(
         khatmaUuid: k.khatmah.uuid,
         title: k.khatmah.title,
@@ -249,5 +247,6 @@ final suggestionsProvider = FutureProvider<List<Suggestion>>((ref) async {
 });
 
 /// Records a feature's use, quietly (never in the way of the feature).
-void noteFeatureUse(WidgetRef ref, String id) =>
-    unawaited(ref.read(suggestionStoreProvider).noteFeature(id).catchError((_) {}));
+void noteFeatureUse(WidgetRef ref, String id) => unawaited(
+  ref.read(suggestionStoreProvider).noteFeature(id).catchError((_) {}),
+);

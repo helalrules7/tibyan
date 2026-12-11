@@ -22,10 +22,10 @@ class SuggestionStore {
     return {for (final r in rows) r.suggestionKey: _state(r)};
   }
 
-  Stream<Map<String, LearnedState>> watchLearned() =>
-      db.select(db.suggestionStates).watch().map(
-        (rows) => {for (final r in rows) r.suggestionKey: _state(r)},
-      );
+  Stream<Map<String, LearnedState>> watchLearned() => db
+      .select(db.suggestionStates)
+      .watch()
+      .map((rows) => {for (final r in rows) r.suggestionKey: _state(r)});
 
   static LearnedState _state(SuggestionStateRow r) => LearnedState(
     shownAt: r.shownAt,
@@ -130,7 +130,12 @@ class SuggestionStore {
     final row = await (db.select(
       db.featureUsages,
     )..where((t) => t.feature.equals(id))).getSingle();
-    await enqueueChange(db, table: 'feature_usage', uuid: id, row: row.toJson());
+    await enqueueChange(
+      db,
+      table: 'feature_usage',
+      uuid: id,
+      row: row.toJson(),
+    );
   });
 
   Future<Map<String, FeatureUse>> features() async => {

@@ -16,7 +16,8 @@ enum SuggestionKind {
   /// The key of this kind's on/off row in `suggestion_state`.
   String get switchKey => 'kind:$name';
 
-  static SuggestionKind? named(String? n) => SuggestionKind.values.asNameMap()[n];
+  static SuggestionKind? named(String? n) =>
+      SuggestionKind.values.asNameMap()[n];
 }
 
 /// «اكتشف تبيان»: a feature suggested once, while it was never used.

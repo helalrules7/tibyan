@@ -63,6 +63,7 @@ import '../../features/tasbih/presentation/tasbih_log_screen.dart';
 import '../../features/tasbih/presentation/tasbih_screen.dart';
 import '../../features/reading/continuous_screen.dart';
 import '../../features/reading/one_verse_screen.dart';
+import '../../features/tasmee/domain/recitation_range.dart' show VerseRange;
 import '../../features/tasmee/domain/tasmee_session_request.dart';
 import '../../features/tasmee/presentation/tasmee_session_screen.dart';
 import '../../features/tasmee/presentation/tasmee_settings_screen.dart';
@@ -70,6 +71,7 @@ import '../../features/tasmee/presentation/tasmee_setup_screen.dart';
 import '../../features/settings/settings_screen.dart';
 import '../../features/settings/storage_screen.dart';
 import '../../features/sync/sync_screen.dart';
+import '../../features/suggestions/presentation/compare_verses_screen.dart';
 import '../settings/app_settings.dart';
 import '../ui/look_kit.dart';
 import '../settings/settings_controller.dart';
@@ -133,6 +135,7 @@ String mushafSessionOf(Uri uri) {
         'to',
         'listen',
         'memorize',
+        'study',
       }.contains(e.key))
         e.key: e.value,
   };
@@ -141,6 +144,14 @@ String mushafSessionOf(Uri uri) {
 
 int? _int(GoRouterState s, String key) =>
     int.tryParse(s.uri.queryParameters[key] ?? '');
+
+/// `fs`, `fa`, `ts`, `ta`: a verse range, when all four are there.
+VerseRange? _verseRange(GoRouterState s) {
+  final fs = _int(s, 'fs'), fa = _int(s, 'fa');
+  final ts = _int(s, 'ts'), ta = _int(s, 'ta');
+  if (fs == null || fa == null || ts == null || ta == null) return null;
+  return VerseRange(fromSurah: fs, fromAyah: fa, toSurah: ts, toAyah: ta);
+}
 
 final appRouterProvider = Provider<GoRouter>(
   (ref) => GoRouter(
@@ -183,8 +194,12 @@ final appRouterProvider = Provider<GoRouter>(
       ),
       GoRoute(
         path: '/tasmee',
-        builder: (context, state) =>
-            AppBackScope(child: LookTheme(child: TasmeeSetupScreen())),
+        // `?fs=&fa=&ts=&ta=`: opens on that verse range (suggestions).
+        builder: (context, state) => AppBackScope(
+          child: LookTheme(
+            child: TasmeeSetupScreen(initial: _verseRange(state)),
+          ),
+        ),
         routes: [
           GoRoute(
             path: 'session',
@@ -305,6 +320,23 @@ final appRouterProvider = Provider<GoRouter>(
             builder: (context, state) =>
                 const LookTheme(child: HifzMapScreen()),
           ),
+          // «المتشابهات»: two verses side by side (`?a=2:48&b=2:123`).
+          GoRoute(
+            path: 'similar',
+            builder: (context, state) {
+              final a = CompareVersesScreen.parse(
+                state.uri.queryParameters['a'],
+              );
+              final b = CompareVersesScreen.parse(
+                state.uri.queryParameters['b'],
+              );
+              return LookTheme(
+                child: a == null || b == null
+                    ? const HifzMapScreen()
+                    : CompareVersesScreen(a: a, b: b),
+              );
+            },
+          ),
           GoRoute(
             path: 'session/:uuid',
             builder: (context, state) => LookTheme(
@@ -344,8 +376,9 @@ final appRouterProvider = Provider<GoRouter>(
           ),
           GoRoute(
             path: 'journal',
+            // `?s=`: only the notes on that surah.
             builder: (context, state) =>
-                const LookTheme(child: JournalScreen()),
+                LookTheme(child: JournalScreen(surah: _int(state, 's'))),
           ),
           GoRoute(
             path: 'group',
@@ -559,6 +592,7 @@ final appRouterProvider = Provider<GoRouter>(
           hifzTo: state.uri.queryParameters['to'],
           listen: state.uri.queryParameters['listen'] == '1',
           memorize: state.uri.queryParameters['memorize'] == '1',
+          study: state.uri.queryParameters['study'] == '1',
           // `entry=`: where the reading was opened from (the reading
           // tracker counts only past the landing page for some).
           entry:

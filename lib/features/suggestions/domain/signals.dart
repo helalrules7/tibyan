@@ -112,7 +112,11 @@ class WeekSignal {
 
 /// How a feature was used (`feature_usage`).
 class FeatureUse {
-  const FeatureUse({required this.first, required this.last, required this.uses});
+  const FeatureUse({
+    required this.first,
+    required this.last,
+    required this.uses,
+  });
 
   final DateTime first;
   final DateTime last;

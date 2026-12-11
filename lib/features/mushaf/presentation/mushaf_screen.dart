@@ -142,7 +142,12 @@ class MushafScreen extends ConsumerStatefulWidget {
     this.memorize = false,
     this.entry = EntryPoint.other,
     this.visit,
+    this.study = false,
   });
+
+  /// Open the reflection space on the selected verse (a suggestion's
+  /// link, `study=1`): the study sheet in the preview, else the note.
+  final bool study;
 
   /// The address's visit counter (`v=`): a new one asks the open page view
   /// to go to [initialPage] again, even the same page.
@@ -652,6 +657,16 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
       setState(() => _selA = _selB = k);
     }
     var page = widget.initialPage;
+    // A verse named without its page (a suggestion's link): its page in
+    // this edition.
+    if (page == null &&
+        widget.selectSurah != null &&
+        widget.selectAyah != null) {
+      page = await ref.read(
+        versePageProvider((widget.selectSurah!, widget.selectAyah!)).future,
+      );
+      if (!mounted) return;
+    }
     if (page == null && saved != null) {
       page = saved.edition == edition.name
           ? saved.page
@@ -676,6 +691,7 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
     });
     _trackPage();
     if (_placeholder != null) unawaited(_revealPage(start));
+    if (widget.study) unawaited(_openStudyFromLink());
     if (widget.listen) {
       // After the page's verses are loaded.
       await ref.read(pageAyahsProvider(_page).future);
@@ -694,6 +710,38 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
       } else {
         _listenFromPage();
       }
+    }
+  }
+
+  /// `study=1`: the reflection space on the selected verse, once the page
+  /// is open.
+  Future<void> _openStudyFromLink() async {
+    final s = widget.selectSurah;
+    final a = widget.selectAyah;
+    await WidgetsBinding.instance.endOfFrame;
+    if (s == null || a == null || !mounted) return;
+    if (!studyPreviewEnabled) {
+      await showReflectionSheet(context, surah: s, ayah: a);
+      return;
+    }
+    final row = ref
+        .read(surahsProvider)
+        .value
+        ?.where((r) => r.id == s)
+        .firstOrNull;
+    final name = row == null ? '$s' : surahName(context, row);
+    final action = await showStudyPreview(
+      context,
+      reference: '$name · ${studyText(context, 'الآية', 'Verse')} $a',
+    );
+    if (!mounted || action == null) return;
+    switch (action) {
+      case StudyAction.tafsir:
+        unawaited(context.push('/mushaf/tafsir?s=$s&a=$a'));
+      case StudyAction.words:
+        await showVerseMeanings(context, verses: [(surah: s, ayah: a)]);
+      case StudyAction.note:
+        await showReflectionSheet(context, surah: s, ayah: a);
     }
   }
 

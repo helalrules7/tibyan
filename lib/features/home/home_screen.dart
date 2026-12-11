@@ -41,6 +41,7 @@ import '../prayer/presentation/prayer_tracker_screen.dart'
 import '../prayer/presentation/qibla_screen.dart' show qiblaLocation;
 import '../../core/ui/responsive.dart';
 import 'home_sections.dart';
+import '../suggestions/presentation/suggestion_card.dart';
 import '../../core/ui/meta_separator.dart';
 
 /// How much larger the home's cards and buttons draw on a tablet or a
@@ -220,6 +221,11 @@ class HomeScreen extends ConsumerWidget {
             ),
           )
         : null;
+    // «الاقتراحات»: under «متابعة القراءة», in the home card's frame.
+    final suggestion = SuggestionCarousel(
+      key: const ValueKey('home-suggestion'),
+      surface: (child) => _HomeCardSurface(child: child),
+    );
     final journey = _JourneyCard(
       progress: ref.watch(journeyProvider),
       ladder: ref.watch(juzLadderProvider),
@@ -264,6 +270,7 @@ class HomeScreen extends ConsumerWidget {
                         hero: hero,
                         rest: Column(
                           children: [
+                            suggestion,
                             if (today != null) ...[
                               const SizedBox(height: 16),
                               today,
@@ -294,6 +301,7 @@ class HomeScreen extends ConsumerWidget {
                     padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
                     children: [
                       hero(),
+                      suggestion,
                       if (today != null) ...[const SizedBox(height: 16), today],
                       const SizedBox(height: 16),
                       journey,

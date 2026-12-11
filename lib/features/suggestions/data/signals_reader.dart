@@ -1,5 +1,7 @@
 import 'dart:convert';
+
 import 'package:drift/drift.dart';
+
 import 'dart:math' as math;
 
 import '../../../core/db/content_database.dart';
@@ -158,7 +160,11 @@ class SignalsReader {
               ..limit(1))
             .getSingleOrNull();
     if (r == null) return null;
-    return (verse: (surah: r.surah, ayah: r.ayah), at: r.createdAt, text: r.body);
+    return (
+      verse: (surah: r.surah, ayah: r.ayah),
+      at: r.createdAt,
+      text: r.body,
+    );
   }
 
   Future<int> notesOn(int surah) async {
@@ -170,7 +176,8 @@ class SignalsReader {
 
   Future<List<ReadingSessionRow>> sessionsSince(DateTime since) =>
       (db.select(db.readingSessions)..where(
-            (t) => t.deletedAt.isNull() & t.startedAt.isBiggerOrEqualValue(since),
+            (t) =>
+                t.deletedAt.isNull() & t.startedAt.isBiggerOrEqualValue(since),
           ))
           .get();
 

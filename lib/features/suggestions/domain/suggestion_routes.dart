@@ -3,16 +3,15 @@
 library;
 
 /// The tasmee setup, filled with a verse range (`/tasmee?fs=&fa=&ts=&ta=`).
-String tasmeeRoute(int fromSurah, int fromAyah, int toSurah, int toAyah) =>
-    Uri(
-      path: '/tasmee',
-      queryParameters: {
-        'fs': '$fromSurah',
-        'fa': '$fromAyah',
-        'ts': '$toSurah',
-        'ta': '$toAyah',
-      },
-    ).toString();
+String tasmeeRoute(int fromSurah, int fromAyah, int toSurah, int toAyah) => Uri(
+  path: '/tasmee',
+  queryParameters: {
+    'fs': '$fromSurah',
+    'fa': '$fromAyah',
+    'ts': '$toSurah',
+    'ta': '$toAyah',
+  },
+).toString();
 
 /// Two verses side by side, then their tasmee.
 String compareRoute(int s1, int a1, int s2, int a2) => Uri(
@@ -24,17 +23,21 @@ String compareRoute(int s1, int a1, int s2, int a2) => Uri(
 String pageRoute(int page) => '/mushaf?page=$page&entry=home';
 
 /// The page view at a verse (selected, with its services).
-String verseRoute(int surah, int ayah, {bool listen = false, bool memorize = false}) =>
-    Uri(
-      path: '/mushaf',
-      queryParameters: {
-        's': '$surah',
-        'a': '$ayah',
-        if (listen) 'listen': '1',
-        if (memorize) 'memorize': '1',
-        'entry': 'home',
-      },
-    ).toString();
+String verseRoute(
+  int surah,
+  int ayah, {
+  bool listen = false,
+  bool memorize = false,
+}) => Uri(
+  path: '/mushaf',
+  queryParameters: {
+    's': '$surah',
+    'a': '$ayah',
+    if (listen) 'listen': '1',
+    if (memorize) 'memorize': '1',
+    'entry': 'home',
+  },
+).toString();
 
 /// The reflection (study) space on a verse.
 String studyRoute(int surah, int ayah) =>
@@ -51,3 +54,17 @@ String journeyRoute(int surah) => '/journey?s=$surah';
 const mushafMapRoute = '/map';
 const hifzPlanRoute = '/hifz/plan';
 const ramadanRoute = '/ramadan';
+
+/// A suggestion notification's payload: `tibyan://suggest?to=<route>`.
+String suggestionNotificationLink(String route) =>
+    Uri(scheme: 'tibyan', host: 'suggest', queryParameters: {'to': route})
+        .toString();
+
+/// The route a suggestion notification opens; null when [link] is not one,
+/// or names anything but one of the app's own routes.
+String? suggestionLinkTarget(Uri link) {
+  if (link.scheme != 'tibyan' || link.host != 'suggest') return null;
+  final to = link.queryParameters['to'];
+  if (to == null || !to.startsWith('/') || to.startsWith('//')) return null;
+  return to;
+}
