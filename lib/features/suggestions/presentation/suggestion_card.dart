@@ -10,6 +10,8 @@ import '../../../core/ui/look_kit.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../mushaf/mushaf_providers.dart' show surahsProvider;
 import '../domain/suggestion.dart';
+import '../domain/suggestion_routes.dart';
+import 'ramadan_plan_screen.dart' show ramadanAheadProvider;
 import '../suggestion_providers.dart';
 import 'suggestion_text.dart';
 
@@ -343,6 +345,79 @@ class WhySheet extends ConsumerWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Under the card: «خطة رمضان» in the two weeks before Ramadan, and a
+/// link to the plan, the map and the journey of the surah being read.
+class SuggestionExtras extends ConsumerWidget {
+  const SuggestionExtras({super.key, required this.surah});
+
+  /// The surah being read, for its journey.
+  final int surah;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (!ref.watch(suggestionsCardProvider)) return const SizedBox.shrink();
+    final l = AppLocalizations.of(context);
+    final look = context.look;
+    final ramadan = ref.watch(ramadanAheadProvider(false)).value;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (ramadan != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: OutlinedButton.icon(
+              key: const ValueKey('home-ramadan'),
+              icon: const Icon(Icons.nightlight_outlined),
+              onPressed: () => context.push(ramadanRoute),
+              label: Text(l.rmCardTitle),
+            ),
+          ),
+        Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: TextButton.icon(
+            key: const ValueKey('home-suggestion-more'),
+            style: TextButton.styleFrom(foregroundColor: look.sub),
+            icon: const Icon(Icons.auto_awesome_outlined, size: 18),
+            label: Text(l.sgHomeMore),
+            onPressed: () => showModalBottomSheet<void>(
+              context: context,
+              showDragHandle: true,
+              useSafeArea: true,
+              builder: (sheet) => LookTheme(
+                child: SafeArea(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      for (final (icon, title, route) in [
+                        (Icons.trending_up, l.hpTitle, hifzPlanRoute),
+                        (Icons.grid_view, l.mapTitle, mushafMapRoute),
+                        (Icons.route_outlined, l.jrPick, journeyRoute(surah)),
+                        (
+                          Icons.nightlight_outlined,
+                          l.rmTitle(''),
+                          ramadanRoute,
+                        ),
+                      ])
+                        ListTile(
+                          leading: Icon(icon, color: look.accent),
+                          title: Text(title.trim()),
+                          onTap: () {
+                            Navigator.pop(sheet);
+                            context.push(route);
+                          },
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

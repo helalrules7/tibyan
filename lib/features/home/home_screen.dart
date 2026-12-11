@@ -271,6 +271,7 @@ class HomeScreen extends ConsumerWidget {
                         rest: Column(
                           children: [
                             suggestion,
+                            SuggestionExtras(surah: surah),
                             if (today != null) ...[
                               const SizedBox(height: 16),
                               today,
@@ -302,6 +303,7 @@ class HomeScreen extends ConsumerWidget {
                     children: [
                       hero(),
                       suggestion,
+                      SuggestionExtras(surah: surah),
                       if (today != null) ...[const SizedBox(height: 16), today],
                       const SizedBox(height: 16),
                       journey,

@@ -72,6 +72,10 @@ import '../../features/settings/settings_screen.dart';
 import '../../features/settings/storage_screen.dart';
 import '../../features/sync/sync_screen.dart';
 import '../../features/suggestions/presentation/compare_verses_screen.dart';
+import '../../features/suggestions/presentation/hifz_plan_screen.dart';
+import '../../features/suggestions/presentation/journey_screen.dart';
+import '../../features/suggestions/presentation/mushaf_map_screen.dart';
+import '../../features/suggestions/presentation/ramadan_plan_screen.dart';
 import '../../features/suggestions/presentation/suggestions_settings_screen.dart';
 import '../settings/app_settings.dart';
 import '../ui/look_kit.dart';
@@ -327,6 +331,12 @@ final appRouterProvider = Provider<GoRouter>(
             builder: (context, state) =>
                 const LookTheme(child: HifzMapScreen()),
           ),
+          // «خطة الحفظ»: the adaptive new amount, review first.
+          GoRoute(
+            path: 'plan',
+            builder: (context, state) =>
+                const LookTheme(child: HifzPlanScreen()),
+          ),
           // «المتشابهات»: two verses side by side (`?a=2:48&b=2:123`).
           GoRoute(
             path: 'similar',
@@ -552,6 +562,29 @@ final appRouterProvider = Provider<GoRouter>(
             ],
           ),
         ],
+      ),
+      // «رحلة السورة» (`?s=`), «خريطة المصحف» and «خطة رمضان»
+      // (`?preview=1`: the next Ramadan from two weeks before).
+      GoRoute(
+        path: '/journey',
+        builder: (context, state) => AppBackScope(
+          child: LookTheme(child: JourneyScreen(surah: _int(state, 's') ?? 1)),
+        ),
+      ),
+      GoRoute(
+        path: '/map',
+        builder: (context, state) =>
+            const AppBackScope(child: LookTheme(child: MushafMapScreen())),
+      ),
+      GoRoute(
+        path: '/ramadan',
+        builder: (context, state) => AppBackScope(
+          child: LookTheme(
+            child: RamadanPlanScreen(
+              preview: state.uri.queryParameters['preview'] == '1',
+            ),
+          ),
+        ),
       ),
       GoRoute(
         path: '/verse',
