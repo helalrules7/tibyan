@@ -137,9 +137,13 @@ class HifzPlanView extends ConsumerWidget {
           Expanded(
             child: Text(k, style: TextStyle(color: look.ink)),
           ),
-          Text(
-            v,
-            style: TextStyle(fontWeight: FontWeight.w700, color: look.accent),
+          const SizedBox(width: 8),
+          Flexible(
+            child: Text(
+              v,
+              textAlign: TextAlign.end,
+              style: TextStyle(fontWeight: FontWeight.w700, color: look.accent),
+            ),
           ),
         ],
       ),
@@ -259,7 +263,12 @@ class _Legend extends StatelessWidget {
     children: [
       Container(width: 10, height: 10, color: color),
       const SizedBox(width: 6),
-      Text(label, style: TextStyle(fontSize: 12, color: context.look.sub)),
+      Flexible(
+        child: Text(
+          label,
+          style: TextStyle(fontSize: 12, color: context.look.sub),
+        ),
+      ),
     ],
   );
 }

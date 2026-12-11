@@ -212,9 +212,13 @@ class RamadanPlanView extends StatelessWidget {
           Expanded(
             child: Text(k, style: TextStyle(color: look.ink)),
           ),
-          Text(
-            v,
-            style: TextStyle(fontWeight: FontWeight.w700, color: look.accent),
+          const SizedBox(width: 8),
+          Flexible(
+            child: Text(
+              v,
+              textAlign: TextAlign.end,
+              style: TextStyle(fontWeight: FontWeight.w700, color: look.accent),
+            ),
           ),
         ],
       ),

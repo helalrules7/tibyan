@@ -44,11 +44,12 @@ class SuggestionsSettingsScreen extends ConsumerWidget {
               ),
             ),
           ),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              color: look.surface,
+          Material(
+            color: look.surface,
+            clipBehavior: Clip.antiAlias,
+            shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(look.radius),
-              border: Border.all(color: look.line),
+              side: BorderSide(color: look.line),
             ),
             child: Column(children: children),
           ),

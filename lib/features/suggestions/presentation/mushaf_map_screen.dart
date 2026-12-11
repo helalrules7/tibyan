@@ -114,9 +114,13 @@ class MushafMapView extends StatelessWidget {
           Expanded(
             child: Text(k, style: TextStyle(color: look.ink)),
           ),
-          Text(
-            v,
-            style: TextStyle(fontWeight: FontWeight.w700, color: look.accent),
+          const SizedBox(width: 8),
+          Flexible(
+            child: Text(
+              v,
+              textAlign: TextAlign.end,
+              style: TextStyle(fontWeight: FontWeight.w700, color: look.accent),
+            ),
           ),
         ],
       ),
@@ -197,9 +201,11 @@ class MushafMapView extends StatelessWidget {
                           color: cellColor(context, s),
                         ),
                         const SizedBox(width: 6),
-                        Text(
-                          label,
-                          style: TextStyle(fontSize: 12, color: look.sub),
+                        Flexible(
+                          child: Text(
+                            label,
+                            style: TextStyle(fontSize: 12, color: look.sub),
+                          ),
                         ),
                       ],
                     ),
