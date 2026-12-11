@@ -19,6 +19,7 @@ import 'package:tibyan/features/hifz/hifz_providers.dart';
 import 'package:tibyan/features/home/home_screen.dart';
 import 'package:tibyan/features/khatma/khatma_providers.dart';
 import 'package:tibyan/features/mushaf/mushaf_providers.dart';
+import 'package:tibyan/features/suggestions/suggestion_providers.dart';
 import 'package:tibyan/l10n/app_localizations.dart';
 
 /// The home screen lays out without a RenderFlex overflow on small phones,
@@ -80,6 +81,7 @@ void main() {
             mastered: List.filled(30, 0.0),
           )),
           bookmarkSetsProvider.overrideWith((ref) => Stream.value(const [])),
+          suggestionsProvider.overrideWith((ref) async => const []),
         ],
         child: MaterialApp(
           locale: Locale(english ? 'en' : 'ar'),

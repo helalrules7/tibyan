@@ -1099,6 +1099,11 @@ class _ElderlyHome extends ConsumerWidget {
                     },
                   ),
                 ],
+                // «الاقتراحات», as on the usual home.
+                SuggestionCarousel(
+                  key: const ValueKey('home-suggestion'),
+                  surface: (child) => _HomeCardSurface(child: child),
+                ),
                 const SizedBox(height: 16),
                 _BigAction(
                   icon: Icons.task_alt_outlined,

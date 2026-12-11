@@ -11,7 +11,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tibyan/core/settings/settings_controller.dart';
 import 'package:tibyan/core/theme/app_theme.dart';
 import 'package:tibyan/core/theme/interface_style.dart';
-import 'package:tibyan/core/theme/theme_registry.dart';
 import 'package:tibyan/core/theme/theme_tokens.dart';
 import 'package:tibyan/core/ui/look_kit.dart';
 import 'package:tibyan/features/suggestions/domain/hifz_plan.dart';
@@ -35,7 +34,7 @@ import '../tasmee/tasmee_test_env.dart';
 /// The card, «لماذا؟», the settings, the hifz plan, the journey, the map,
 /// the Ramadan plan and the two similar verses, in light and dark, and at
 /// text size 200%: each draws without an overflow or an error. With
-/// SUGGESTIONS_SHOTS=<folder>, each is also saved there as a picture.
+/// `SUGGESTIONS_SHOTS=<folder>`, each is also saved there as a picture.
 void main() {
   final shots = Platform.environment['SUGGESTIONS_SHOTS'];
   late TasmeeTestData data;
