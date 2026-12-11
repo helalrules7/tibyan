@@ -5,6 +5,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../mushaf/presentation/mushaf_screen.dart' show surahName;
 import '../../mushaf/presentation/widgets/illuminated_frame.dart'
     show NumberFormatter;
+import '../domain/signals.dart' show AdhanProblem;
 import '../domain/suggestion.dart';
 
 /// A suggestion's words: fixed templates from the app's translations, with
@@ -30,6 +31,7 @@ class SuggestionText {
 }
 
 String kindLabel(AppLocalizations l, SuggestionKind k) => switch (k) {
+  SuggestionKind.adhanHealth => l.sgKindAdhanHealth,
   SuggestionKind.memoryReview => l.sgKindMemoryReview,
   SuggestionKind.mutashabihat => l.sgKindMutashabihat,
   SuggestionKind.wirdPace => l.sgKindWirdPace,
@@ -45,6 +47,7 @@ String kindLabel(AppLocalizations l, SuggestionKind k) => switch (k) {
 };
 
 IconData kindIcon(SuggestionKind k) => switch (k) {
+  SuggestionKind.adhanHealth => Icons.notifications_active_outlined,
   SuggestionKind.memoryReview => Icons.replay,
   SuggestionKind.mutashabihat => Icons.compare_arrows,
   SuggestionKind.wirdPace => Icons.menu_book_outlined,
@@ -139,10 +142,18 @@ SuggestionText suggestionTextOf(
           r.args['evening'] == 1 ? l.sgRsAdhkarEvening : l.sgRsAdhkarMorning,
         ReasonId.featureUnused => l.sgRsUnused,
         ReasonId.onDevice => l.sgOnDevice,
+        ReasonId.adhanBlocked => l.sgRsAdhanBlocked,
       },
   ];
 
   final (title, body, action, secondary) = switch (s.kind) {
+    SuggestionKind.adhanHealth => () {
+      final t = adhanProblemText(
+        l,
+        AdhanProblem.values.byName(s.args['problem']! as String),
+      );
+      return (t.title, t.body, t.action, null);
+    }(),
     SuggestionKind.memoryReview => (
       l.sgMemoryTitle(surah(n('surah'))),
       s.args.containsKey('words')
@@ -266,3 +277,36 @@ SuggestionText suggestionTextOf(
     icon: kindIcon(s.kind),
   );
 }
+
+/// «الأذان»: the exact problem, its words and its one button (the card
+/// and the row at the top of «إعدادات الأذان»).
+({String title, String body, String action}) adhanProblemText(
+  AppLocalizations l,
+  AdhanProblem p,
+) => switch (p) {
+  AdhanProblem.notifications => (
+    title: l.sgAdhanNotifTitle,
+    body: l.sgAdhanNotifBody,
+    action: l.sgAdhanNotifAction,
+  ),
+  AdhanProblem.exact => (
+    title: l.sgAdhanExactTitle,
+    body: l.sgAdhanExactBody,
+    action: l.sgAdhanExactAction,
+  ),
+  AdhanProblem.channel => (
+    title: l.sgAdhanChannelTitle,
+    body: l.sgAdhanChannelBody,
+    action: l.sgAdhanChannelAction,
+  ),
+  AdhanProblem.fullScreen => (
+    title: l.sgAdhanFullTitle,
+    body: l.sgAdhanFullBody,
+    action: l.sgAdhanFullAction,
+  ),
+  AdhanProblem.battery => (
+    title: l.sgAdhanBatteryTitle,
+    body: l.sgAdhanBatteryBody,
+    action: l.sgAdhanBatteryAction,
+  ),
+};

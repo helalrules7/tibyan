@@ -12936,6 +12936,114 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الخطة والخريطة والرحلة'**
   String get sgHomeMore;
+
+  /// No description provided for @sgKindAdhanHealth.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأذان'**
+  String get sgKindAdhanHealth;
+
+  /// No description provided for @sgRsAdhanBlocked.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأذان مفعَّل، وإعداد في الجهاز يمنعه من العمل كما ينبغي.'**
+  String get sgRsAdhanBlocked;
+
+  /// No description provided for @sgAdhanFixed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمّ: الأذان جاهز.'**
+  String get sgAdhanFixed;
+
+  /// No description provided for @sgAdhanNotifTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأذان لن يظهر: الإشعارات مقفولة'**
+  String get sgAdhanNotifTitle;
+
+  /// No description provided for @sgAdhanNotifBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسمح لتبيان بالإشعارات ليصلك الأذان في وقته.'**
+  String get sgAdhanNotifBody;
+
+  /// No description provided for @sgAdhanNotifAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسمح بالإشعارات'**
+  String get sgAdhanNotifAction;
+
+  /// No description provided for @sgAdhanExactTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأذان لن يعمل في وقته: إذن المنبّهات مقفول'**
+  String get sgAdhanExactTitle;
+
+  /// No description provided for @sgAdhanExactBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'فعِّل «المنبّهات والتذكيرات» لتبيان ليُرفع الأذان في وقته تمامًا.'**
+  String get sgAdhanExactBody;
+
+  /// No description provided for @sgAdhanExactAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'فعِّل المنبّهات'**
+  String get sgAdhanExactAction;
+
+  /// No description provided for @sgAdhanChannelTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إشعارات الأذان مكتومة أو مخفَّضة'**
+  String get sgAdhanChannelTitle;
+
+  /// No description provided for @sgAdhanChannelBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اجعل أهمية إشعارات الأذان «عاجلة» ليظهر ويُسمع.'**
+  String get sgAdhanChannelBody;
+
+  /// No description provided for @sgAdhanChannelAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح إعداد إشعارات الأذان'**
+  String get sgAdhanChannelAction;
+
+  /// No description provided for @sgAdhanFullTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لن يظهر الأذان بملء الشاشة على شاشة القفل'**
+  String get sgAdhanFullTitle;
+
+  /// No description provided for @sgAdhanFullBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسمح لتبيان بإشعارات ملء الشاشة ليظهر الأذان والهاتف مقفول.'**
+  String get sgAdhanFullBody;
+
+  /// No description provided for @sgAdhanFullAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسمح بملء الشاشة'**
+  String get sgAdhanFullAction;
+
+  /// No description provided for @sgAdhanBatteryTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'توفير البطارية قد يؤخّر الأذان'**
+  String get sgAdhanBatteryTitle;
+
+  /// No description provided for @sgAdhanBatteryBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'استثنِ تبيان من تحسين البطارية ليُرفع الأذان في وقته.'**
+  String get sgAdhanBatteryBody;
+
+  /// No description provided for @sgAdhanBatteryAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح إعداد البطارية'**
+  String get sgAdhanBatteryAction;
 }
 
 class _AppLocalizationsDelegate

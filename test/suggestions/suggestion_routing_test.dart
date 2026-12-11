@@ -25,6 +25,7 @@ const wird = WirdSignal(
 /// Signals under which every kind is due.
 SuggestionSignals all(DateTime now) => SuggestionSignals(
   now: now,
+  adhanHealth: const AdhanHealth(exact: false),
   due: [
     DueReview(
       from: (surah: 67, ayah: 1),

@@ -7818,4 +7818,63 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get sgHomeMore => 'الخطة والخريطة والرحلة';
+
+  @override
+  String get sgKindAdhanHealth => 'الأذان';
+
+  @override
+  String get sgRsAdhanBlocked =>
+      'الأذان مفعَّل، وإعداد في الجهاز يمنعه من العمل كما ينبغي.';
+
+  @override
+  String get sgAdhanFixed => 'تمّ: الأذان جاهز.';
+
+  @override
+  String get sgAdhanNotifTitle => 'الأذان لن يظهر: الإشعارات مقفولة';
+
+  @override
+  String get sgAdhanNotifBody => 'اسمح لتبيان بالإشعارات ليصلك الأذان في وقته.';
+
+  @override
+  String get sgAdhanNotifAction => 'اسمح بالإشعارات';
+
+  @override
+  String get sgAdhanExactTitle => 'الأذان لن يعمل في وقته: إذن المنبّهات مقفول';
+
+  @override
+  String get sgAdhanExactBody =>
+      'فعِّل «المنبّهات والتذكيرات» لتبيان ليُرفع الأذان في وقته تمامًا.';
+
+  @override
+  String get sgAdhanExactAction => 'فعِّل المنبّهات';
+
+  @override
+  String get sgAdhanChannelTitle => 'إشعارات الأذان مكتومة أو مخفَّضة';
+
+  @override
+  String get sgAdhanChannelBody =>
+      'اجعل أهمية إشعارات الأذان «عاجلة» ليظهر ويُسمع.';
+
+  @override
+  String get sgAdhanChannelAction => 'افتح إعداد إشعارات الأذان';
+
+  @override
+  String get sgAdhanFullTitle => 'لن يظهر الأذان بملء الشاشة على شاشة القفل';
+
+  @override
+  String get sgAdhanFullBody =>
+      'اسمح لتبيان بإشعارات ملء الشاشة ليظهر الأذان والهاتف مقفول.';
+
+  @override
+  String get sgAdhanFullAction => 'اسمح بملء الشاشة';
+
+  @override
+  String get sgAdhanBatteryTitle => 'توفير البطارية قد يؤخّر الأذان';
+
+  @override
+  String get sgAdhanBatteryBody =>
+      'استثنِ تبيان من تحسين البطارية ليُرفع الأذان في وقته.';
+
+  @override
+  String get sgAdhanBatteryAction => 'افتح إعداد البطارية';
 }

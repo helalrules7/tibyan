@@ -20,6 +20,7 @@ import '../prayer/domain/prayer_settings.dart';
 import '../prayer/presentation/qibla_places_widgets.dart'
     show qiblaPlacesSupportedProvider;
 import '../prayer/prayer_providers.dart';
+import '../prayer/services/prayer_runtime.dart' show prayerNativeProvider;
 import '../search/semantic/meaning_providers.dart' show meaningSearcherProvider;
 import 'data/signals_reader.dart';
 import 'data/suggestion_store.dart';
@@ -234,6 +235,24 @@ final suggestionSignalsProvider = FutureProvider<SuggestionSignals>((
       readingDays: readingDays,
     ),
     surahAyahs: verses.ayahs,
+    adhanHealth: await ref
+        .watch(adhanHealthProvider.future)
+        .catchError((_) => null),
+  );
+});
+
+/// «صحة الأذان»: read again on every open and resume (the runtime
+/// invalidates it). Null when the adhan is off or nothing can be checked.
+final adhanHealthProvider = FutureProvider<AdhanHealth?>((ref) async {
+  if (!ref.watch(prayerSettingsProvider).enabled) return null;
+  final m = await ref.watch(prayerNativeProvider).adhanHealth();
+  if (m == null) return null;
+  return AdhanHealth(
+    notifications: m['notifications'] ?? true,
+    channel: m['channel'] ?? true,
+    exact: m['exact'] ?? true,
+    fullScreen: m['fullScreen'] ?? true,
+    battery: m['battery'] ?? true,
   );
 });
 

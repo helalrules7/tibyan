@@ -1,5 +1,8 @@
 /// «الاقتراحات»: the twelve kinds, in the order the settings list them.
 enum SuggestionKind {
+  /// «الأذان»: a permission or setting stops the adhan. Always first, and
+  /// not switched off while the adhan is on.
+  adhanHealth,
   memoryReview,
   mutashabihat,
   wirdPace,
@@ -41,6 +44,7 @@ enum ReasonId {
   adhkarTime,
   featureUnused,
   onDevice,
+  adhanBlocked,
 }
 
 class SuggestionReason {

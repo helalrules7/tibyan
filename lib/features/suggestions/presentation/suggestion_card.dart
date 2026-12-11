@@ -9,7 +9,10 @@ import '../../../core/theme/interface_style.dart';
 import '../../../core/ui/look_kit.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../mushaf/mushaf_providers.dart' show surahsProvider;
+import '../../prayer/services/prayer_runtime.dart' show prayerNativeProvider;
+import '../domain/signals.dart' show AdhanProblem;
 import '../domain/suggestion.dart';
+import 'adhan_fix.dart';
 import '../domain/suggestion_routes.dart';
 import 'ramadan_plan_screen.dart' show ramadanAheadProvider;
 import '../suggestion_providers.dart';
@@ -25,8 +28,14 @@ class SuggestionCarousel extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (!ref.watch(suggestionsCardProvider)) return const SizedBox.shrink();
-    final list = ref.watch(suggestionsProvider).value ?? const [];
+    final all = ref.watch(suggestionsProvider).value ?? const [];
+    // With the card off, «الأذان» still shows: it cannot be switched off.
+    final list = ref.watch(suggestionsCardProvider)
+        ? all
+        : [
+            for (final s in all)
+              if (s.kind == SuggestionKind.adhanHealth) s,
+          ];
     if (list.isEmpty) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.only(top: 16),
@@ -140,6 +149,14 @@ Future<void> openSuggestion(
   Suggestion s, {
   String? route,
 }) async {
+  if (s.kind == SuggestionKind.adhanHealth) {
+    // A system page; the check runs again when the app resumes.
+    await fixAdhanProblem(
+      ref.read(prayerNativeProvider),
+      AdhanProblem.values.byName(s.args['problem']! as String),
+    );
+    return;
+  }
   final store = ref.read(suggestionStoreProvider);
   unawaited(store.acted(s).catchError((_) {}));
   ref.read(suggestionsRefreshProvider.notifier).bump();
@@ -216,15 +233,16 @@ class SuggestionCardBody extends ConsumerWidget {
                       openSuggestion(context, ref, s, route: s.secondaryRoute),
                   child: Text(t.secondary!),
                 ),
-              OutlinedButton(
-                key: const ValueKey('suggestion-later'),
-                style: OutlinedButton.styleFrom(foregroundColor: look.ink),
-                onPressed: () async {
-                  await ref.read(suggestionStoreProvider).snooze(s);
-                  ref.read(suggestionsRefreshProvider.notifier).bump();
-                },
-                child: Text(l.sgLater),
-              ),
+              if (s.kind != SuggestionKind.adhanHealth)
+                OutlinedButton(
+                  key: const ValueKey('suggestion-later'),
+                  style: OutlinedButton.styleFrom(foregroundColor: look.ink),
+                  onPressed: () async {
+                    await ref.read(suggestionStoreProvider).snooze(s);
+                    ref.read(suggestionsRefreshProvider.notifier).bump();
+                  },
+                  child: Text(l.sgLater),
+                ),
             ],
           ),
         ],
@@ -325,24 +343,26 @@ class WhySheet extends ConsumerWidget {
                 ],
               ),
             ),
-          const SizedBox(height: 8),
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: TextButton(
-              key: const ValueKey('suggestion-kind-off'),
-              onPressed: () async {
-                final messenger = ScaffoldMessenger.maybeOf(context);
-                final done = l.sgKindOffDone;
-                await ref
-                    .read(suggestionStoreProvider)
-                    .setKindEnabled(suggestion.kind, false);
-                ref.read(suggestionsRefreshProvider.notifier).bump();
-                if (context.mounted) Navigator.of(context).pop();
-                messenger?.showSnackBar(SnackBar(content: Text(done)));
-              },
-              child: Text(l.sgKindOff),
+          if (suggestion.kind != SuggestionKind.adhanHealth) ...[
+            const SizedBox(height: 8),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton(
+                key: const ValueKey('suggestion-kind-off'),
+                onPressed: () async {
+                  final messenger = ScaffoldMessenger.maybeOf(context);
+                  final done = l.sgKindOffDone;
+                  await ref
+                      .read(suggestionStoreProvider)
+                      .setKindEnabled(suggestion.kind, false);
+                  ref.read(suggestionsRefreshProvider.notifier).bump();
+                  if (context.mounted) Navigator.of(context).pop();
+                  messenger?.showSnackBar(SnackBar(content: Text(done)));
+                },
+                child: Text(l.sgKindOff),
+              ),
             ),
-          ),
+          ],
         ],
       ),
     );

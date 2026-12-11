@@ -1,21 +1,24 @@
 import 'dart:async';
 
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/downloads/download_notices_host.dart' show appMessengerKey;
 import '../../core/router/app_router.dart';
 import '../../core/settings/settings_controller.dart';
 import '../../l10n/app_localizations.dart';
 import '../audio/recitation.dart';
 import '../khatma/khatma_providers.dart';
 import '../mushaf/mushaf_providers.dart';
+import '../prayer/services/prayer_runtime.dart' show prayerNativeProvider;
 import '../mushaf/presentation/widgets/illuminated_frame.dart'
     show NumberFormatter;
 import 'data/signals_reader.dart';
 import 'domain/feature_routes.dart';
 import 'domain/notice_plan.dart';
 import 'domain/signals.dart';
+import 'domain/suggestion.dart';
 import 'domain/suggestion_routes.dart';
 import 'presentation/suggestion_text.dart';
 import 'suggestion_merge.dart';
@@ -48,8 +51,42 @@ class SuggestionRuntime {
       _note(FeatureId.listenSurah(s.surah));
     });
     container.listen(suggestionsNotifyProvider, (_, _) => unawaited(plan()));
-    _life = AppLifecycleListener(onResume: () => unawaited(plan()));
+    _life = AppLifecycleListener(
+      onResume: () {
+        unawaited(checkAdhan());
+        unawaited(plan());
+      },
+    );
+    unawaited(checkAdhan());
     unawaited(plan());
+  }
+
+  bool _adhanBlocked = false;
+
+  /// «صحة الأذان»: reads the checks again; a problem posts the native
+  /// notice (once a day), and the last one fixed shows «تمّ».
+  Future<void> checkAdhan() async {
+    try {
+      container.invalidate(adhanHealthProvider);
+      final h = await container.read(adhanHealthProvider.future);
+      final blocked = h?.blocking != null;
+      if (blocked) {
+        await container.read(prayerNativeProvider).adhanHealthNotice();
+      } else if (_adhanBlocked) {
+        final l = lookupAppLocalizations(
+          container.read(settingsProvider).resolvedLocale,
+        );
+        appMessengerKey.currentState?.showSnackBar(
+          SnackBar(content: Text(l.sgAdhanFixed)),
+        );
+      }
+      if (blocked != _adhanBlocked) {
+        container.read(suggestionsRefreshProvider.notifier).bump();
+      }
+      _adhanBlocked = blocked;
+    } catch (e) {
+      debugPrint('adhan health: $e');
+    }
   }
 
   void dispose() => _life?.dispose();
@@ -87,7 +124,11 @@ class SuggestionRuntime {
         }
         return;
       }
-      final list = await container.read(suggestionsProvider.future);
+      // «الأذان» has its own native notice.
+      final list = [
+        for (final s in await container.read(suggestionsProvider.future))
+          if (s.kind != SuggestionKind.adhanHealth) s,
+      ];
       final now = container.read(suggestionClockProvider)();
       final reader = await container.read(signalsReaderProvider.future);
       final month = await reader.sessionsSince(

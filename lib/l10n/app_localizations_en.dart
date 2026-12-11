@@ -7746,4 +7746,68 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sgHomeMore => 'Plan, map and journey';
+
+  @override
+  String get sgKindAdhanHealth => 'Adhan';
+
+  @override
+  String get sgRsAdhanBlocked =>
+      'The adhan is on, and a device setting keeps it from working as it should.';
+
+  @override
+  String get sgAdhanFixed => 'Done: the adhan is ready.';
+
+  @override
+  String get sgAdhanNotifTitle =>
+      'The adhan will not show: notifications are off';
+
+  @override
+  String get sgAdhanNotifBody =>
+      'Allow Tibyan\'s notifications so the adhan reaches you on time.';
+
+  @override
+  String get sgAdhanNotifAction => 'Allow notifications';
+
+  @override
+  String get sgAdhanExactTitle =>
+      'The adhan will not sound on time: alarms are off';
+
+  @override
+  String get sgAdhanExactBody =>
+      'Turn on «Alarms & reminders» for Tibyan so the adhan sounds exactly on time.';
+
+  @override
+  String get sgAdhanExactAction => 'Turn on alarms';
+
+  @override
+  String get sgAdhanChannelTitle =>
+      'The adhan notifications are muted or turned down';
+
+  @override
+  String get sgAdhanChannelBody =>
+      'Set the adhan notifications to «Urgent» so it shows and sounds.';
+
+  @override
+  String get sgAdhanChannelAction => 'Open adhan notification settings';
+
+  @override
+  String get sgAdhanFullTitle =>
+      'The adhan will not show full screen on the lock screen';
+
+  @override
+  String get sgAdhanFullBody =>
+      'Allow Tibyan\'s full-screen notifications so the adhan shows while the phone is locked.';
+
+  @override
+  String get sgAdhanFullAction => 'Allow full screen';
+
+  @override
+  String get sgAdhanBatteryTitle => 'Battery saving may delay the adhan';
+
+  @override
+  String get sgAdhanBatteryBody =>
+      'Exclude Tibyan from battery optimization so the adhan sounds on time.';
+
+  @override
+  String get sgAdhanBatteryAction => 'Open battery settings';
 }

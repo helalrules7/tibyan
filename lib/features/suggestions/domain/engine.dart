@@ -35,6 +35,7 @@ const actedQuiet = Duration(hours: 20);
 
 /// How much each kind matters when several are due.
 const importance = <SuggestionKind, double>{
+  SuggestionKind.adhanHealth: 1.0,
   SuggestionKind.memoryReview: 1.0,
   SuggestionKind.mutashabihat: 0.9,
   SuggestionKind.adhanIqama: 0.95,
@@ -62,7 +63,11 @@ class SuggestionEngine {
     Map<String, LearnedState> learned,
   ) {
     final out = <Suggestion>[];
+    // «الأذان»: above every score, never switched off, never snoozed away.
+    final adhan = adhanHealth(s);
+    if (adhan != null) out.add(adhan.withScore(adhanHealthScore));
     for (final c in candidates(s)) {
+      if (c.kind == SuggestionKind.adhanHealth) continue;
       if (learned[c.kind.switchKey]?.enabled == false) continue;
       final st = learned[c.key];
       final score = scoreOf(c, st, s.now);
@@ -71,6 +76,22 @@ class SuggestionEngine {
     }
     out.sort((a, b) => b.score.compareTo(a.score));
     return out;
+  }
+
+  /// Higher than any scored kind can reach.
+  static const adhanHealthScore = 10.0;
+
+  Suggestion? adhanHealth(SuggestionSignals s) {
+    final p = s.adhanHealth?.blocking;
+    if (p == null) return null;
+    return Suggestion(
+      kind: SuggestionKind.adhanHealth,
+      subject: p.name,
+      route: '',
+      score: adhanHealthScore,
+      args: {'problem': p.name},
+      reasons: const [SuggestionReason(ReasonId.adhanBlocked)],
+    );
   }
 
   /// The final score of [c] given what was learned about its key; 0 hides.
@@ -98,6 +119,7 @@ class SuggestionEngine {
 
   /// Each kind's trigger. [Suggestion.score] here is the urgency (0…1).
   List<Suggestion> candidates(SuggestionSignals s) => [
+    ?adhanHealth(s),
     ?memoryReview(s),
     ?mutashabihat(s),
     ?wirdPace(s),

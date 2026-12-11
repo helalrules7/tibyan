@@ -161,11 +161,53 @@ class PrayerNative(
                     }
                     result.success(null)
                 }
+                "health" -> result.success(AdhanHealth.read(ctx).toMap())
+                "healthNotice" -> result.success(AdhanHealth.notifyIfDue(ctx))
+                "openNotificationSettings" -> {
+                    open(
+                        Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                            .putExtra(Settings.EXTRA_APP_PACKAGE, activity.packageName),
+                    )
+                    result.success(null)
+                }
+                "openChannelSettings" -> {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                        open(
+                            Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
+                                .putExtra(Settings.EXTRA_APP_PACKAGE, activity.packageName)
+                                .putExtra(Settings.EXTRA_CHANNEL_ID, AdhanService.CHANNEL),
+                        )
+                    }
+                    result.success(null)
+                }
+                "openBatterySettings" -> {
+                    // The list page: no REQUEST_IGNORE_BATTERY_OPTIMIZATIONS.
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                        open(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+                    }
+                    result.success(null)
+                }
                 else -> result.notImplemented()
             }
         }
         AdhanService.onPlaying = { playing ->
             activity.runOnUiThread { channel.invokeMethod("playing", playing) }
+        }
+    }
+
+    /** A system page; the app's details page where a phone lacks it. */
+    private fun open(i: Intent) {
+        try {
+            activity.startActivity(i)
+        } catch (_: Exception) {
+            try {
+                activity.startActivity(
+                    Intent(
+                        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        Uri.fromParts("package", activity.packageName, null),
+                    ),
+                )
+            } catch (_: Exception) {}
         }
     }
 
@@ -301,6 +343,12 @@ object AdhanAlarms {
     private const val PREFS = "tibyan_adhan_alarms"
     private const val KEY = "alerts"
 
+    /** Whether the reader has the adhan on (alarms were scheduled). */
+    fun hasAlerts(ctx: Context): Boolean =
+        JSONArray(
+            ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, "[]"),
+        ).length() > 0
+
     fun canExact(ctx: Context): Boolean {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return true
         val am = ctx.getSystemService(Context.ALARM_SERVICE) as AlarmManager
@@ -423,6 +471,9 @@ class AdhanAlarmReceiver : BroadcastReceiver() {
             AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED,
             -> {
                 AdhanAlarms.arm(context)
+                if (intent.action != AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED) {
+                    AdhanHealth.checkAfterUpdate(context)
+                }
                 return
             }
         }

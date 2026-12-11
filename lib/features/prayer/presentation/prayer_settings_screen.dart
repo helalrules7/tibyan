@@ -11,6 +11,7 @@ import '../../../core/ui/responsive.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../mushaf/presentation/widgets/illuminated_frame.dart'
     show NumberFormatter;
+import '../../suggestions/presentation/adhan_health_row.dart';
 import '../data/adhan_catalog.dart';
 import '../data/adhan_downloads.dart';
 import '../domain/prayer_settings.dart';
@@ -132,6 +133,7 @@ class PrayerSettingsScreen extends ConsumerWidget {
             ? const EdgeInsets.fromLTRB(8, 0, 8, 8)
             : const EdgeInsets.fromLTRB(16, 0, 16, 32),
         children: [
+          const AdhanHealthRow(),
           SwitchListTile(
             key: const ValueKey('prayer-enabled'),
             title: Text(l.prayerEnabledSwitch),

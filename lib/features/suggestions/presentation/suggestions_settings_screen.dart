@@ -98,18 +98,21 @@ class SuggestionsSettingsScreen extends ConsumerWidget {
                   ]),
                   group(l.sgSettingsKinds, [
                     for (final k in SuggestionKind.values)
-                      SwitchListTile(
-                        key: ValueKey('sg-kind-${k.name}'),
-                        secondary: Icon(kindIcon(k), color: look.accent),
-                        title: Text(kindLabel(l, k)),
-                        value: learned[k.switchKey]?.enabled ?? true,
-                        onChanged: (v) async {
-                          await ref
-                              .read(suggestionStoreProvider)
-                              .setKindEnabled(k, v);
-                          ref.read(suggestionsRefreshProvider.notifier).bump();
-                        },
-                      ),
+                      if (k != SuggestionKind.adhanHealth)
+                        SwitchListTile(
+                          key: ValueKey('sg-kind-${k.name}'),
+                          secondary: Icon(kindIcon(k), color: look.accent),
+                          title: Text(kindLabel(l, k)),
+                          value: learned[k.switchKey]?.enabled ?? true,
+                          onChanged: (v) async {
+                            await ref
+                                .read(suggestionStoreProvider)
+                                .setKindEnabled(k, v);
+                            ref
+                                .read(suggestionsRefreshProvider.notifier)
+                                .bump();
+                          },
+                        ),
                   ]),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,

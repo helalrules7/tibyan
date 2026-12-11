@@ -150,6 +150,42 @@ class DiscoverFacts {
 
 /// Everything the engine reads, gathered from the app's own records. Pure
 /// data, so each kind's trigger is tested with a fixed clock.
+/// What can stop the adhan (Android), each true when fine.
+class AdhanHealth {
+  const AdhanHealth({
+    this.notifications = true,
+    this.channel = true,
+    this.exact = true,
+    this.fullScreen = true,
+    this.battery = true,
+  });
+
+  final bool notifications;
+  final bool channel;
+  final bool exact;
+  final bool fullScreen;
+
+  /// A soft warning only: never raises the card by itself.
+  final bool battery;
+
+  /// The first problem that stops the adhan, in the order they are fixed.
+  AdhanProblem? get blocking => !notifications
+      ? AdhanProblem.notifications
+      : !exact
+      ? AdhanProblem.exact
+      : !channel
+      ? AdhanProblem.channel
+      : !fullScreen
+      ? AdhanProblem.fullScreen
+      : null;
+
+  /// [blocking], or the battery warning.
+  AdhanProblem? get first =>
+      blocking ?? (battery ? null : AdhanProblem.battery);
+}
+
+enum AdhanProblem { notifications, exact, channel, fullScreen, battery }
+
 class SuggestionSignals {
   const SuggestionSignals({
     required this.now,
@@ -171,7 +207,11 @@ class SuggestionSignals {
     this.eveningAdhkarDone = false,
     this.discover = const DiscoverFacts(),
     this.surahAyahs = const {},
+    this.adhanHealth,
   });
+
+  /// Null when the adhan is off or the platform has nothing to check.
+  final AdhanHealth? adhanHealth;
 
   final DateTime now;
   final List<DueReview> due;
