@@ -128,21 +128,37 @@ class SuggestionsSettingsScreen extends ConsumerWidget {
                     ],
                   ),
                   const SizedBox(height: 16),
-                  if (studyPreviewEnabled)
-                    ListTile(
+                  if (studyPreviewEnabled) ...[
+                    OutlinedButton.icon(
                       key: const ValueKey('sg-ramadan-preview'),
-                      leading: const Icon(Icons.nightlight_outlined),
-                      title: Text(l.sgRamadanPreview),
-                      onTap: () => context.push('$ramadanRoute?preview=1'),
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size.fromHeight(48),
+                        alignment: AlignmentDirectional.centerStart,
+                        foregroundColor: look.accent,
+                        side: BorderSide(color: look.accent),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(look.radius),
+                        ),
+                      ),
+                      icon: const Icon(Icons.nightlight_outlined),
+                      onPressed: () => context.push('$ramadanRoute?preview=1'),
+                      label: Text(l.sgRamadanPreview),
                     ),
-                  OutlinedButton(
+                    const SizedBox(height: 12),
+                  ],
+                  FilledButton.icon(
                     key: const ValueKey('sg-clear'),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: Theme.of(context).colorScheme.error,
+                    style: FilledButton.styleFrom(
                       minimumSize: const Size.fromHeight(48),
+                      backgroundColor: look.accent,
+                      foregroundColor: look.onControl,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(look.radius),
+                      ),
                     ),
+                    icon: const Icon(Icons.delete_sweep_outlined),
                     onPressed: () => _clear(context, ref),
-                    child: Text(l.sgClear),
+                    label: Text(l.sgClear),
                   ),
                 ],
               ),

@@ -18,6 +18,12 @@ All notable changes to Tibyan are recorded here. The format follows
 - «خطة رمضان»: two weeks before Ramadan, one or two khatmas from the reader's speed and prayer times; «اعتمد الخطة» creates the khatma and its reminders, with the last ten nights for review.
 - Two similar verses side by side, their differing words marked, then their tasmee.
 - «الأذان» (Android): when the adhan is on but notifications, «Alarms & reminders», the adhan channel or full-screen notifications stop it, a card at the top of home and a row at the top of «إعدادات الأذان» name the exact problem and open its system page; «تمّ» when all pass. After an update or a reboot, a notice «الأذان يحتاج إذنًا» is posted at once, at most once a day. The suggestions card also shows on the elderly home.
+- «الإقامة» in «إعدادات الأذان»: minutes from each adhan to its iqama (الفجر 20، الظهر 15، العصر 15، المغرب 10، العشاء 15 by default), each changeable 0–60 with «استعادة الافتراضي»; synced and in the backup. «بين الأذان والإقامة» uses them.
+- «هل صليت؟» five minutes after each iqama, for the prayers whose adhan or reminder is on; «نعم، صليت» records it in «صلواتي» without opening the app.
+- «الخطة والخريطة والرحلة» is a home card with the hifz plan, the mushaf map (with a strip of what was read) and the surah's journey, each with its state.
+
+### Removed
+- «صليت» on the full-screen adhan and in the adhan notification: «هل صليت؟» after the iqama replaces it.
 
 ### Changed
 - What the app learns (suggestion state and features used) syncs with the reader's devices through their own account and is in the backup; clearing it clears the other devices too. User database schema 14.

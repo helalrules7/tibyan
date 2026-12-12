@@ -208,7 +208,11 @@ class SuggestionSignals {
     this.discover = const DiscoverFacts(),
     this.surahAyahs = const {},
     this.adhanHealth,
+    this.iqamaMinutes,
   });
+
+  /// The reader's minutes from [adhanAt]'s adhan to its iqama.
+  final int? iqamaMinutes;
 
   /// Null when the adhan is off or the platform has nothing to check.
   final AdhanHealth? adhanHealth;

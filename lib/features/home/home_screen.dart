@@ -41,6 +41,7 @@ import '../prayer/presentation/prayer_tracker_screen.dart'
 import '../prayer/presentation/qibla_screen.dart' show qiblaLocation;
 import '../../core/ui/responsive.dart';
 import 'home_sections.dart';
+import '../suggestions/presentation/home_plans_card.dart';
 import '../suggestions/presentation/suggestion_card.dart';
 import '../../core/ui/meta_separator.dart';
 
@@ -271,7 +272,11 @@ class HomeScreen extends ConsumerWidget {
                         rest: Column(
                           children: [
                             suggestion,
-                            SuggestionExtras(surah: surah),
+                            HomePlansCard(
+                              surah: surah,
+                              scale: _scale(context),
+                              surface: (c) => _HomeCardSurface(child: c),
+                            ),
                             if (today != null) ...[
                               const SizedBox(height: 16),
                               today,
@@ -303,7 +308,11 @@ class HomeScreen extends ConsumerWidget {
                     children: [
                       hero(),
                       suggestion,
-                      SuggestionExtras(surah: surah),
+                      HomePlansCard(
+                        surah: surah,
+                        scale: _scale(context),
+                        surface: (c) => _HomeCardSurface(child: c),
+                      ),
                       if (today != null) ...[const SizedBox(height: 16), today],
                       const SizedBox(height: 16),
                       journey,
@@ -1103,6 +1112,10 @@ class _ElderlyHome extends ConsumerWidget {
                 SuggestionCarousel(
                   key: const ValueKey('home-suggestion'),
                   surface: (child) => _HomeCardSurface(child: child),
+                ),
+                HomePlansCard(
+                  surah: position?.surah ?? 1,
+                  surface: (c) => _HomeCardSurface(child: c),
                 ),
                 const SizedBox(height: 16),
                 _BigAction(

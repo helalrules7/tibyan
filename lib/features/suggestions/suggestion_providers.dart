@@ -235,6 +235,9 @@ final suggestionSignalsProvider = FutureProvider<SuggestionSignals>((
       readingDays: readingDays,
     ),
     surahAyahs: verses.ayahs,
+    iqamaMinutes: adhanPrayer == null
+        ? null
+        : ref.watch(iqamaProvider).of(PrayerKind.values.byName(adhanPrayer)),
     adhanHealth: await ref
         .watch(adhanHealthProvider.future)
         .catchError((_) => null),

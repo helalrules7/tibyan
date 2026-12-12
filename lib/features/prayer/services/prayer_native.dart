@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:async';
 import 'dart:io';
 
@@ -330,6 +331,19 @@ class PrayerNative {
     return {for (final e in m.entries) '${e.key}': e.value == true};
   }
 
+  /// Android: «هل صليت؟», replacing the ones set before.
+  Future<void> schedulePrayedAsks(List<Map<String, Object?>> asks) async {
+    if (_android) await _call<void>('schedulePrayedAsks', {'asks': asks});
+  }
+
+  /// Android: the prayers marked with «نعم، صليت» while the app was away
+  /// (`[{day, prayer}]`), cleared once read.
+  Future<List<({String day, String prayer})>> drainPrayed() async {
+    if (!_android) return const [];
+    final s = await _call<String>('drainPrayed');
+    return decodePrayedQueue(s);
+  }
+
   /// Android: posts «الأذان يحتاج إذنًا» if something stops the adhan and
   /// none was posted today (the native side keeps the day).
   Future<void> adhanHealthNotice() async {
@@ -361,5 +375,20 @@ class PrayerNative {
   Future<bool> setMacLoginItem(bool on) async {
     if (!Platform.isMacOS) return false;
     return await _call<bool>('loginItem', {'on': on}) ?? false;
+  }
+}
+
+/// `[{day, prayer}, …]` as the native side and the background handler
+/// keep it; broken entries are skipped.
+List<({String day, String prayer})> decodePrayedQueue(String? s) {
+  if (s == null || s.isEmpty) return const [];
+  try {
+    return [
+      for (final o in jsonDecode(s) as List)
+        if (o is Map && o['day'] is String && o['prayer'] is String)
+          (day: o['day'] as String, prayer: o['prayer'] as String),
+    ];
+  } catch (_) {
+    return const [];
   }
 }

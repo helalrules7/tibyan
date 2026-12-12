@@ -161,6 +161,12 @@ class PrayerNative(
                     }
                     result.success(null)
                 }
+                "schedulePrayedAsks" -> {
+                    @Suppress("UNCHECKED_CAST")
+                    PrayedAsk.replace(ctx, (call.argument<List<Map<String, Any?>>>("asks") ?: emptyList()))
+                    result.success(null)
+                }
+                "drainPrayed" -> result.success(PrayedAsk.drain(ctx))
                 "health" -> result.success(AdhanHealth.read(ctx).toMap())
                 "healthNotice" -> result.success(AdhanHealth.notifyIfDue(ctx))
                 "openNotificationSettings" -> {

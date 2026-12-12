@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import '../prayer/prayer_providers.dart' show iqamaProvider;
 import '../../core/ui/app_toast.dart';
 
 import 'dart:io';
@@ -275,6 +276,7 @@ Future<void> importBackup(BuildContext context, WidgetRef ref) async {
     if (r.settings > 0) {
       ref
         ..invalidate(settingsProvider)
+        ..invalidate(iqamaProvider)
         ..invalidate(tasmeeSettingsProvider)
         ..invalidate(streakNotesProvider);
     }

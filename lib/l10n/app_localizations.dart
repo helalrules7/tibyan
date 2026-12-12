@@ -13044,6 +13044,96 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'افتح إعداد البطارية'**
   String get sgAdhanBatteryAction;
+
+  /// No description provided for @iqamaSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإقامة'**
+  String get iqamaSection;
+
+  /// No description provided for @iqamaNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدقائق بين الأذان والإقامة لكل صلاة، كما في أغلب مساجد مصر. يأتي سؤال «هل صليت؟» بعد الإقامة بخمس دقائق، ويستعملها اقتراح «بين الأذان والإقامة».'**
+  String get iqamaNote;
+
+  /// No description provided for @iqamaReset.
+  ///
+  /// In ar, this message translates to:
+  /// **'استعادة الافتراضي ({minutes})'**
+  String iqamaReset(String minutes);
+
+  /// No description provided for @iqamaLess.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنقاص دقائق إقامة {prayer}'**
+  String iqamaLess(String prayer);
+
+  /// No description provided for @iqamaMore.
+  ///
+  /// In ar, this message translates to:
+  /// **'زيادة دقائق إقامة {prayer}'**
+  String iqamaMore(String prayer);
+
+  /// No description provided for @iqamaValue.
+  ///
+  /// In ar, this message translates to:
+  /// **'إقامة {prayer} بعد الأذان بـ {minutes}'**
+  String iqamaValue(String prayer, String minutes);
+
+  /// No description provided for @prayedAskTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل صليت {prayer}؟'**
+  String prayedAskTitle(String prayer);
+
+  /// No description provided for @prayedAskBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط «نعم، صليت» لتسجيلها في «صلواتي».'**
+  String get prayedAskBody;
+
+  /// No description provided for @prayedAskYes.
+  ///
+  /// In ar, this message translates to:
+  /// **'نعم، صليت'**
+  String get prayedAskYes;
+
+  /// No description provided for @prayedAskChannel.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل صليت؟'**
+  String get prayedAskChannel;
+
+  /// No description provided for @hcHifzDue.
+  ///
+  /// In ar, this message translates to:
+  /// **'المراجعة المستحقة اليوم: {count}'**
+  String hcHifzDue(String count);
+
+  /// No description provided for @hcHifzNew.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجديد اليوم: {verses}'**
+  String hcHifzNew(String verses);
+
+  /// No description provided for @hcMapRead.
+  ///
+  /// In ar, this message translates to:
+  /// **'{percent} من المصحف مقروء'**
+  String hcMapRead(String percent);
+
+  /// No description provided for @hcJourneyStep.
+  ///
+  /// In ar, this message translates to:
+  /// **'{surah}: الخطوة {step} من {total}'**
+  String hcJourneyStep(String surah, String step, String total);
+
+  /// No description provided for @hcJourneyDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'{surah}: أتممت الرحلة'**
+  String hcJourneyDone(String surah);
 }
 
 class _AppLocalizationsDelegate

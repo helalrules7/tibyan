@@ -21,6 +21,7 @@ import 'package:tibyan/features/suggestions/domain/signals.dart';
 import 'package:tibyan/features/suggestions/domain/suggestion.dart';
 import 'package:tibyan/features/suggestions/presentation/compare_verses_screen.dart';
 import 'package:tibyan/features/suggestions/presentation/hifz_plan_screen.dart';
+import 'package:tibyan/features/suggestions/presentation/home_plans_card.dart';
 import 'package:tibyan/features/suggestions/presentation/journey_screen.dart';
 import 'package:tibyan/features/suggestions/presentation/mushaf_map_screen.dart';
 import 'package:tibyan/features/suggestions/presentation/ramadan_plan_screen.dart';
@@ -152,7 +153,35 @@ void main() {
               child: child,
             ),
           ),
-          const SuggestionExtras(surah: 67),
+          HomePlansCard(
+            surah: 67,
+            surface: (child) => Material(
+              color: context.look.surface,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(context.look.radius),
+                side: BorderSide(color: context.look.line),
+              ),
+              child: child,
+            ),
+          ),
+        ],
+      ),
+    ),
+    'plans': () => Builder(
+      builder: (context) => ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          HomePlansCard(
+            surah: 2,
+            surface: (child) => Material(
+              color: context.look.surface,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(context.look.radius),
+                side: BorderSide(color: context.look.line),
+              ),
+              child: child,
+            ),
+          ),
         ],
       ),
     ),
@@ -200,14 +229,42 @@ void main() {
   };
 
   for (final MapEntry(key: name, value: screen) in screens.entries) {
-    for (final (mode, scale) in [
-      (ThemeModeId.light, 1.0),
-      (ThemeModeId.night, 1.0),
-      (ThemeModeId.light, 2.0),
+    for (final (mode, scale, lang, style) in [
+      (ThemeModeId.light, 1.0, 'ar', defaultInterfaceStyle),
+      (ThemeModeId.night, 1.0, 'ar', defaultInterfaceStyle),
+      (ThemeModeId.light, 2.0, 'ar', defaultInterfaceStyle),
+      if (name == 'plans' || name == 'card')
+        (ThemeModeId.light, 1.0, 'en', defaultInterfaceStyle),
+      if (name == 'plans' || name == 'settings') ...[
+        (ThemeModeId.night, 1.0, 'ar', InterfaceStyle.makhtuta),
+        (ThemeModeId.light, 1.0, 'ar', InterfaceStyle.layli),
+        (ThemeModeId.night, 2.0, 'ar', InterfaceStyle.layli),
+      ],
     ]) {
-      final label = '${name}_${mode.name}${scale > 1 ? '_x2' : ''}';
+      final label =
+          '${name}_${mode.name}${scale > 1 ? '_x2' : ''}'
+          '${lang == 'en' ? '_en' : ''}'
+          '${style == defaultInterfaceStyle ? '' : '_${style.name}'}';
       testWidgets(label, (tester) async {
-        final container = await tasmeeContainer(tester, data);
+        final container = await tasmeeContainer(
+          tester,
+          data,
+          overrides: [
+            homePlansProvider.overrideWith(
+              (ref, surah) async => const HomePlans(
+                due: 2,
+                newVerses: 5,
+                readShare: .12,
+                strip: [
+                  1, 1, .8, .4, .2, 0, 0, .1, 0, 0, 0, 0, 0, 0, 0, //
+                  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, .5, 1, 1,
+                ],
+                journeyDone: 2,
+                journeySteps: 6,
+              ),
+            ),
+          ],
+        );
         if (shots != null) {
           await tester.runAsync(() async {
             final manifest = jsonDecode(
@@ -232,7 +289,7 @@ void main() {
           style: container.read(themeRegistryProvider).byId('zakhrafa'),
           mode: mode,
           uiFont: container.read(settingsProvider).uiFont,
-          interfaceStyle: defaultInterfaceStyle,
+          interfaceStyle: style,
         );
         final boundary = GlobalKey();
         await tester.pumpWidget(
@@ -242,7 +299,7 @@ void main() {
               container: container,
               child: MaterialApp(
                 debugShowCheckedModeBanner: false,
-                locale: const Locale('ar'),
+                locale: Locale(lang),
                 supportedLocales: AppLocalizations.supportedLocales,
                 localizationsDelegates: const [
                   AppLocalizations.delegate,

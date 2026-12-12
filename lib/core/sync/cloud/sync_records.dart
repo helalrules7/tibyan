@@ -141,6 +141,8 @@ const syncedPrefs = {
   'settings.fasilPlace',
   'settings.fasilMaterial',
   'settings.fasilTassel',
+  // The minutes from each adhan to its iqama.
+  'settings.prayerIqama',
 };
 
 /// The khatma tables: a change in one of them means the khatmas' caches

@@ -302,7 +302,10 @@ void main() {
       100,
     );
     expect(find.byKey(const ValueKey('prayer-test-adhan')), findsOneWidget);
-    expect(find.byIcon(Icons.volume_up_outlined), findsOneWidget);
+    expect(
+      find.byIcon(Icons.volume_up_outlined, skipOffstage: false),
+      findsOneWidget,
+    );
 
     native.playing.value = true;
     await tester.pump();
@@ -352,6 +355,16 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
     }
     expect(find.byType(AdhanScreen), findsNothing);
+  });
+
+  testWidgets('the adhan scene has no «صليت»: it is asked after the iqama', (
+    tester,
+  ) async {
+    await openAdhanScene(tester);
+    await tester.pump();
+    expect(find.byType(AdhanScreen), findsOneWidget);
+    expect(find.byKey(const ValueKey('adhan-prayed')), findsNothing);
+    expect(find.text('صليت'), findsNothing);
   });
 
   testWidgets('the adhan scene never stays more than three minutes', (

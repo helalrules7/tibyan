@@ -51,6 +51,10 @@ class PrayerLogRepository {
             },
           );
 
+  /// [day]'s marks, once.
+  Future<Map<PrayerKind, PrayedHow>> dayMarks(DateTime day) =>
+      watchDay(day).first;
+
   /// Marks [prayer] of [day] as prayed [how]; null clears the mark.
   Future<void> mark(DateTime day, PrayerKind prayer, PrayedHow? how) async {
     final d = logDay(day);

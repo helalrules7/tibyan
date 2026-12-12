@@ -304,6 +304,14 @@ AdhanPresenter _adhanPresenter(ProviderContainer container) =>
 /// launch, resume and change; the app plays the adhan itself where it does
 /// (desktop tray, Apple platforms in front) and shows its screen.
 void _startPrayer(ProviderContainer container) {
+  // The Apple «نعم، صليت» in the app's language (registered once, at
+  // the plugin's first use).
+  LocalReminderScheduler.prayedYesLabel = lookupAppLocalizations(
+    container.read(settingsProvider).resolvedLocale,
+  ).prayedAskYes;
+  // «نعم، صليت» with the app running: into «صلواتي» at once.
+  LocalReminderScheduler.onPrayed = () =>
+      unawaited(PrayerRuntime.instance?.takeInPrayed());
   PrayerRuntime(
     container,
     onAdhan: (prayer, at) async {

@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:drift/drift.dart' show TableUpdateQuery;
 
+import '../prayer/prayer_providers.dart' show iqamaProvider;
 import '../../core/db/habit_tables.dart' show newUuid;
 import '../../core/settings/settings_controller.dart';
 import '../../core/sync/cloud/cloud_store.dart';
@@ -242,7 +243,9 @@ class CloudSyncController extends Notifier<CloudSyncState> {
   /// What shows the synced records is worked out again, without a restart.
   Future<void> _afterApply(Set<String> changed) async {
     if (changed.contains(prefEntity)) {
-      ref.invalidate(settingsProvider);
+      ref
+        ..invalidate(settingsProvider)
+        ..invalidate(iqamaProvider);
     }
     if (changed.any(
       (e) =>

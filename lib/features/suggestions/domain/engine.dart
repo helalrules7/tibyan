@@ -240,8 +240,12 @@ class SuggestionEngine {
     final w = s.wird;
     if (at == null || w == null || w.pagesLeft <= 0) return null;
     final since = s.now.difference(at);
-    if (since.isNegative || since > iqamaWindow) return null;
-    final left = (iqamaWindow - since).inMinutes;
+    final window = s.iqamaMinutes == null
+        ? iqamaWindow
+        : Duration(minutes: s.iqamaMinutes!);
+    if (since.isNegative || since >= window) return null;
+    final left = (window - since).inMinutes;
+    if (left <= 0) return null;
     final pages = math.max(1, math.min(w.pagesLeft, left ~/ 4));
     return Suggestion(
       kind: SuggestionKind.adhanIqama,
@@ -425,6 +429,7 @@ class SuggestionEngine {
 }
 
 /// How long after an adhan «بين الأذان والإقامة» lasts.
+/// Without the reader's own iqama delay.
 const iqamaWindow = Duration(minutes: 20);
 
 String _day(DateTime d) =>

@@ -7810,4 +7810,70 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sgAdhanBatteryAction => 'Open battery settings';
+
+  @override
+  String get iqamaSection => 'Iqama';
+
+  @override
+  String get iqamaNote =>
+      'The minutes between the adhan and the iqama of each prayer, as in most mosques in Egypt. «هل صليت؟» comes five minutes after the iqama, and the «between adhan and iqama» suggestion uses them.';
+
+  @override
+  String iqamaReset(String minutes) {
+    return 'Restore the default ($minutes)';
+  }
+
+  @override
+  String iqamaLess(String prayer) {
+    return 'Fewer minutes before the $prayer iqama';
+  }
+
+  @override
+  String iqamaMore(String prayer) {
+    return 'More minutes before the $prayer iqama';
+  }
+
+  @override
+  String iqamaValue(String prayer, String minutes) {
+    return '$prayer iqama $minutes after the adhan';
+  }
+
+  @override
+  String prayedAskTitle(String prayer) {
+    return 'Did you pray $prayer?';
+  }
+
+  @override
+  String get prayedAskBody => 'Tap «Yes, I prayed» to record it in «صلواتي».';
+
+  @override
+  String get prayedAskYes => 'Yes, I prayed';
+
+  @override
+  String get prayedAskChannel => 'Did you pray?';
+
+  @override
+  String hcHifzDue(String count) {
+    return 'Reviews due today: $count';
+  }
+
+  @override
+  String hcHifzNew(String verses) {
+    return 'New today: $verses';
+  }
+
+  @override
+  String hcMapRead(String percent) {
+    return '$percent of the mushaf read';
+  }
+
+  @override
+  String hcJourneyStep(String surah, String step, String total) {
+    return '$surah: step $step of $total';
+  }
+
+  @override
+  String hcJourneyDone(String surah) {
+    return '$surah: journey complete';
+  }
 }

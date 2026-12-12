@@ -7877,4 +7877,70 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get sgAdhanBatteryAction => 'افتح إعداد البطارية';
+
+  @override
+  String get iqamaSection => 'الإقامة';
+
+  @override
+  String get iqamaNote =>
+      'الدقائق بين الأذان والإقامة لكل صلاة، كما في أغلب مساجد مصر. يأتي سؤال «هل صليت؟» بعد الإقامة بخمس دقائق، ويستعملها اقتراح «بين الأذان والإقامة».';
+
+  @override
+  String iqamaReset(String minutes) {
+    return 'استعادة الافتراضي ($minutes)';
+  }
+
+  @override
+  String iqamaLess(String prayer) {
+    return 'إنقاص دقائق إقامة $prayer';
+  }
+
+  @override
+  String iqamaMore(String prayer) {
+    return 'زيادة دقائق إقامة $prayer';
+  }
+
+  @override
+  String iqamaValue(String prayer, String minutes) {
+    return 'إقامة $prayer بعد الأذان بـ $minutes';
+  }
+
+  @override
+  String prayedAskTitle(String prayer) {
+    return 'هل صليت $prayer؟';
+  }
+
+  @override
+  String get prayedAskBody => 'اضغط «نعم، صليت» لتسجيلها في «صلواتي».';
+
+  @override
+  String get prayedAskYes => 'نعم، صليت';
+
+  @override
+  String get prayedAskChannel => 'هل صليت؟';
+
+  @override
+  String hcHifzDue(String count) {
+    return 'المراجعة المستحقة اليوم: $count';
+  }
+
+  @override
+  String hcHifzNew(String verses) {
+    return 'الجديد اليوم: $verses';
+  }
+
+  @override
+  String hcMapRead(String percent) {
+    return '$percent من المصحف مقروء';
+  }
+
+  @override
+  String hcJourneyStep(String surah, String step, String total) {
+    return '$surah: الخطوة $step من $total';
+  }
+
+  @override
+  String hcJourneyDone(String surah) {
+    return '$surah: أتممت الرحلة';
+  }
 }

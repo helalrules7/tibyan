@@ -100,6 +100,10 @@ void main() {
         .where((c) => c.kind == SuggestionKind.weeklySummary),
   ];
 
+  test('«معاينة خطة رمضان» opens the Ramadan plan in preview', () {
+    expect(resolve('/ramadan?preview=1'), '/ramadan');
+  });
+
   test('every kind has a suggestion under these signals', () {
     expect(
       candidates.map((c) => c.kind).toSet(),
