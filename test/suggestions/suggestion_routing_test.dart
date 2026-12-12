@@ -153,6 +153,17 @@ void main() {
     expect(resolve(c.secondaryRoute!), '/khatma/reports/weekly');
   });
 
+  test('«اقرأ الآية» opens the page at the same verse, not the study', () {
+    final c = candidates.firstWhere(
+      (c) => c.kind == SuggestionKind.reflectVerses,
+    );
+    expect(resolve(c.secondaryRoute!), '/mushaf');
+    final q = Uri.parse(c.secondaryRoute!).queryParameters;
+    expect(q['s'], '3');
+    expect(q['a'], '8');
+    expect(q.containsKey('study'), isFalse);
+  });
+
   test('every discovery opens its own place', () {
     final routes = {
       for (final c in candidates.where(

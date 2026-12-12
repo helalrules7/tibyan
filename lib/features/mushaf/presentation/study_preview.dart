@@ -362,6 +362,7 @@ class _QiraatStudyPreviewState extends ConsumerState<QiraatStudyPreview> {
                         'UthmanicHafs',
                         changed,
                       ),
+                    const SizedBox(height: 12),
                     OutlinedButton.icon(
                       onPressed: _loading
                           ? null
@@ -371,7 +372,7 @@ class _QiraatStudyPreviewState extends ConsumerState<QiraatStudyPreview> {
                         studyText(context, 'استمع إلى حفص', 'Listen to Hafs'),
                       ),
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 24),
                     if (warsh.connectionState != ConnectionState.done)
                       const Center(child: CircularProgressIndicator())
                     else if (verse == null)
@@ -389,6 +390,7 @@ class _QiraatStudyPreviewState extends ConsumerState<QiraatStudyPreview> {
                         'TibyanComparisonWarsh',
                         changed,
                       ),
+                      const SizedBox(height: 12),
                       OutlinedButton.icon(
                         onPressed: _loading
                             ? null

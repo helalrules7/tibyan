@@ -267,6 +267,8 @@ class SuggestionEngine {
       kind: SuggestionKind.reflectVerses,
       subject: '${near.surah}:${near.ayah}',
       route: studyRoute(near.surah, near.ayah),
+      // «اقرأ الآية»: the page at the verse, shaded.
+      secondaryRoute: verseRoute(near.surah, near.ayah),
       score: 0.6,
       args: {'surah': near.surah, 'ayah': near.ayah},
       reasons: [

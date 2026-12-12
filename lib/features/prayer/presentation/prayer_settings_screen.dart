@@ -8,6 +8,8 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/ui/app_toast.dart';
 import '../../../core/ui/look_kit.dart';
 import '../../../core/ui/responsive.dart';
+import '../../../core/ui/settings_guide.dart';
+import '../../../core/ui/settings_guides.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../mushaf/presentation/widgets/illuminated_frame.dart'
     show NumberFormatter;
@@ -628,6 +630,14 @@ class _FullScreenAdhanTileState extends ConsumerState<FullScreenAdhanTile> {
                 ),
               ),
               const SizedBox(width: 8),
+              SettingsGuideButton(
+                guide: (context) => buildSettingsGuide(
+                  context,
+                  GuideTopic.fullScreen,
+                  open: ref.read(prayerNativeProvider).requestFullScreen,
+                  isFixed: ref.read(prayerNativeProvider).canFullScreen,
+                ),
+              ),
               FilledButton(
                 key: const ValueKey('prayer-fullscreen-on'),
                 onPressed: () =>

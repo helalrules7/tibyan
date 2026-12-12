@@ -3,6 +3,9 @@ import 'dart:io' show Platform;
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import '../../../core/ui/app_toast.dart';
+import '../../../core/ui/settings_guides.dart';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -231,8 +234,20 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
       _suggest = false;
       _suggestDone = true;
     });
-    final fix =
-        await ref.read(prayerNativeProvider).locate(precise: true) ?? _fix;
+    final located = await ref.read(prayerNativeProvider).locate(precise: true);
+    if (located == null && mounted) {
+      // No location given: how to allow it in the settings.
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        appToast(
+          content: Text(l.prayerLocateFailed),
+          action: SnackBarAction(
+            label: l.guideHow,
+            onPressed: () => showLocationGuide(context),
+          ),
+        ),
+      );
+    }
+    final fix = located ?? _fix;
     if (mounted && fix != null) setState(() => _fix = fix);
     final id = await repo.addPlace(
       kind,

@@ -195,7 +195,7 @@ SuggestionText suggestionTextOf(
       l.sgReflectTitle,
       l.sgReflectBody(verse(n('surah'), n('ayah'))),
       l.sgReflectAction,
-      null,
+      l.sgReflectRead,
     ),
     SuggestionKind.afterLapse => (
       l.sgLapseTitle,

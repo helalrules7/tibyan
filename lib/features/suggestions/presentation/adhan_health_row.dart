@@ -46,14 +46,18 @@ class AdhanHealthRow extends ConsumerWidget {
               const SizedBox(height: 4),
               Text(text.body),
               const SizedBox(height: 8),
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: FilledButton(
-                  key: const ValueKey('adhan-health-fix'),
-                  onPressed: () =>
-                      fixAdhanProblem(ref.read(prayerNativeProvider), p),
-                  child: Text(text.action),
-                ),
+              Wrap(
+                spacing: 8,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  FilledButton(
+                    key: const ValueKey('adhan-health-fix'),
+                    onPressed: () =>
+                        fixAdhanProblem(ref.read(prayerNativeProvider), p),
+                    child: Text(text.action),
+                  ),
+                  AdhanGuideButton(problem: p),
+                ],
               ),
             ],
           ),

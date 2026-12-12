@@ -11296,7 +11296,7 @@ abstract class AppLocalizations {
   /// No description provided for @deleteDownloadSize.
   ///
   /// In ar, this message translates to:
-  /// **'الحجم: {size}'**
+  /// **'تتوفر بحذفه مساحة {size}.'**
   String deleteDownloadSize(String size);
 
   /// No description provided for @downloadDoneOne.
@@ -13146,6 +13146,294 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تظهر الخطة قبل رمضان بأسبوعين؛ هذه معاينة لها الآن.'**
   String get sgRamadanPreviewNote;
+
+  /// No description provided for @deleteDownloadOk.
+  ///
+  /// In ar, this message translates to:
+  /// **'احذف'**
+  String get deleteDownloadOk;
+
+  /// No description provided for @deleteDownloadButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف {name}'**
+  String deleteDownloadButton(String name);
+
+  /// No description provided for @deleteInUseTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'«{name}» مفتوح للقراءة'**
+  String deleteInUseTitle(String name);
+
+  /// No description provided for @deleteInUseBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يُحذف المصحف الذي تقرأ به الآن. انتقل إلى مصحف آخر أولًا.'**
+  String get deleteInUseBody;
+
+  /// No description provided for @deleteInUseSwitch.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتقل إلى {name} واحذف'**
+  String deleteInUseSwitch(String name);
+
+  /// No description provided for @guideHow.
+  ///
+  /// In ar, this message translates to:
+  /// **'كيف؟'**
+  String get guideHow;
+
+  /// No description provided for @guideSheetTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'خطوات الإعداد'**
+  String get guideSheetTitle;
+
+  /// No description provided for @guideStepLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخطوة {n}'**
+  String guideStepLabel(String n);
+
+  /// No description provided for @guideOpen.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح الإعداد'**
+  String get guideOpen;
+
+  /// No description provided for @guideDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمّ'**
+  String get guideDone;
+
+  /// No description provided for @guideOpens.
+  ///
+  /// In ar, this message translates to:
+  /// **'يفتح الزر صفحة تبيان في إعدادات الجهاز.'**
+  String get guideOpens;
+
+  /// No description provided for @guideComeBack.
+  ///
+  /// In ar, this message translates to:
+  /// **'ثم عُد إلى تبيان، وسيتحقق التطبيق تلقائيًا.'**
+  String get guideComeBack;
+
+  /// No description provided for @guideTap.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط «{item}».'**
+  String guideTap(String item);
+
+  /// No description provided for @guideTurnOn.
+  ///
+  /// In ar, this message translates to:
+  /// **'فعِّل «{item}».'**
+  String guideTurnOn(String item);
+
+  /// No description provided for @guideChoose.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر «{item}».'**
+  String guideChoose(String item);
+
+  /// No description provided for @gmSettings.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإعدادات'**
+  String get gmSettings;
+
+  /// No description provided for @gmApps.
+  ///
+  /// In ar, this message translates to:
+  /// **'التطبيقات'**
+  String get gmApps;
+
+  /// No description provided for @gmAppInfo.
+  ///
+  /// In ar, this message translates to:
+  /// **'معلومات التطبيق'**
+  String get gmAppInfo;
+
+  /// No description provided for @gmNotifications.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإشعارات'**
+  String get gmNotifications;
+
+  /// No description provided for @gmAllowNotifications.
+  ///
+  /// In ar, this message translates to:
+  /// **'السماح بالإشعارات'**
+  String get gmAllowNotifications;
+
+  /// No description provided for @gmAdhanChannel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأذان'**
+  String get gmAdhanChannel;
+
+  /// No description provided for @gmAlarms.
+  ///
+  /// In ar, this message translates to:
+  /// **'المنبّهات والتذكيرات'**
+  String get gmAlarms;
+
+  /// No description provided for @gmAllowAlarms.
+  ///
+  /// In ar, this message translates to:
+  /// **'السماح بضبط المنبّهات والتذكيرات'**
+  String get gmAllowAlarms;
+
+  /// No description provided for @gmFullScreen.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإشعارات بملء الشاشة'**
+  String get gmFullScreen;
+
+  /// No description provided for @gmAllowFullScreen.
+  ///
+  /// In ar, this message translates to:
+  /// **'السماح بالإشعارات بملء الشاشة'**
+  String get gmAllowFullScreen;
+
+  /// No description provided for @gmBatteryUsage.
+  ///
+  /// In ar, this message translates to:
+  /// **'استخدام بطارية التطبيق'**
+  String get gmBatteryUsage;
+
+  /// No description provided for @gmBackgroundUsage.
+  ///
+  /// In ar, this message translates to:
+  /// **'السماح بالاستخدام في الخلفية'**
+  String get gmBackgroundUsage;
+
+  /// No description provided for @gmUnrestricted.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير مقيَّد'**
+  String get gmUnrestricted;
+
+  /// No description provided for @gmOptimized.
+  ///
+  /// In ar, this message translates to:
+  /// **'مُحسَّن'**
+  String get gmOptimized;
+
+  /// No description provided for @gmRestricted.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقيَّد'**
+  String get gmRestricted;
+
+  /// No description provided for @gmBattery.
+  ///
+  /// In ar, this message translates to:
+  /// **'البطارية'**
+  String get gmBattery;
+
+  /// No description provided for @gmBatterySaver.
+  ///
+  /// In ar, this message translates to:
+  /// **'توفير البطارية'**
+  String get gmBatterySaver;
+
+  /// No description provided for @gmNoRestrictions.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا قيود'**
+  String get gmNoRestrictions;
+
+  /// No description provided for @gmAppLaunch.
+  ///
+  /// In ar, this message translates to:
+  /// **'تشغيل التطبيق'**
+  String get gmAppLaunch;
+
+  /// No description provided for @gmManageAuto.
+  ///
+  /// In ar, this message translates to:
+  /// **'إدارة تلقائية'**
+  String get gmManageAuto;
+
+  /// No description provided for @gmManageManually.
+  ///
+  /// In ar, this message translates to:
+  /// **'إدارة يدوية'**
+  String get gmManageManually;
+
+  /// No description provided for @gmPermissions.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأذونات'**
+  String get gmPermissions;
+
+  /// No description provided for @gmLocation.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموقع'**
+  String get gmLocation;
+
+  /// No description provided for @gmMicrophone.
+  ///
+  /// In ar, this message translates to:
+  /// **'الميكروفون'**
+  String get gmMicrophone;
+
+  /// No description provided for @gmCamera.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكاميرا'**
+  String get gmCamera;
+
+  /// No description provided for @gmStorage.
+  ///
+  /// In ar, this message translates to:
+  /// **'مساحة التخزين'**
+  String get gmStorage;
+
+  /// No description provided for @gmAllowWhileUsing.
+  ///
+  /// In ar, this message translates to:
+  /// **'السماح فقط أثناء استخدام التطبيق'**
+  String get gmAllowWhileUsing;
+
+  /// No description provided for @gmDontAllow.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدم السماح'**
+  String get gmDontAllow;
+
+  /// No description provided for @gmWhileUsing.
+  ///
+  /// In ar, this message translates to:
+  /// **'أثناء استخدام التطبيق'**
+  String get gmWhileUsing;
+
+  /// No description provided for @gmNever.
+  ///
+  /// In ar, this message translates to:
+  /// **'أبدًا'**
+  String get gmNever;
+
+  /// No description provided for @gmPrivacy.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخصوصية والأمن'**
+  String get gmPrivacy;
+
+  /// No description provided for @gmSystem.
+  ///
+  /// In ar, this message translates to:
+  /// **'النظام'**
+  String get gmSystem;
+
+  /// No description provided for @sgReflectRead.
+  ///
+  /// In ar, this message translates to:
+  /// **'اقرأ الآية'**
+  String get sgReflectRead;
 }
 
 class _AppLocalizationsDelegate

@@ -1201,24 +1201,20 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
     );
     // The verses of prostration, at hand for touch reading.
     if (settings.sajdahTimer) ref.watch(sajdahPositionsProvider);
-    ref.listen(recitationProvider.select((r) => (r.surah, r.ayah, r.word)), (
-      before,
-      now,
-    ) {
-      if (now.$2 == null) return;
-      // A recitation of another riwaya (from the listening screen): its
-      // verse numbers are not this mushaf's.
-      if (ref.read(recitationProvider).foreign) return;
-      // While a file loads, the verse reported is the new file's start
-      // until it is placed at the verse: following it turned the page to
-      // the surah's first page whenever the reader changed reciter.
-      if (ref.read(recitationProvider).loading) return;
-      // Words matter only where a verse can run over a page break.
-      final verse = before?.$1 != now.$1 || before?.$2 != now.$2;
-      if (verse || edition == MushafEdition.shamarly) {
+    ref.listen(
+      recitationProvider.select((r) => (r.surah, r.ayah, r.word, r.loading)),
+      (before, now) {
+        if (now.$2 == null) return;
+        // A recitation of another riwaya (from the listening screen): its
+        // verse numbers are not this mushaf's.
+        if (ref.read(recitationProvider).foreign) return;
+        // While a file loads, the verse reported is the new file's start
+        // until it is placed at the verse: following it turned the page to
+        // the surah's first page whenever the reader changed reciter.
+        if (!recitationTurnsPage(before, now, edition)) return;
         _follow((surah: now.$1, ayah: now.$2!), now.$3);
-      }
-    });
+      },
+    );
     final markerImages = ref.watch(markerImagesProvider).value;
     // «Follows the theme»: the theme's own marker, or Zakhrafa's rosette.
     final themeArt = settings.markerStyle == MarkerStyle.theme
@@ -3654,4 +3650,23 @@ class _WithoutKeyboard extends StatelessWidget {
     removeBottom: true,
     child: child,
   );
+}
+
+/// Whether a recitation update ([before] → [now]: surah, verse, word,
+/// loading) should turn the page in [edition]. Nothing while a file loads
+/// (the verse is the new file's start until it is placed); the end of a
+/// load counts as a new verse: the next surah's first verse is reported
+/// while its file loads and does not change once loaded, so the page did
+/// not turn from al-Fatiha to al-Baqarah. Words matter only where a verse
+/// can run over a page break (Shamarly).
+@visibleForTesting
+bool recitationTurnsPage(
+  (int, int?, int?, bool)? before,
+  (int, int?, int?, bool) now,
+  MushafEdition edition,
+) {
+  if (now.$2 == null || now.$4) return false;
+  final verse =
+      before?.$1 != now.$1 || before?.$2 != now.$2 || before?.$4 == true;
+  return verse || edition == MushafEdition.shamarly;
 }

@@ -6734,7 +6734,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String deleteDownloadSize(String size) {
-    return 'الحجم: $size';
+    return 'تتوفر بحذفه مساحة $size.';
   }
 
   @override
@@ -7950,4 +7950,163 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get sgRamadanPreviewNote =>
       'تظهر الخطة قبل رمضان بأسبوعين؛ هذه معاينة لها الآن.';
+
+  @override
+  String get deleteDownloadOk => 'احذف';
+
+  @override
+  String deleteDownloadButton(String name) {
+    return 'حذف $name';
+  }
+
+  @override
+  String deleteInUseTitle(String name) {
+    return '«$name» مفتوح للقراءة';
+  }
+
+  @override
+  String get deleteInUseBody =>
+      'لا يُحذف المصحف الذي تقرأ به الآن. انتقل إلى مصحف آخر أولًا.';
+
+  @override
+  String deleteInUseSwitch(String name) {
+    return 'انتقل إلى $name واحذف';
+  }
+
+  @override
+  String get guideHow => 'كيف؟';
+
+  @override
+  String get guideSheetTitle => 'خطوات الإعداد';
+
+  @override
+  String guideStepLabel(String n) {
+    return 'الخطوة $n';
+  }
+
+  @override
+  String get guideOpen => 'افتح الإعداد';
+
+  @override
+  String get guideDone => 'تمّ';
+
+  @override
+  String get guideOpens => 'يفتح الزر صفحة تبيان في إعدادات الجهاز.';
+
+  @override
+  String get guideComeBack => 'ثم عُد إلى تبيان، وسيتحقق التطبيق تلقائيًا.';
+
+  @override
+  String guideTap(String item) {
+    return 'اضغط «$item».';
+  }
+
+  @override
+  String guideTurnOn(String item) {
+    return 'فعِّل «$item».';
+  }
+
+  @override
+  String guideChoose(String item) {
+    return 'اختر «$item».';
+  }
+
+  @override
+  String get gmSettings => 'الإعدادات';
+
+  @override
+  String get gmApps => 'التطبيقات';
+
+  @override
+  String get gmAppInfo => 'معلومات التطبيق';
+
+  @override
+  String get gmNotifications => 'الإشعارات';
+
+  @override
+  String get gmAllowNotifications => 'السماح بالإشعارات';
+
+  @override
+  String get gmAdhanChannel => 'الأذان';
+
+  @override
+  String get gmAlarms => 'المنبّهات والتذكيرات';
+
+  @override
+  String get gmAllowAlarms => 'السماح بضبط المنبّهات والتذكيرات';
+
+  @override
+  String get gmFullScreen => 'الإشعارات بملء الشاشة';
+
+  @override
+  String get gmAllowFullScreen => 'السماح بالإشعارات بملء الشاشة';
+
+  @override
+  String get gmBatteryUsage => 'استخدام بطارية التطبيق';
+
+  @override
+  String get gmBackgroundUsage => 'السماح بالاستخدام في الخلفية';
+
+  @override
+  String get gmUnrestricted => 'غير مقيَّد';
+
+  @override
+  String get gmOptimized => 'مُحسَّن';
+
+  @override
+  String get gmRestricted => 'مقيَّد';
+
+  @override
+  String get gmBattery => 'البطارية';
+
+  @override
+  String get gmBatterySaver => 'توفير البطارية';
+
+  @override
+  String get gmNoRestrictions => 'لا قيود';
+
+  @override
+  String get gmAppLaunch => 'تشغيل التطبيق';
+
+  @override
+  String get gmManageAuto => 'إدارة تلقائية';
+
+  @override
+  String get gmManageManually => 'إدارة يدوية';
+
+  @override
+  String get gmPermissions => 'الأذونات';
+
+  @override
+  String get gmLocation => 'الموقع';
+
+  @override
+  String get gmMicrophone => 'الميكروفون';
+
+  @override
+  String get gmCamera => 'الكاميرا';
+
+  @override
+  String get gmStorage => 'مساحة التخزين';
+
+  @override
+  String get gmAllowWhileUsing => 'السماح فقط أثناء استخدام التطبيق';
+
+  @override
+  String get gmDontAllow => 'عدم السماح';
+
+  @override
+  String get gmWhileUsing => 'أثناء استخدام التطبيق';
+
+  @override
+  String get gmNever => 'أبدًا';
+
+  @override
+  String get gmPrivacy => 'الخصوصية والأمن';
+
+  @override
+  String get gmSystem => 'النظام';
+
+  @override
+  String get sgReflectRead => 'اقرأ الآية';
 }

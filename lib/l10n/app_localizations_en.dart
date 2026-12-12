@@ -6678,7 +6678,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String deleteDownloadSize(String size) {
-    return 'Size: $size';
+    return 'Frees $size.';
   }
 
   @override
@@ -7883,4 +7883,165 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get sgRamadanPreviewNote =>
       'The plan appears two weeks before Ramadan; this previews it now.';
+
+  @override
+  String get deleteDownloadOk => 'Delete';
+
+  @override
+  String deleteDownloadButton(String name) {
+    return 'Delete $name';
+  }
+
+  @override
+  String deleteInUseTitle(String name) {
+    return '“$name” is open for reading';
+  }
+
+  @override
+  String get deleteInUseBody =>
+      'The mushaf you are reading can\'t be deleted. Switch to another edition first.';
+
+  @override
+  String deleteInUseSwitch(String name) {
+    return 'Switch to $name and delete';
+  }
+
+  @override
+  String get guideHow => 'How?';
+
+  @override
+  String get guideSheetTitle => 'Steps in Settings';
+
+  @override
+  String guideStepLabel(String n) {
+    return 'Step $n';
+  }
+
+  @override
+  String get guideOpen => 'Open settings';
+
+  @override
+  String get guideDone => 'Done';
+
+  @override
+  String get guideOpens =>
+      'The button opens Tibyan\'s page in your device settings.';
+
+  @override
+  String get guideComeBack =>
+      'Then return to Tibyan; it checks again by itself.';
+
+  @override
+  String guideTap(String item) {
+    return 'Tap “$item”.';
+  }
+
+  @override
+  String guideTurnOn(String item) {
+    return 'Turn on “$item”.';
+  }
+
+  @override
+  String guideChoose(String item) {
+    return 'Choose “$item”.';
+  }
+
+  @override
+  String get gmSettings => 'Settings';
+
+  @override
+  String get gmApps => 'Apps';
+
+  @override
+  String get gmAppInfo => 'App info';
+
+  @override
+  String get gmNotifications => 'Notifications';
+
+  @override
+  String get gmAllowNotifications => 'Allow notifications';
+
+  @override
+  String get gmAdhanChannel => 'Adhan';
+
+  @override
+  String get gmAlarms => 'Alarms & reminders';
+
+  @override
+  String get gmAllowAlarms => 'Allow setting alarms and reminders';
+
+  @override
+  String get gmFullScreen => 'Full-screen notifications';
+
+  @override
+  String get gmAllowFullScreen => 'Allow full-screen notifications';
+
+  @override
+  String get gmBatteryUsage => 'App battery usage';
+
+  @override
+  String get gmBackgroundUsage => 'Allow background usage';
+
+  @override
+  String get gmUnrestricted => 'Unrestricted';
+
+  @override
+  String get gmOptimized => 'Optimized';
+
+  @override
+  String get gmRestricted => 'Restricted';
+
+  @override
+  String get gmBattery => 'Battery';
+
+  @override
+  String get gmBatterySaver => 'Battery saver';
+
+  @override
+  String get gmNoRestrictions => 'No restrictions';
+
+  @override
+  String get gmAppLaunch => 'App launch';
+
+  @override
+  String get gmManageAuto => 'Manage automatically';
+
+  @override
+  String get gmManageManually => 'Manage manually';
+
+  @override
+  String get gmPermissions => 'Permissions';
+
+  @override
+  String get gmLocation => 'Location';
+
+  @override
+  String get gmMicrophone => 'Microphone';
+
+  @override
+  String get gmCamera => 'Camera';
+
+  @override
+  String get gmStorage => 'Storage';
+
+  @override
+  String get gmAllowWhileUsing => 'Allow only while using the app';
+
+  @override
+  String get gmDontAllow => 'Don\'t allow';
+
+  @override
+  String get gmWhileUsing => 'While Using the App';
+
+  @override
+  String get gmNever => 'Never';
+
+  @override
+  String get gmPrivacy => 'Privacy & Security';
+
+  @override
+  String get gmSystem => 'System';
+
+  @override
+  String get sgReflectRead => 'Read the verse';
 }

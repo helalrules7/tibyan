@@ -129,36 +129,14 @@ class PrayerNative(
                 }
                 "canExact" -> result.success(AdhanAlarms.canExact(ctx))
                 "requestExact" -> {
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                        activity.startActivity(
-                            Intent(
-                                Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
-                                Uri.fromParts("package", activity.packageName, null),
-                            ),
-                        )
-                    }
+                    SettingsLinks.open(activity, SettingsLinks.Link.EXACT)
                     result.success(null)
                 }
                 "canFullScreen" -> result.success(AdhanService.fullScreenAllowed(ctx))
                 "requestFullScreen" -> {
                     // Android 14+: the app's own «full-screen notifications»
                     // page; where a phone lacks it, its notification settings.
-                    if (Build.VERSION.SDK_INT >= 34) {
-                        val pkg = activity.packageName
-                        try {
-                            activity.startActivity(
-                                Intent(
-                                    Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT,
-                                    Uri.fromParts("package", pkg, null),
-                                ),
-                            )
-                        } catch (_: Exception) {
-                            activity.startActivity(
-                                Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-                                    .putExtra(Settings.EXTRA_APP_PACKAGE, pkg),
-                            )
-                        }
-                    }
+                    SettingsLinks.open(activity, SettingsLinks.Link.FULL_SCREEN)
                     result.success(null)
                 }
                 "schedulePrayedAsks" -> {
@@ -170,31 +148,18 @@ class PrayerNative(
                 "health" -> result.success(AdhanHealth.read(ctx).toMap())
                 "healthNotice" -> result.success(AdhanHealth.notifyIfDue(ctx))
                 "openNotificationSettings" -> {
-                    open(
-                        Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-                            .putExtra(Settings.EXTRA_APP_PACKAGE, activity.packageName),
-                    )
+                    SettingsLinks.open(activity, SettingsLinks.Link.NOTIFICATIONS)
                     result.success(null)
                 }
                 "openChannelSettings" -> {
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                        open(
-                            Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
-                                .putExtra(Settings.EXTRA_APP_PACKAGE, activity.packageName)
-                                .putExtra(Settings.EXTRA_CHANNEL_ID, AdhanService.CHANNEL),
-                        )
-                    }
+                    SettingsLinks.open(activity, SettingsLinks.Link.CHANNEL, AdhanService.CHANNEL)
                     result.success(null)
                 }
                 "openBatterySettings" -> {
-                    // The app's own page (its battery entry is there), not the
-                    // optimisation list, where Tibyan is hidden under
-                    // «غير محسّن» and hard to find. No
+                    // «App battery usage» where the phone has it (AOSP,
+                    // Pixel, Motorola), else the app's details page. No
                     // REQUEST_IGNORE_BATTERY_OPTIMIZATIONS.
-                    open(
-                        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
-                            .setData(android.net.Uri.fromParts("package", activity.packageName, null)),
-                    )
+                    SettingsLinks.open(activity, SettingsLinks.Link.BATTERY)
                     result.success(null)
                 }
                 else -> result.notImplemented()
@@ -202,22 +167,6 @@ class PrayerNative(
         }
         AdhanService.onPlaying = { playing ->
             activity.runOnUiThread { channel.invokeMethod("playing", playing) }
-        }
-    }
-
-    /** A system page; the app's details page where a phone lacks it. */
-    private fun open(i: Intent) {
-        try {
-            activity.startActivity(i)
-        } catch (_: Exception) {
-            try {
-                activity.startActivity(
-                    Intent(
-                        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                        Uri.fromParts("package", activity.packageName, null),
-                    ),
-                )
-            } catch (_: Exception) {}
         }
     }
 

@@ -225,6 +225,12 @@ class SuggestionCardBody extends ConsumerWidget {
                 onPressed: () => openSuggestion(context, ref, s),
                 child: Text(t.action),
               ),
+              if (s.kind == SuggestionKind.adhanHealth)
+                AdhanGuideButton(
+                  problem: AdhanProblem.values.byName(
+                    s.args['problem']! as String,
+                  ),
+                ),
               if (t.secondary != null && s.secondaryRoute != null)
                 OutlinedButton(
                   onPressed: () =>
