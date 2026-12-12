@@ -13134,6 +13134,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{surah}: أتممت الرحلة'**
   String hcJourneyDone(String surah);
+
+  /// No description provided for @sgPreviewGroup.
+  ///
+  /// In ar, this message translates to:
+  /// **'معاينة'**
+  String get sgPreviewGroup;
+
+  /// No description provided for @sgRamadanPreviewNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'تظهر الخطة قبل رمضان بأسبوعين؛ هذه معاينة لها الآن.'**
+  String get sgRamadanPreviewNote;
 }
 
 class _AppLocalizationsDelegate

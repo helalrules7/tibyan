@@ -128,24 +128,20 @@ class SuggestionsSettingsScreen extends ConsumerWidget {
                     ],
                   ),
                   const SizedBox(height: 16),
-                  if (studyPreviewEnabled) ...[
-                    OutlinedButton.icon(
-                      key: const ValueKey('sg-ramadan-preview'),
-                      style: OutlinedButton.styleFrom(
-                        minimumSize: const Size.fromHeight(48),
-                        alignment: AlignmentDirectional.centerStart,
-                        foregroundColor: look.accent,
-                        side: BorderSide(color: look.accent),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(look.radius),
+                  if (studyPreviewEnabled)
+                    group(l.sgPreviewGroup, [
+                      ListTile(
+                        key: const ValueKey('sg-ramadan-preview'),
+                        leading: Icon(
+                          Icons.nightlight_outlined,
+                          color: look.accent,
                         ),
+                        title: Text(l.sgRamadanPreview),
+                        subtitle: Text(l.sgRamadanPreviewNote),
+                        trailing: Icon(Icons.chevron_right, color: look.sub),
+                        onTap: () => context.push('$ramadanRoute?preview=1'),
                       ),
-                      icon: const Icon(Icons.nightlight_outlined),
-                      onPressed: () => context.push('$ramadanRoute?preview=1'),
-                      label: Text(l.sgRamadanPreview),
-                    ),
-                    const SizedBox(height: 12),
-                  ],
+                    ]),
                   FilledButton.icon(
                     key: const ValueKey('sg-clear'),
                     style: FilledButton.styleFrom(

@@ -7943,4 +7943,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String hcJourneyDone(String surah) {
     return '$surah: أتممت الرحلة';
   }
+
+  @override
+  String get sgPreviewGroup => 'معاينة';
+
+  @override
+  String get sgRamadanPreviewNote =>
+      'تظهر الخطة قبل رمضان بأسبوعين؛ هذه معاينة لها الآن.';
 }

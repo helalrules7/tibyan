@@ -7876,4 +7876,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String hcJourneyDone(String surah) {
     return '$surah: journey complete';
   }
+
+  @override
+  String get sgPreviewGroup => 'Preview';
+
+  @override
+  String get sgRamadanPreviewNote =>
+      'The plan appears two weeks before Ramadan; this previews it now.';
 }

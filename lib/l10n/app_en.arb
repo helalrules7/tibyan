@@ -3059,5 +3059,7 @@
   "hcJourneyStep": "{surah}: step {step} of {total}",
   "@hcJourneyStep": {"placeholders": {"surah": {"type": "String"}, "step": {"type": "String"}, "total": {"type": "String"}}},
   "hcJourneyDone": "{surah}: journey complete",
-  "@hcJourneyDone": {"placeholders": {"surah": {"type": "String"}}}
+  "@hcJourneyDone": {"placeholders": {"surah": {"type": "String"}}},
+  "sgPreviewGroup": "Preview",
+  "sgRamadanPreviewNote": "The plan appears two weeks before Ramadan; this previews it now."
 }

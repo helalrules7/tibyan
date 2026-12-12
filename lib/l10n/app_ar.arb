@@ -5265,5 +5265,7 @@
   "hcJourneyStep": "{surah}: الخطوة {step} من {total}",
   "@hcJourneyStep": {"placeholders": {"surah": {"type": "String"}, "step": {"type": "String"}, "total": {"type": "String"}}},
   "hcJourneyDone": "{surah}: أتممت الرحلة",
-  "@hcJourneyDone": {"placeholders": {"surah": {"type": "String"}}}
+  "@hcJourneyDone": {"placeholders": {"surah": {"type": "String"}}},
+  "sgPreviewGroup": "معاينة",
+  "sgRamadanPreviewNote": "تظهر الخطة قبل رمضان بأسبوعين؛ هذه معاينة لها الآن."
 }
