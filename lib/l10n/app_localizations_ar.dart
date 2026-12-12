@@ -7873,7 +7873,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get sgAdhanBatteryBody =>
-      'استثنِ تبيان من تحسين البطارية ليُرفع الأذان في وقته.';
+      'افتح «البطارية» واختر «غير مقيّد» ليُرفع الأذان في وقته.';
 
   @override
   String get sgAdhanBatteryAction => 'افتح إعداد البطارية';

@@ -66,7 +66,11 @@ object AdhanHealth {
         }
         val battery = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             ctx.getSystemService(PowerManager::class.java)
-                .isIgnoringBatteryOptimizations(ctx.packageName)
+                .isIgnoringBatteryOptimizations(ctx.packageName) &&
+                // «مقيّد» (background restricted) also holds alarms back.
+                (Build.VERSION.SDK_INT < Build.VERSION_CODES.P ||
+                    !ctx.getSystemService(android.app.ActivityManager::class.java)
+                        .isBackgroundRestricted)
         } else {
             true
         }

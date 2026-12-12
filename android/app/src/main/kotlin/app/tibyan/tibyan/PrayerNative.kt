@@ -187,10 +187,14 @@ class PrayerNative(
                     result.success(null)
                 }
                 "openBatterySettings" -> {
-                    // The list page: no REQUEST_IGNORE_BATTERY_OPTIMIZATIONS.
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                        open(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
-                    }
+                    // The app's own page (its battery entry is there), not the
+                    // optimisation list, where Tibyan is hidden under
+                    // «غير محسّن» and hard to find. No
+                    // REQUEST_IGNORE_BATTERY_OPTIMIZATIONS.
+                    open(
+                        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                            .setData(android.net.Uri.fromParts("package", activity.packageName, null)),
+                    )
                     result.success(null)
                 }
                 else -> result.notImplemented()

@@ -13036,7 +13036,7 @@ abstract class AppLocalizations {
   /// No description provided for @sgAdhanBatteryBody.
   ///
   /// In ar, this message translates to:
-  /// **'استثنِ تبيان من تحسين البطارية ليُرفع الأذان في وقته.'**
+  /// **'افتح «البطارية» واختر «غير مقيّد» ليُرفع الأذان في وقته.'**
   String get sgAdhanBatteryBody;
 
   /// No description provided for @sgAdhanBatteryAction.

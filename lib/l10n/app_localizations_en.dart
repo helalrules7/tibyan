@@ -7806,7 +7806,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sgAdhanBatteryBody =>
-      'Exclude Tibyan from battery optimization so the adhan sounds on time.';
+      'Open Battery and choose Unrestricted so the adhan sounds on time.';
 
   @override
   String get sgAdhanBatteryAction => 'Open battery settings';
