@@ -282,7 +282,9 @@ void main() {
             }
           });
         }
-        tester.view.physicalSize = const Size(393, 852) * 2;
+        // The settings whole, down to its buttons.
+        tester.view.physicalSize =
+            Size(393, name == 'settings' ? 1900 : 852) * 2;
         tester.view.devicePixelRatio = 2;
         addTearDown(tester.view.reset);
         final theme = buildTheme(

@@ -1113,10 +1113,6 @@ class _ElderlyHome extends ConsumerWidget {
                   key: const ValueKey('home-suggestion'),
                   surface: (child) => _HomeCardSurface(child: child),
                 ),
-                HomePlansCard(
-                  surah: position?.surah ?? 1,
-                  surface: (c) => _HomeCardSurface(child: c),
-                ),
                 const SizedBox(height: 16),
                 _BigAction(
                   icon: Icons.task_alt_outlined,
@@ -1147,6 +1143,10 @@ class _ElderlyHome extends ConsumerWidget {
                   label: l.tasmeeTitle,
                   detail: l.tasmeeDescription,
                   onTap: () => showTasmeeSetup(context),
+                ),
+                HomePlansCard(
+                  surah: position?.surah ?? 1,
+                  surface: (c) => _HomeCardSurface(child: c),
                 ),
               ],
             ),

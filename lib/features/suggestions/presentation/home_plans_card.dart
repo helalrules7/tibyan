@@ -199,12 +199,7 @@ class HomePlansCard extends ConsumerWidget {
                   ],
                 ),
               ),
-              Icon(
-                Directionality.of(context) == TextDirection.rtl
-                    ? Icons.chevron_left
-                    : Icons.chevron_right,
-                color: look.sub,
-              ),
+              Icon(Icons.chevron_right, color: look.sub),
             ],
           ),
         ),
@@ -254,6 +249,7 @@ class HomePlansCard extends ConsumerWidget {
                         child: SizedBox(
                           height: 6 * k,
                           child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               for (var i = 0; i < strip.length; i++) ...[
                                 if (i > 0) const SizedBox(width: 2),
