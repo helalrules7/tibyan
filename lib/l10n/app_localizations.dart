@@ -11296,7 +11296,7 @@ abstract class AppLocalizations {
   /// No description provided for @deleteDownloadSize.
   ///
   /// In ar, this message translates to:
-  /// **'الحجم: {size}'**
+  /// **'تتوفر بحذفه مساحة {size}.'**
   String deleteDownloadSize(String size);
 
   /// No description provided for @downloadDoneOne.
@@ -11880,6 +11880,1578 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'التلاوات والقرّاء'**
   String get homeListenHint;
+
+  /// No description provided for @sgDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'{n, plural, =1{يوم واحد} =2{يومان} few{{count} أيام} many{{count} يومًا} other{{count} يوم}}'**
+  String sgDays(int n, String count);
+
+  /// No description provided for @sgPages.
+  ///
+  /// In ar, this message translates to:
+  /// **'{n, plural, =1{صفحة واحدة} =2{صفحتان} few{{count} صفحات} many{{count} صفحة} other{{count} صفحة}}'**
+  String sgPages(int n, String count);
+
+  /// No description provided for @sgWords.
+  ///
+  /// In ar, this message translates to:
+  /// **'{n, plural, =1{كلمة واحدة} =2{كلمتان} few{{count} كلمات} many{{count} كلمة} other{{count} كلمة}}'**
+  String sgWords(int n, String count);
+
+  /// No description provided for @sgSessions.
+  ///
+  /// In ar, this message translates to:
+  /// **'{n, plural, =1{جلسة واحدة} =2{جلستان} few{{count} جلسات} many{{count} جلسة} other{{count} جلسة}}'**
+  String sgSessions(int n, String count);
+
+  /// No description provided for @sgNotes.
+  ///
+  /// In ar, this message translates to:
+  /// **'{n, plural, =1{ملاحظة واحدة} =2{ملاحظتان} few{{count} ملاحظات} many{{count} ملاحظة} other{{count} ملاحظة}}'**
+  String sgNotes(int n, String count);
+
+  /// No description provided for @sgMinutes.
+  ///
+  /// In ar, this message translates to:
+  /// **'{n, plural, =1{دقيقة واحدة} =2{دقيقتان} few{{count} دقائق} many{{count} دقيقة} other{{count} دقيقة}}'**
+  String sgMinutes(int n, String count);
+
+  /// No description provided for @sgTimes.
+  ///
+  /// In ar, this message translates to:
+  /// **'{n, plural, =1{مرة واحدة} =2{مرتان} few{{count} مرات} many{{count} مرة} other{{count} مرة}}'**
+  String sgTimes(int n, String count);
+
+  /// No description provided for @sgSurahs.
+  ///
+  /// In ar, this message translates to:
+  /// **'{n, plural, =1{سورة واحدة} =2{سورتان} few{{count} سور} many{{count} سورة} other{{count} سورة}}'**
+  String sgSurahs(int n, String count);
+
+  /// No description provided for @sgKindMemoryReview.
+  ///
+  /// In ar, this message translates to:
+  /// **'مراجعة الحفظ'**
+  String get sgKindMemoryReview;
+
+  /// No description provided for @sgKindMutashabihat.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتشابهات'**
+  String get sgKindMutashabihat;
+
+  /// No description provided for @sgKindWirdPace.
+  ///
+  /// In ar, this message translates to:
+  /// **'الورد'**
+  String get sgKindWirdPace;
+
+  /// No description provided for @sgKindKhatmaSchedule.
+  ///
+  /// In ar, this message translates to:
+  /// **'الختمة في موعدها'**
+  String get sgKindKhatmaSchedule;
+
+  /// No description provided for @sgKindAdhanIqama.
+  ///
+  /// In ar, this message translates to:
+  /// **'بين الأذان والإقامة'**
+  String get sgKindAdhanIqama;
+
+  /// No description provided for @sgKindReflectVerses.
+  ///
+  /// In ar, this message translates to:
+  /// **'آيات للتدبّر'**
+  String get sgKindReflectVerses;
+
+  /// No description provided for @sgKindAfterLapse.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد الانقطاع'**
+  String get sgKindAfterLapse;
+
+  /// No description provided for @sgKindWeeklySummary.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملخص الأسبوع'**
+  String get sgKindWeeklySummary;
+
+  /// No description provided for @sgKindReflectionNotes.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظات التدبّر'**
+  String get sgKindReflectionNotes;
+
+  /// No description provided for @sgKindTafsir.
+  ///
+  /// In ar, this message translates to:
+  /// **'التفسير'**
+  String get sgKindTafsir;
+
+  /// No description provided for @sgKindAdhkar.
+  ///
+  /// In ar, this message translates to:
+  /// **'التسبيح والأذكار'**
+  String get sgKindAdhkar;
+
+  /// No description provided for @sgKindDiscover.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتشف تبيان'**
+  String get sgKindDiscover;
+
+  /// No description provided for @sgLater.
+  ///
+  /// In ar, this message translates to:
+  /// **'لاحقًا'**
+  String get sgLater;
+
+  /// No description provided for @sgWhy.
+  ///
+  /// In ar, this message translates to:
+  /// **'لماذا؟'**
+  String get sgWhy;
+
+  /// No description provided for @sgWhyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لماذا هذا الاقتراح؟'**
+  String get sgWhyTitle;
+
+  /// No description provided for @sgKindOff.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا تقترح هذا النوع مرة أخرى'**
+  String get sgKindOff;
+
+  /// No description provided for @sgKindOffDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'لن يُقترح هذا النوع. يمكنك إعادته من الإعدادات.'**
+  String get sgKindOffDone;
+
+  /// No description provided for @sgOnDevice.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذه المعلومات محسوبة على جهازك فقط، ولا يخرج منها شيء إلى أي خادم.'**
+  String get sgOnDevice;
+
+  /// No description provided for @sgVerse.
+  ///
+  /// In ar, this message translates to:
+  /// **'{surah} {ayah}'**
+  String sgVerse(String surah, String ayah);
+
+  /// No description provided for @sgMemoryTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سورة {surah} تحتاج مراجعة'**
+  String sgMemoryTitle(String surah);
+
+  /// No description provided for @sgMemoryDueBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر مراجعة لها قبل {days}، وموعدها قد حلّ.'**
+  String sgMemoryDueBody(String days);
+
+  /// No description provided for @sgMemorySlipsBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'{words} في تسميعك الأخير لها.'**
+  String sgMemorySlipsBody(String words);
+
+  /// No description provided for @sgTasmeeNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'سمّع الآن'**
+  String get sgTasmeeNow;
+
+  /// No description provided for @sgMutTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تخلط بين آيتين متشابهتين'**
+  String get sgMutTitle;
+
+  /// No description provided for @sgMutBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'{a} و{b}.'**
+  String sgMutBody(String a, String b);
+
+  /// No description provided for @sgMutAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'قارن الآيتين'**
+  String get sgMutAction;
+
+  /// No description provided for @sgWirdTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'بقيت {pages} لإتمام الجزء {juz}'**
+  String sgWirdTitle(String pages, String juz);
+
+  /// No description provided for @sgWirdTitleNoJuz.
+  ///
+  /// In ar, this message translates to:
+  /// **'بقيت {pages} من ورد اليوم'**
+  String sgWirdTitleNoJuz(String pages);
+
+  /// No description provided for @sgWirdBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'نحو {minutes} بسرعتك المعتادة.'**
+  String sgWirdBody(String minutes);
+
+  /// No description provided for @sgReadNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'اقرأ الآن'**
+  String get sgReadNow;
+
+  /// No description provided for @sgLateTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'على سرعتك ستختم بعد موعدك بـ{days}'**
+  String sgLateTitle(String days);
+
+  /// No description provided for @sgLateBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنت متأخر {pages}، ويمكنك تعديل الوتيرة.'**
+  String sgLateBody(String pages);
+
+  /// No description provided for @sgLateAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدّل الوتيرة'**
+  String get sgLateAction;
+
+  /// No description provided for @sgIqamaTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لديك نحو {minutes}: {pages} من وردك'**
+  String sgIqamaTitle(String minutes, String pages);
+
+  /// No description provided for @sgIqamaBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'يظهر هذا بعد الأذان فقط.'**
+  String get sgIqamaBody;
+
+  /// No description provided for @sgReflectTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'آية قريبة في المعنى من ملاحظتك الأخيرة'**
+  String get sgReflectTitle;
+
+  /// No description provided for @sgReflectBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'{verse}، وجدها البحث بالمعنى في التطبيق.'**
+  String sgReflectBody(String verse);
+
+  /// No description provided for @sgReflectAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'تدبّر الآية'**
+  String get sgReflectAction;
+
+  /// No description provided for @sgLapseTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ورد أخفّ ليومين حتى تعود لعادتك'**
+  String get sgLapseTitle;
+
+  /// No description provided for @sgLapseBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'{pages} بدل {usual}.'**
+  String sgLapseBody(String pages, String usual);
+
+  /// No description provided for @sgStart.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ'**
+  String get sgStart;
+
+  /// No description provided for @sgWeekTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أسبوعك مع القرآن'**
+  String get sgWeekTitle;
+
+  /// No description provided for @sgWeekBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'{pages} في {days}، وسمّعت {surahs}.'**
+  String sgWeekBody(String pages, String days, String surahs);
+
+  /// No description provided for @sgWeekWeakest.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحتاج سورة {surah} إلى مراجعة هذا الأسبوع.'**
+  String sgWeekWeakest(String surah);
+
+  /// No description provided for @sgWeekAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ بسورة {surah}'**
+  String sgWeekAction(String surah);
+
+  /// No description provided for @sgWeekOpen.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح الملخص'**
+  String get sgWeekOpen;
+
+  /// No description provided for @sgNotesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لك {notes} على سورة {surah}'**
+  String sgNotesTitle(String notes, String surah);
+
+  /// No description provided for @sgNotesBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اقرأها قبل ورد اليوم.'**
+  String get sgNotesBody;
+
+  /// No description provided for @sgNotesAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح الملاحظات'**
+  String get sgNotesAction;
+
+  /// No description provided for @sgTafsirTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفسير ورد اليوم جاهز'**
+  String get sgTafsirTitle;
+
+  /// No description provided for @sgTafsirBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'يبدأ من {verse}.'**
+  String sgTafsirBody(String verse);
+
+  /// No description provided for @sgTafsirAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح التفسير'**
+  String get sgTafsirAction;
+
+  /// No description provided for @sgAdhkarMorningTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تقرأ أذكار الصباح بعد'**
+  String get sgAdhkarMorningTitle;
+
+  /// No description provided for @sgAdhkarEveningTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تقرأ أذكار المساء بعد'**
+  String get sgAdhkarEveningTitle;
+
+  /// No description provided for @sgAdhkarBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'مضى وقتك المعتاد لها.'**
+  String get sgAdhkarBody;
+
+  /// No description provided for @sgAdhkarAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'اقرأ الأذكار'**
+  String get sgAdhkarAction;
+
+  /// No description provided for @sgDiscTasmeeTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تبيان يسمع تلاوتك ويصحّحها'**
+  String get sgDiscTasmeeTitle;
+
+  /// No description provided for @sgDiscTasmeeBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اقرأ من حفظك، ويُظهر لك التطبيق مواضع الخطأ كلمةً كلمة، على جهازك دون إنترنت.'**
+  String get sgDiscTasmeeBody;
+
+  /// No description provided for @sgDiscTasmeeAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرّب التسميع'**
+  String get sgDiscTasmeeAction;
+
+  /// No description provided for @sgDiscWidgetTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضع آية اليوم على الشاشة الرئيسية لهاتفك'**
+  String get sgDiscWidgetTitle;
+
+  /// No description provided for @sgDiscWidgetBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدوات تبيان تعرض الآية وورد اليوم دون فتح التطبيق.'**
+  String get sgDiscWidgetBody;
+
+  /// No description provided for @sgDiscWidgetAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'اعرف الطريقة'**
+  String get sgDiscWidgetAction;
+
+  /// No description provided for @sgDiscNightTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرّب الوضع الليلي للقراءة مساءً'**
+  String get sgDiscNightTitle;
+
+  /// No description provided for @sgDiscNightBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقرأ ليلًا بالشكل الفاتح.'**
+  String get sgDiscNightBody;
+
+  /// No description provided for @sgDiscNightAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح المظهر'**
+  String get sgDiscNightAction;
+
+  /// No description provided for @sgDiscTafsirTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'نزّل التفسير للقراءة دون إنترنت'**
+  String get sgDiscTafsirTitle;
+
+  /// No description provided for @sgDiscTafsirBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفتح التفسير كثيرًا، ويمكنك تنزيل تفاسير أخرى إلى جهازك.'**
+  String get sgDiscTafsirBody;
+
+  /// No description provided for @sgDiscTafsirAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح التنزيلات'**
+  String get sgDiscTafsirAction;
+
+  /// No description provided for @sgDiscQiblaTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'احفظ القبلة في أماكنك'**
+  String get sgDiscQiblaTitle;
+
+  /// No description provided for @sgDiscQiblaBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفتح القبلة كثيرًا؛ احفظ اتجاهها في «أماكني».'**
+  String get sgDiscQiblaBody;
+
+  /// No description provided for @sgDiscQiblaAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح أماكني'**
+  String get sgDiscQiblaAction;
+
+  /// No description provided for @sgRsSrsDue.
+  ///
+  /// In ar, this message translates to:
+  /// **'حلّ موعد مراجعتها في المراجعة المتباعدة منذ {days}.'**
+  String sgRsSrsDue(String days);
+
+  /// No description provided for @sgRsSrsToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'حلّ اليوم موعد مراجعتها في المراجعة المتباعدة.'**
+  String get sgRsSrsToday;
+
+  /// No description provided for @sgRsMistakes.
+  ///
+  /// In ar, this message translates to:
+  /// **'في تسميعك الأخير لسورة {surah}: {words}.'**
+  String sgRsMistakes(String surah, String words);
+
+  /// No description provided for @sgRsConfused.
+  ///
+  /// In ar, this message translates to:
+  /// **'تكرّر الخلط بين الآيتين في {sessions} تسميع.'**
+  String sgRsConfused(String sessions);
+
+  /// No description provided for @sgRsWirdLeft.
+  ///
+  /// In ar, this message translates to:
+  /// **'بقي من ورد اليوم {pages}، نحو {minutes}.'**
+  String sgRsWirdLeft(String pages, String minutes);
+
+  /// No description provided for @sgRsLate.
+  ///
+  /// In ar, this message translates to:
+  /// **'على سرعتك الحالية تنتهي الختمة بعد موعدها بـ{days}.'**
+  String sgRsLate(String days);
+
+  /// No description provided for @sgRsAdhan.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُذِّن للصلاة قبل قليل، وفي وردك صفحات باقية.'**
+  String get sgRsAdhan;
+
+  /// No description provided for @sgRsLatestNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'كتبت ملاحظتك الأخيرة على {verse}.'**
+  String sgRsLatestNote(String verse);
+
+  /// No description provided for @sgRsMeaning.
+  ///
+  /// In ar, this message translates to:
+  /// **'وُجدت الآية بالبحث بالمعنى في التطبيق، على جهازك.'**
+  String get sgRsMeaning;
+
+  /// No description provided for @sgRsNoReading.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تقرأ منذ {days}.'**
+  String sgRsNoReading(String days);
+
+  /// No description provided for @sgRsFriday.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم الجمعة، وهذا ملخص أسبوعك.'**
+  String get sgRsFriday;
+
+  /// No description provided for @sgRsNotes.
+  ///
+  /// In ar, this message translates to:
+  /// **'كتبت {notes} على سورة {surah}، وفيها ورد اليوم.'**
+  String sgRsNotes(String notes, String surah);
+
+  /// No description provided for @sgRsTafsir.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتحت التفسير {uses}.'**
+  String sgRsTafsir(String uses);
+
+  /// No description provided for @sgRsAdhkarMorning.
+  ///
+  /// In ar, this message translates to:
+  /// **'مضى وقتك المعتاد لأذكار الصباح ولم تُقرأ بعد.'**
+  String get sgRsAdhkarMorning;
+
+  /// No description provided for @sgRsAdhkarEvening.
+  ///
+  /// In ar, this message translates to:
+  /// **'مضى وقتك المعتاد لأذكار المساء ولم تُقرأ بعد.'**
+  String get sgRsAdhkarEvening;
+
+  /// No description provided for @sgRsUnused.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تستخدم هذه الميزة بعد، ولا يُقترح عليك إلا مرة واحدة.'**
+  String get sgRsUnused;
+
+  /// No description provided for @sgSettingsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاقتراحات'**
+  String get sgSettingsTitle;
+
+  /// No description provided for @sgSettingsHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'كارت واحد في الرئيسية يتعلّم من قراءتك على جهازك'**
+  String get sgSettingsHint;
+
+  /// No description provided for @sgSettingsCard.
+  ///
+  /// In ar, this message translates to:
+  /// **'كارت الاقتراحات في الرئيسية'**
+  String get sgSettingsCard;
+
+  /// No description provided for @sgSettingsNotify.
+  ///
+  /// In ar, this message translates to:
+  /// **'إشعار الاقتراحات'**
+  String get sgSettingsNotify;
+
+  /// No description provided for @sgSettingsNotifyHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'إشعار واحد في اليوم على الأكثر، في وقت قراءتك المعتاد، ويُدمج مع تذكير الورد.'**
+  String get sgSettingsNotifyHint;
+
+  /// No description provided for @sgSettingsKinds.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأنواع'**
+  String get sgSettingsKinds;
+
+  /// No description provided for @sgSettingsPrivacy.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُحسب الاقتراحات على جهازك من قراءتك وتسميعك، ولا يخرج منها شيء إلى أي خادم. وما تعلّمه التطبيق يُنسخ احتياطيًا ويتزامن مع أجهزتك عبر حسابك فقط.'**
+  String get sgSettingsPrivacy;
+
+  /// No description provided for @sgClear.
+  ///
+  /// In ar, this message translates to:
+  /// **'امسح ما تعلّمه التطبيق'**
+  String get sgClear;
+
+  /// No description provided for @sgClearConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيُمسح ما تعلّمه التطبيق على هذا الجهاز، وعلى أجهزتك الأخرى عند المزامنة. لا تتأثر قراءتك ولا حفظك ولا ملاحظاتك.'**
+  String get sgClearConfirm;
+
+  /// No description provided for @sgClearDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'مُسح ما تعلّمه التطبيق.'**
+  String get sgClearDone;
+
+  /// No description provided for @sgCancel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء'**
+  String get sgCancel;
+
+  /// No description provided for @sgMore.
+  ///
+  /// In ar, this message translates to:
+  /// **'المزيد'**
+  String get sgMore;
+
+  /// No description provided for @sgRamadanPreview.
+  ///
+  /// In ar, this message translates to:
+  /// **'معاينة خطة رمضان'**
+  String get sgRamadanPreview;
+
+  /// No description provided for @sgNotifyChannel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاقتراحات'**
+  String get sgNotifyChannel;
+
+  /// No description provided for @sgNotifyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تبيان'**
+  String get sgNotifyTitle;
+
+  /// No description provided for @sgCompareTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'آيتان متشابهتان'**
+  String get sgCompareTitle;
+
+  /// No description provided for @sgCompareHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكلمات المختلفة بين الآيتين مميّزة.'**
+  String get sgCompareHint;
+
+  /// No description provided for @sgCompareTasmee.
+  ///
+  /// In ar, this message translates to:
+  /// **'سمّع الآيتين'**
+  String get sgCompareTasmee;
+
+  /// No description provided for @hpTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'خطة الحفظ'**
+  String get hpTitle;
+
+  /// No description provided for @hpNewToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحفظ الجديد اليوم'**
+  String get hpNewToday;
+
+  /// No description provided for @hpNewAmount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{verses} من سورة {surah}'**
+  String hpNewAmount(String verses, String surah);
+
+  /// No description provided for @hpLowered.
+  ///
+  /// In ar, this message translates to:
+  /// **'خُفّضت من {base} لأن تثبيت الأسبوع الماضي {retention}. حين يتجاوز ٨٥٪ تعود إلى {base}.'**
+  String hpLowered(String base, String retention);
+
+  /// No description provided for @hpRaised.
+  ///
+  /// In ar, this message translates to:
+  /// **'رُفعت من {base} لأن تثبيت الأسبوع الماضي {retention}.'**
+  String hpRaised(String base, String retention);
+
+  /// No description provided for @hpKept.
+  ///
+  /// In ar, this message translates to:
+  /// **'تثبيت الأسبوع الماضي {retention}، فبقي المقدار كما هو.'**
+  String hpKept(String retention);
+
+  /// No description provided for @hpNoData.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا تسميع في الأسبوع الماضي بعد؛ المقدار المعتاد {base}.'**
+  String hpNoData(String base);
+
+  /// No description provided for @hpWeekly.
+  ///
+  /// In ar, this message translates to:
+  /// **'تثبيت كل أسبوع'**
+  String get hpWeekly;
+
+  /// No description provided for @hpThisWeek.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الأسبوع'**
+  String get hpThisWeek;
+
+  /// No description provided for @hpStart.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ الحفظ'**
+  String get hpStart;
+
+  /// No description provided for @hpReviewFirst.
+  ///
+  /// In ar, this message translates to:
+  /// **'راجع أولًا'**
+  String get hpReviewFirst;
+
+  /// No description provided for @hpReviewToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'مراجعة اليوم'**
+  String get hpReviewToday;
+
+  /// No description provided for @hpWeakVerses.
+  ///
+  /// In ar, this message translates to:
+  /// **'آيات ضعيفة'**
+  String get hpWeakVerses;
+
+  /// No description provided for @hpPace.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوتيرة المقترحة'**
+  String get hpPace;
+
+  /// No description provided for @hpPaceValue.
+  ///
+  /// In ar, this message translates to:
+  /// **'{from}–{to} آيات يوميًا'**
+  String hpPaceValue(String from, String to);
+
+  /// No description provided for @hpNothingDue.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا مراجعة مستحقة'**
+  String get hpNothingDue;
+
+  /// No description provided for @hpReviewNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'المراجعة تسبق الحفظ الجديد دائمًا.'**
+  String get hpReviewNote;
+
+  /// No description provided for @hpDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'أتممت المصحف حفظًا، فالخطة مراجعة فقط.'**
+  String get hpDone;
+
+  /// No description provided for @jrTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'رحلة سورة {surah}'**
+  String jrTitle(String surah);
+
+  /// No description provided for @jrRead.
+  ///
+  /// In ar, this message translates to:
+  /// **'اقرأ السورة'**
+  String get jrRead;
+
+  /// No description provided for @jrListen.
+  ///
+  /// In ar, this message translates to:
+  /// **'استمع إليها'**
+  String get jrListen;
+
+  /// No description provided for @jrTafsir.
+  ///
+  /// In ar, this message translates to:
+  /// **'اقرأ تفسيرها'**
+  String get jrTafsir;
+
+  /// No description provided for @jrTadabbur.
+  ///
+  /// In ar, this message translates to:
+  /// **'تدبّر آية'**
+  String get jrTadabbur;
+
+  /// No description provided for @jrMemorize.
+  ///
+  /// In ar, this message translates to:
+  /// **'احفظها'**
+  String get jrMemorize;
+
+  /// No description provided for @jrTasmee.
+  ///
+  /// In ar, this message translates to:
+  /// **'سمّعها'**
+  String get jrTasmee;
+
+  /// No description provided for @jrContinue.
+  ///
+  /// In ar, this message translates to:
+  /// **'تابع: {step}'**
+  String jrContinue(String step);
+
+  /// No description provided for @jrDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'أتممت رحلة هذه السورة.'**
+  String get jrDone;
+
+  /// No description provided for @jrHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخطوات تُسجَّل وحدها من استخدامك، وكل خطوة تفتح مكانها.'**
+  String get jrHint;
+
+  /// No description provided for @jrPick.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر سورة'**
+  String get jrPick;
+
+  /// No description provided for @jrNoteHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب ملاحظة'**
+  String get jrNoteHint;
+
+  /// No description provided for @jrMemorized.
+  ///
+  /// In ar, this message translates to:
+  /// **'{n} آية محفوظة'**
+  String jrMemorized(String n);
+
+  /// No description provided for @mapTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'خريطة المصحف'**
+  String get mapTitle;
+
+  /// No description provided for @mapRead.
+  ///
+  /// In ar, this message translates to:
+  /// **'قرأت'**
+  String get mapRead;
+
+  /// No description provided for @mapMemorized.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظت'**
+  String get mapMemorized;
+
+  /// No description provided for @mapUnread.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تُقرأ'**
+  String get mapUnread;
+
+  /// No description provided for @mapReadLegend.
+  ///
+  /// In ar, this message translates to:
+  /// **'قُرئت'**
+  String get mapReadLegend;
+
+  /// No description provided for @mapMemorizedLegend.
+  ///
+  /// In ar, this message translates to:
+  /// **'محفوظة'**
+  String get mapMemorizedLegend;
+
+  /// No description provided for @mapReview.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحتاج مراجعة'**
+  String get mapReview;
+
+  /// No description provided for @mapPagesValue.
+  ///
+  /// In ar, this message translates to:
+  /// **'{n} صفحة'**
+  String mapPagesValue(String n);
+
+  /// No description provided for @mapSurahsValue.
+  ///
+  /// In ar, this message translates to:
+  /// **'{n} سورة'**
+  String mapSurahsValue(String n);
+
+  /// No description provided for @mapHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط أي مربع يفتح الصفحة في المصحف. المربعات البرتقالية تفتح تسميعها.'**
+  String get mapHint;
+
+  /// No description provided for @mapSurahHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'في هذه الرواية تُعرض السور، واضغط أي سورة لتفتحها.'**
+  String get mapSurahHint;
+
+  /// No description provided for @mapCellPage.
+  ///
+  /// In ar, this message translates to:
+  /// **'صفحة {n}'**
+  String mapCellPage(String n);
+
+  /// No description provided for @rmTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'خطة رمضان {year}'**
+  String rmTitle(String year);
+
+  /// No description provided for @rmBefore.
+  ///
+  /// In ar, this message translates to:
+  /// **'قبل رمضان بـ{days}'**
+  String rmBefore(String days);
+
+  /// No description provided for @rmHeadlineTwo.
+  ///
+  /// In ar, this message translates to:
+  /// **'ختمتان في رمضان؟ ممكن على سرعتك'**
+  String get rmHeadlineTwo;
+
+  /// No description provided for @rmHeadlineOne.
+  ///
+  /// In ar, this message translates to:
+  /// **'ختمة في رمضان على سرعتك'**
+  String get rmHeadlineOne;
+
+  /// No description provided for @rmBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'سرعتك نحو {minutes} للصفحة. تحتاج {pages} يوميًا: {perPrayer} بعد كل صلاة، نحو {each}.'**
+  String rmBody(String minutes, String pages, String perPrayer, String each);
+
+  /// No description provided for @rmAfterFajr.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد الفجر'**
+  String get rmAfterFajr;
+
+  /// No description provided for @rmAfterDhuhrAsr.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد الظهر والعصر'**
+  String get rmAfterDhuhrAsr;
+
+  /// No description provided for @rmAfterMaghribIsha.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد المغرب والعشاء'**
+  String get rmAfterMaghribIsha;
+
+  /// No description provided for @rmLastTen.
+  ///
+  /// In ar, this message translates to:
+  /// **'العشر الأواخر'**
+  String get rmLastTen;
+
+  /// No description provided for @rmLastTenValue.
+  ///
+  /// In ar, this message translates to:
+  /// **'مراجعة جزء عمّ'**
+  String get rmLastTenValue;
+
+  /// No description provided for @rmAdopt.
+  ///
+  /// In ar, this message translates to:
+  /// **'اعتمد الخطة'**
+  String get rmAdopt;
+
+  /// No description provided for @rmOne.
+  ///
+  /// In ar, this message translates to:
+  /// **'ختمة واحدة'**
+  String get rmOne;
+
+  /// No description provided for @rmTwo.
+  ///
+  /// In ar, this message translates to:
+  /// **'ختمتان'**
+  String get rmTwo;
+
+  /// No description provided for @rmAdopted.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُنشئت الختمة وتذكيراتها.'**
+  String get rmAdopted;
+
+  /// No description provided for @rmKhatmaTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ختمة رمضان {year}'**
+  String rmKhatmaTitle(String year);
+
+  /// No description provided for @rmNotYet.
+  ///
+  /// In ar, this message translates to:
+  /// **'تظهر خطة رمضان قبل رمضان بأسبوعين.'**
+  String get rmNotYet;
+
+  /// No description provided for @rmTimesNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'المواعيد من مواقيت الصلاة في مدينتك.'**
+  String get rmTimesNote;
+
+  /// No description provided for @rmPreviewNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'معاينة بتاريخ تجريبي.'**
+  String get rmPreviewNote;
+
+  /// No description provided for @rmCardTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'خطة رمضان جاهزة'**
+  String get rmCardTitle;
+
+  /// No description provided for @sgHomeMore.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخطة والخريطة والرحلة'**
+  String get sgHomeMore;
+
+  /// No description provided for @sgKindAdhanHealth.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأذان'**
+  String get sgKindAdhanHealth;
+
+  /// No description provided for @sgRsAdhanBlocked.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأذان مفعَّل، وإعداد في الجهاز يمنعه من العمل كما ينبغي.'**
+  String get sgRsAdhanBlocked;
+
+  /// No description provided for @sgAdhanFixed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمّ: الأذان جاهز.'**
+  String get sgAdhanFixed;
+
+  /// No description provided for @sgAdhanNotifTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأذان لن يظهر: الإشعارات مقفولة'**
+  String get sgAdhanNotifTitle;
+
+  /// No description provided for @sgAdhanNotifBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسمح لتبيان بالإشعارات ليصلك الأذان في وقته.'**
+  String get sgAdhanNotifBody;
+
+  /// No description provided for @sgAdhanNotifAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسمح بالإشعارات'**
+  String get sgAdhanNotifAction;
+
+  /// No description provided for @sgAdhanExactTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأذان لن يعمل في وقته: إذن المنبّهات مقفول'**
+  String get sgAdhanExactTitle;
+
+  /// No description provided for @sgAdhanExactBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'فعِّل «المنبّهات والتذكيرات» لتبيان ليُرفع الأذان في وقته تمامًا.'**
+  String get sgAdhanExactBody;
+
+  /// No description provided for @sgAdhanExactAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'فعِّل المنبّهات'**
+  String get sgAdhanExactAction;
+
+  /// No description provided for @sgAdhanChannelTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إشعارات الأذان مكتومة أو مخفَّضة'**
+  String get sgAdhanChannelTitle;
+
+  /// No description provided for @sgAdhanChannelBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اجعل أهمية إشعارات الأذان «عاجلة» ليظهر ويُسمع.'**
+  String get sgAdhanChannelBody;
+
+  /// No description provided for @sgAdhanChannelAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح إعداد إشعارات الأذان'**
+  String get sgAdhanChannelAction;
+
+  /// No description provided for @sgAdhanFullTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لن يظهر الأذان بملء الشاشة على شاشة القفل'**
+  String get sgAdhanFullTitle;
+
+  /// No description provided for @sgAdhanFullBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسمح لتبيان بإشعارات ملء الشاشة ليظهر الأذان والهاتف مقفول.'**
+  String get sgAdhanFullBody;
+
+  /// No description provided for @sgAdhanFullAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسمح بملء الشاشة'**
+  String get sgAdhanFullAction;
+
+  /// No description provided for @sgAdhanBatteryTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'توفير البطارية قد يؤخّر الأذان'**
+  String get sgAdhanBatteryTitle;
+
+  /// No description provided for @sgAdhanBatteryBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح «البطارية» واختر «غير مقيّد» ليُرفع الأذان في وقته.'**
+  String get sgAdhanBatteryBody;
+
+  /// No description provided for @sgAdhanBatteryAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح إعداد البطارية'**
+  String get sgAdhanBatteryAction;
+
+  /// No description provided for @iqamaSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإقامة'**
+  String get iqamaSection;
+
+  /// No description provided for @iqamaNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدقائق بين الأذان والإقامة لكل صلاة، كما في أغلب مساجد مصر. يأتي سؤال «هل صليت؟» بعد الإقامة بخمس دقائق، ويستعملها اقتراح «بين الأذان والإقامة».'**
+  String get iqamaNote;
+
+  /// No description provided for @iqamaReset.
+  ///
+  /// In ar, this message translates to:
+  /// **'استعادة الافتراضي ({minutes})'**
+  String iqamaReset(String minutes);
+
+  /// No description provided for @iqamaLess.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنقاص دقائق إقامة {prayer}'**
+  String iqamaLess(String prayer);
+
+  /// No description provided for @iqamaMore.
+  ///
+  /// In ar, this message translates to:
+  /// **'زيادة دقائق إقامة {prayer}'**
+  String iqamaMore(String prayer);
+
+  /// No description provided for @iqamaValue.
+  ///
+  /// In ar, this message translates to:
+  /// **'إقامة {prayer} بعد الأذان بـ {minutes}'**
+  String iqamaValue(String prayer, String minutes);
+
+  /// No description provided for @prayedAskTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل صليت {prayer}؟'**
+  String prayedAskTitle(String prayer);
+
+  /// No description provided for @prayedAskBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط «نعم، صليت» لتسجيلها في «صلواتي».'**
+  String get prayedAskBody;
+
+  /// No description provided for @prayedAskYes.
+  ///
+  /// In ar, this message translates to:
+  /// **'نعم، صليت'**
+  String get prayedAskYes;
+
+  /// No description provided for @prayedAskChannel.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل صليت؟'**
+  String get prayedAskChannel;
+
+  /// No description provided for @hcHifzDue.
+  ///
+  /// In ar, this message translates to:
+  /// **'المراجعة المستحقة اليوم: {count}'**
+  String hcHifzDue(String count);
+
+  /// No description provided for @hcHifzNew.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجديد اليوم: {verses}'**
+  String hcHifzNew(String verses);
+
+  /// No description provided for @hcMapRead.
+  ///
+  /// In ar, this message translates to:
+  /// **'{percent} من المصحف مقروء'**
+  String hcMapRead(String percent);
+
+  /// No description provided for @hcJourneyStep.
+  ///
+  /// In ar, this message translates to:
+  /// **'{surah}: الخطوة {step} من {total}'**
+  String hcJourneyStep(String surah, String step, String total);
+
+  /// No description provided for @hcJourneyDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'{surah}: أتممت الرحلة'**
+  String hcJourneyDone(String surah);
+
+  /// No description provided for @sgPreviewGroup.
+  ///
+  /// In ar, this message translates to:
+  /// **'معاينة'**
+  String get sgPreviewGroup;
+
+  /// No description provided for @sgRamadanPreviewNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'تظهر الخطة قبل رمضان بأسبوعين؛ هذه معاينة لها الآن.'**
+  String get sgRamadanPreviewNote;
+
+  /// No description provided for @deleteDownloadOk.
+  ///
+  /// In ar, this message translates to:
+  /// **'احذف'**
+  String get deleteDownloadOk;
+
+  /// No description provided for @deleteDownloadButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف {name}'**
+  String deleteDownloadButton(String name);
+
+  /// No description provided for @deleteInUseTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'«{name}» مفتوح للقراءة'**
+  String deleteInUseTitle(String name);
+
+  /// No description provided for @deleteInUseBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يُحذف المصحف الذي تقرأ به الآن. انتقل إلى مصحف آخر أولًا.'**
+  String get deleteInUseBody;
+
+  /// No description provided for @deleteInUseSwitch.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتقل إلى {name} واحذف'**
+  String deleteInUseSwitch(String name);
+
+  /// No description provided for @guideHow.
+  ///
+  /// In ar, this message translates to:
+  /// **'كيف؟'**
+  String get guideHow;
+
+  /// No description provided for @guideSheetTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'خطوات الإعداد'**
+  String get guideSheetTitle;
+
+  /// No description provided for @guideStepLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخطوة {n}'**
+  String guideStepLabel(String n);
+
+  /// No description provided for @guideOpen.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح الإعداد'**
+  String get guideOpen;
+
+  /// No description provided for @guideDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمّ'**
+  String get guideDone;
+
+  /// No description provided for @guideOpens.
+  ///
+  /// In ar, this message translates to:
+  /// **'يفتح الزر صفحة تبيان في إعدادات الجهاز.'**
+  String get guideOpens;
+
+  /// No description provided for @guideComeBack.
+  ///
+  /// In ar, this message translates to:
+  /// **'ثم عُد إلى تبيان، وسيتحقق التطبيق تلقائيًا.'**
+  String get guideComeBack;
+
+  /// No description provided for @guideTap.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط «{item}».'**
+  String guideTap(String item);
+
+  /// No description provided for @guideTurnOn.
+  ///
+  /// In ar, this message translates to:
+  /// **'فعِّل «{item}».'**
+  String guideTurnOn(String item);
+
+  /// No description provided for @guideChoose.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر «{item}».'**
+  String guideChoose(String item);
+
+  /// No description provided for @gmSettings.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإعدادات'**
+  String get gmSettings;
+
+  /// No description provided for @gmApps.
+  ///
+  /// In ar, this message translates to:
+  /// **'التطبيقات'**
+  String get gmApps;
+
+  /// No description provided for @gmAppInfo.
+  ///
+  /// In ar, this message translates to:
+  /// **'معلومات التطبيق'**
+  String get gmAppInfo;
+
+  /// No description provided for @gmNotifications.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإشعارات'**
+  String get gmNotifications;
+
+  /// No description provided for @gmAllowNotifications.
+  ///
+  /// In ar, this message translates to:
+  /// **'السماح بالإشعارات'**
+  String get gmAllowNotifications;
+
+  /// No description provided for @gmAdhanChannel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأذان'**
+  String get gmAdhanChannel;
+
+  /// No description provided for @gmAlarms.
+  ///
+  /// In ar, this message translates to:
+  /// **'المنبّهات والتذكيرات'**
+  String get gmAlarms;
+
+  /// No description provided for @gmAllowAlarms.
+  ///
+  /// In ar, this message translates to:
+  /// **'السماح بضبط المنبّهات والتذكيرات'**
+  String get gmAllowAlarms;
+
+  /// No description provided for @gmFullScreen.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإشعارات بملء الشاشة'**
+  String get gmFullScreen;
+
+  /// No description provided for @gmAllowFullScreen.
+  ///
+  /// In ar, this message translates to:
+  /// **'السماح بالإشعارات بملء الشاشة'**
+  String get gmAllowFullScreen;
+
+  /// No description provided for @gmBatteryUsage.
+  ///
+  /// In ar, this message translates to:
+  /// **'استخدام بطارية التطبيق'**
+  String get gmBatteryUsage;
+
+  /// No description provided for @gmBackgroundUsage.
+  ///
+  /// In ar, this message translates to:
+  /// **'السماح بالاستخدام في الخلفية'**
+  String get gmBackgroundUsage;
+
+  /// No description provided for @gmUnrestricted.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير مقيَّد'**
+  String get gmUnrestricted;
+
+  /// No description provided for @gmOptimized.
+  ///
+  /// In ar, this message translates to:
+  /// **'مُحسَّن'**
+  String get gmOptimized;
+
+  /// No description provided for @gmRestricted.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقيَّد'**
+  String get gmRestricted;
+
+  /// No description provided for @gmBattery.
+  ///
+  /// In ar, this message translates to:
+  /// **'البطارية'**
+  String get gmBattery;
+
+  /// No description provided for @gmBatterySaver.
+  ///
+  /// In ar, this message translates to:
+  /// **'توفير البطارية'**
+  String get gmBatterySaver;
+
+  /// No description provided for @gmNoRestrictions.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا قيود'**
+  String get gmNoRestrictions;
+
+  /// No description provided for @gmAppLaunch.
+  ///
+  /// In ar, this message translates to:
+  /// **'تشغيل التطبيق'**
+  String get gmAppLaunch;
+
+  /// No description provided for @gmManageAuto.
+  ///
+  /// In ar, this message translates to:
+  /// **'إدارة تلقائية'**
+  String get gmManageAuto;
+
+  /// No description provided for @gmManageManually.
+  ///
+  /// In ar, this message translates to:
+  /// **'إدارة يدوية'**
+  String get gmManageManually;
+
+  /// No description provided for @gmPermissions.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأذونات'**
+  String get gmPermissions;
+
+  /// No description provided for @gmLocation.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموقع'**
+  String get gmLocation;
+
+  /// No description provided for @gmMicrophone.
+  ///
+  /// In ar, this message translates to:
+  /// **'الميكروفون'**
+  String get gmMicrophone;
+
+  /// No description provided for @gmCamera.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكاميرا'**
+  String get gmCamera;
+
+  /// No description provided for @gmStorage.
+  ///
+  /// In ar, this message translates to:
+  /// **'مساحة التخزين'**
+  String get gmStorage;
+
+  /// No description provided for @gmAllowWhileUsing.
+  ///
+  /// In ar, this message translates to:
+  /// **'السماح فقط أثناء استخدام التطبيق'**
+  String get gmAllowWhileUsing;
+
+  /// No description provided for @gmDontAllow.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدم السماح'**
+  String get gmDontAllow;
+
+  /// No description provided for @gmWhileUsing.
+  ///
+  /// In ar, this message translates to:
+  /// **'أثناء استخدام التطبيق'**
+  String get gmWhileUsing;
+
+  /// No description provided for @gmNever.
+  ///
+  /// In ar, this message translates to:
+  /// **'أبدًا'**
+  String get gmNever;
+
+  /// No description provided for @gmPrivacy.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخصوصية والأمن'**
+  String get gmPrivacy;
+
+  /// No description provided for @gmSystem.
+  ///
+  /// In ar, this message translates to:
+  /// **'النظام'**
+  String get gmSystem;
+
+  /// No description provided for @sgReflectRead.
+  ///
+  /// In ar, this message translates to:
+  /// **'اقرأ الآية'**
+  String get sgReflectRead;
+
+  /// No description provided for @reflectionRemove.
+  ///
+  /// In ar, this message translates to:
+  /// **'إزالة التظليل والملاحظة'**
+  String get reflectionRemove;
+
+  /// No description provided for @reflectionRemoveTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إزالة الملاحظة؟'**
+  String get reflectionRemoveTitle;
+
+  /// No description provided for @reflectionRemoveBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستُحذف ملاحظة التدبّر ويزول تظليل آياتها.'**
+  String get reflectionRemoveBody;
 }
 
 class _AppLocalizationsDelegate

@@ -748,6 +748,20 @@ final Map<SettingsSection, List<SettingsGroup>> settingsCatalog = {
     ]),
   ],
   SettingsSection.assistant: [
+    // «الاقتراحات»: the on-device suggestions card and notification.
+    SettingsGroup(Icons.tips_and_updates_outlined, (l) => l.sgSettingsTitle, [
+      SettingEntry(
+        'suggestions',
+        (l) => l.sgSettingsTitle,
+        (c, r) => SettingsNavTile(
+          icon: Icons.tips_and_updates_outlined,
+          title: AppLocalizations.of(c).sgSettingsTitle,
+          subtitle: AppLocalizations.of(c).sgSettingsHint,
+          onTap: () => c.push('/settings/suggestions'),
+        ),
+        keywords: 'اقتراحات اقتراح إشعار امسح ما تعلمه suggestions suggestion notification learned clear',
+      ),
+    ]),
     for (final g in HelpGroup.values)
       SettingsGroup(
         switch (g) {

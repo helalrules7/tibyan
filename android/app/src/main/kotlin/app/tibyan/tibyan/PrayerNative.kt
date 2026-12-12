@@ -129,36 +129,37 @@ class PrayerNative(
                 }
                 "canExact" -> result.success(AdhanAlarms.canExact(ctx))
                 "requestExact" -> {
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                        activity.startActivity(
-                            Intent(
-                                Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
-                                Uri.fromParts("package", activity.packageName, null),
-                            ),
-                        )
-                    }
+                    SettingsLinks.open(activity, SettingsLinks.Link.EXACT)
                     result.success(null)
                 }
                 "canFullScreen" -> result.success(AdhanService.fullScreenAllowed(ctx))
                 "requestFullScreen" -> {
                     // Android 14+: the app's own «full-screen notifications»
                     // page; where a phone lacks it, its notification settings.
-                    if (Build.VERSION.SDK_INT >= 34) {
-                        val pkg = activity.packageName
-                        try {
-                            activity.startActivity(
-                                Intent(
-                                    Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT,
-                                    Uri.fromParts("package", pkg, null),
-                                ),
-                            )
-                        } catch (_: Exception) {
-                            activity.startActivity(
-                                Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-                                    .putExtra(Settings.EXTRA_APP_PACKAGE, pkg),
-                            )
-                        }
-                    }
+                    SettingsLinks.open(activity, SettingsLinks.Link.FULL_SCREEN)
+                    result.success(null)
+                }
+                "schedulePrayedAsks" -> {
+                    @Suppress("UNCHECKED_CAST")
+                    PrayedAsk.replace(ctx, (call.argument<List<Map<String, Any?>>>("asks") ?: emptyList()))
+                    result.success(null)
+                }
+                "drainPrayed" -> result.success(PrayedAsk.drain(ctx))
+                "health" -> result.success(AdhanHealth.read(ctx).toMap())
+                "healthNotice" -> result.success(AdhanHealth.notifyIfDue(ctx))
+                "openNotificationSettings" -> {
+                    SettingsLinks.open(activity, SettingsLinks.Link.NOTIFICATIONS)
+                    result.success(null)
+                }
+                "openChannelSettings" -> {
+                    SettingsLinks.open(activity, SettingsLinks.Link.CHANNEL, AdhanService.CHANNEL)
+                    result.success(null)
+                }
+                "openBatterySettings" -> {
+                    // «App battery usage» where the phone has it (AOSP,
+                    // Pixel, Motorola), else the app's details page. No
+                    // REQUEST_IGNORE_BATTERY_OPTIMIZATIONS.
+                    SettingsLinks.open(activity, SettingsLinks.Link.BATTERY)
                     result.success(null)
                 }
                 else -> result.notImplemented()
@@ -301,6 +302,12 @@ object AdhanAlarms {
     private const val PREFS = "tibyan_adhan_alarms"
     private const val KEY = "alerts"
 
+    /** Whether the reader has the adhan on (alarms were scheduled). */
+    fun hasAlerts(ctx: Context): Boolean =
+        JSONArray(
+            ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, "[]"),
+        ).length() > 0
+
     fun canExact(ctx: Context): Boolean {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return true
         val am = ctx.getSystemService(Context.ALARM_SERVICE) as AlarmManager
@@ -423,6 +430,9 @@ class AdhanAlarmReceiver : BroadcastReceiver() {
             AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED,
             -> {
                 AdhanAlarms.arm(context)
+                if (intent.action != AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED) {
+                    AdhanHealth.checkAfterUpdate(context)
+                }
                 return
             }
         }

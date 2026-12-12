@@ -20,12 +20,14 @@ import java.io.File
 // AudioServiceActivity keeps one Flutter engine for the app and the
 // background recitation service.
 class MainActivity : AudioServiceActivity() {
+    private var studyVoice: StudyVoice? = null
     private var pendingSave: Pair<List<String>, MethodChannel.Result>? = null
     private var tasbih: TasbihNative? = null
     private var prayer: PrayerNative? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        studyVoice = StudyVoice(this, flutterEngine.dartExecutor.binaryMessenger)
         tasbih = TasbihNative(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
         // «مواقيت الصلاة»: one coarse position, the adhan and its alarms.
         prayer = PrayerNative(this, flutterEngine.dartExecutor.binaryMessenger)
@@ -72,10 +74,15 @@ class MainActivity : AudioServiceActivity() {
             .setMethodCallHandler { call, result ->
                 // «إعدادات إمكانية الوصول في الجهاز» from the settings screen.
                 val intent = when (call.method) {
-                    "openAppSettings" -> Intent(
-                        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                        Uri.fromParts("package", packageName, null),
-                    )
+                    // The guide sheets' OEM wording (Samsung, Xiaomi, Huawei…).
+                    "manufacturer" -> {
+                        result.success(Build.MANUFACTURER ?: "")
+                        return@setMethodCallHandler
+                    }
+                    "openAppSettings" -> {
+                        result.success(SettingsLinks.open(this, SettingsLinks.Link.APP))
+                        return@setMethodCallHandler
+                    }
                     "openAccessibilitySettings" ->
                         Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
                     else -> {
@@ -127,6 +134,8 @@ class MainActivity : AudioServiceActivity() {
     }
 
     override fun onDestroy() {
+        studyVoice?.dispose()
+        studyVoice = null
         WatchBridge.onPending = null
         tasbih?.dispose()
         tasbih = null
@@ -141,6 +150,7 @@ class MainActivity : AudioServiceActivity() {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         val granted = grantResults.isNotEmpty() &&
             grantResults[0] == PackageManager.PERMISSION_GRANTED
+        if (studyVoice?.permissions(requestCode, granted) == true) return
         if (prayer?.onPermissionResult(requestCode, granted) == true) return
         if (requestCode != SAVE_REQUEST) return
         val (paths, result) = pendingSave ?: return

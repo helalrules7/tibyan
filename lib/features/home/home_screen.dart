@@ -41,6 +41,8 @@ import '../prayer/presentation/prayer_tracker_screen.dart'
 import '../prayer/presentation/qibla_screen.dart' show qiblaLocation;
 import '../../core/ui/responsive.dart';
 import 'home_sections.dart';
+import '../suggestions/presentation/home_plans_card.dart';
+import '../suggestions/presentation/suggestion_card.dart';
 import '../../core/ui/meta_separator.dart';
 
 /// How much larger the home's cards and buttons draw on a tablet or a
@@ -220,6 +222,11 @@ class HomeScreen extends ConsumerWidget {
             ),
           )
         : null;
+    // «الاقتراحات»: under «متابعة القراءة», in the home card's frame.
+    final suggestion = SuggestionCarousel(
+      key: const ValueKey('home-suggestion'),
+      surface: (child) => _HomeCardSurface(child: child),
+    );
     final journey = _JourneyCard(
       progress: ref.watch(journeyProvider),
       ladder: ref.watch(juzLadderProvider),
@@ -264,6 +271,12 @@ class HomeScreen extends ConsumerWidget {
                         hero: hero,
                         rest: Column(
                           children: [
+                            suggestion,
+                            HomePlansCard(
+                              surah: surah,
+                              scale: _scale(context),
+                              surface: (c) => _HomeCardSurface(child: c),
+                            ),
                             if (today != null) ...[
                               const SizedBox(height: 16),
                               today,
@@ -294,6 +307,12 @@ class HomeScreen extends ConsumerWidget {
                     padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
                     children: [
                       hero(),
+                      suggestion,
+                      HomePlansCard(
+                        surah: surah,
+                        scale: _scale(context),
+                        surface: (c) => _HomeCardSurface(child: c),
+                      ),
                       if (today != null) ...[const SizedBox(height: 16), today],
                       const SizedBox(height: 16),
                       journey,
@@ -1089,6 +1108,11 @@ class _ElderlyHome extends ConsumerWidget {
                     },
                   ),
                 ],
+                // «الاقتراحات», as on the usual home.
+                SuggestionCarousel(
+                  key: const ValueKey('home-suggestion'),
+                  surface: (child) => _HomeCardSurface(child: child),
+                ),
                 const SizedBox(height: 16),
                 _BigAction(
                   icon: Icons.task_alt_outlined,
@@ -1119,6 +1143,10 @@ class _ElderlyHome extends ConsumerWidget {
                   label: l.tasmeeTitle,
                   detail: l.tasmeeDescription,
                   onTap: () => showTasmeeSetup(context),
+                ),
+                HomePlansCard(
+                  surah: position?.surah ?? 1,
+                  surface: (c) => _HomeCardSurface(child: c),
                 ),
               ],
             ),

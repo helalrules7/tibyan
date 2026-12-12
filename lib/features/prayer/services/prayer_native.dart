@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:async';
 import 'dart:io';
 
@@ -303,7 +304,7 @@ class PrayerNative {
 
   /// Android 12+: opens the system page that allows exact alarms.
   Future<void> requestExact() async {
-    if (Platform.isAndroid) await _call<void>('requestExact');
+    if (_android) await _call<void>('requestExact');
   }
 
   /// Android: whether the adhan may show full screen over the lock screen
@@ -317,12 +318,77 @@ class PrayerNative {
   /// Android 14+: opens the system page that allows full-screen
   /// notifications for Tibyan.
   Future<void> requestFullScreen() async {
-    if (Platform.isAndroid) await _call<void>('requestFullScreen');
+    if (_android) await _call<void>('requestFullScreen');
   }
+
+  /// Android: what can stop the adhan («صحة الأذان»): notifications,
+  /// the adhan channel, exact alarms, full screen, battery. Null where
+  /// there is nothing to check.
+  Future<Map<String, bool>?> adhanHealth() async {
+    if (!_android) return null;
+    final m = await _call<Map<Object?, Object?>>('health');
+    if (m == null) return null;
+    return {for (final e in m.entries) '${e.key}': e.value == true};
+  }
+
+  /// Android: «هل صليت؟», replacing the ones set before.
+  Future<void> schedulePrayedAsks(List<Map<String, Object?>> asks) async {
+    if (_android) await _call<void>('schedulePrayedAsks', {'asks': asks});
+  }
+
+  /// Android: the prayers marked with «نعم، صليت» while the app was away
+  /// (`[{day, prayer}]`), cleared once read.
+  Future<List<({String day, String prayer})>> drainPrayed() async {
+    if (!_android) return const [];
+    final s = await _call<String>('drainPrayed');
+    return decodePrayedQueue(s);
+  }
+
+  /// Android: posts «الأذان يحتاج إذنًا» if something stops the adhan and
+  /// none was posted today (the native side keeps the day).
+  Future<void> adhanHealthNotice() async {
+    if (_android) await _call<bool>('healthNotice');
+  }
+
+  /// Android: the app's notification settings.
+  Future<void> openNotificationSettings() async {
+    if (_android) await _call<void>('openNotificationSettings');
+  }
+
+  /// Android 8+: the adhan channel's settings.
+  Future<void> openChannelSettings() async {
+    if (_android) await _call<void>('openChannelSettings');
+  }
+
+  /// Android 6+: the battery optimization list.
+  Future<void> openBatterySettings() async {
+    if (_android) await _call<void>('openBatterySettings');
+  }
+
+  bool get _android => androidForTest ?? (!kIsWeb && Platform.isAndroid);
+
+  /// Tests: act as Android.
+  @visibleForTesting
+  static bool? androidForTest;
 
   /// macOS 13+: the login item (SMAppService).
   Future<bool> setMacLoginItem(bool on) async {
     if (!Platform.isMacOS) return false;
     return await _call<bool>('loginItem', {'on': on}) ?? false;
+  }
+}
+
+/// `[{day, prayer}, …]` as the native side and the background handler
+/// keep it; broken entries are skipped.
+List<({String day, String prayer})> decodePrayedQueue(String? s) {
+  if (s == null || s.isEmpty) return const [];
+  try {
+    return [
+      for (final o in jsonDecode(s) as List)
+        if (o is Map && o['day'] is String && o['prayer'] is String)
+          (day: o['day'] as String, prayer: o['prayer'] as String),
+    ];
+  } catch (_) {
+    return const [];
   }
 }

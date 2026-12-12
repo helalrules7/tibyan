@@ -136,6 +136,15 @@ class BackgroundPacks implements DownloadHandler {
     _progress.add((spec.id, const PackProgress(PackPhase.idle)));
   }
 
+  /// Deletes an installed pack and its download record, so its row reads
+  /// «available to download» and a new download starts from zero.
+  Future<void> remove(PagePackSpec spec) async {
+    _installer(spec).uninstall();
+    // Cancelling also forgets the task's record (a finished one too).
+    await _downloads.cancel([spec.id]);
+    _progress.add((spec.id, const PackProgress(PackPhase.idle)));
+  }
+
   Future<void> resume(PagePackSpec spec) async {
     final t = await _dl.taskForId(spec.id);
     if (t is DownloadTask) await _dl.resume(t);
@@ -150,9 +159,13 @@ class BackgroundPacks implements DownloadHandler {
     if (r == null) return const PackProgress(PackPhase.idle);
     final received = (r.progress.clamp(0, 1) * spec.bytes).round();
     return switch (r.status) {
-      TaskStatus.running ||
-      TaskStatus.enqueued ||
-      TaskStatus.waitingToRetry => PackProgress(
+      TaskStatus.enqueued || TaskStatus.waitingToRetry => PackProgress(
+        PackPhase.downloading,
+        received: received,
+        total: spec.bytes,
+        queued: true,
+      ),
+      TaskStatus.running => PackProgress(
         PackPhase.downloading,
         received: received,
         total: spec.bytes,
@@ -186,6 +199,20 @@ class BackgroundPacks implements DownloadHandler {
         ));
       case TaskStatusUpdate(:final status, :final exception):
         switch (status) {
+          case TaskStatus.enqueued || TaskStatus.waitingToRetry:
+            _progress.add((
+              spec.id,
+              PackProgress(
+                PackPhase.downloading,
+                total: spec.bytes,
+                queued: true,
+              ),
+            ));
+          case TaskStatus.running:
+            _progress.add((
+              spec.id,
+              PackProgress(PackPhase.downloading, total: spec.bytes),
+            ));
           case TaskStatus.complete:
             await _install(task);
           case TaskStatus.failed || TaskStatus.notFound:
@@ -206,8 +233,6 @@ class BackgroundPacks implements DownloadHandler {
             _progress.add((spec.id, await stateOf(spec)));
           case TaskStatus.canceled:
             _progress.add((spec.id, const PackProgress(PackPhase.idle)));
-          default:
-            break;
         }
     }
   }
@@ -219,7 +244,9 @@ class BackgroundPacks implements DownloadHandler {
       final installer = _installer(spec);
       if (!installer.isInstalled) {
         final file = File(await task.filePath());
-        if (!file.existsSync()) return;
+        if (!file.existsSync()) {
+          throw const FileSystemException('Downloaded pack is missing');
+        }
         _progress.add((spec.id, const PackProgress(PackPhase.verifying)));
         await installer.installFrom(file);
       }

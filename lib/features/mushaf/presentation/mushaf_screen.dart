@@ -68,6 +68,7 @@ import '../../../core/router/cover_observer.dart';
 import '../../../core/router/app_back_scope.dart';
 import '../../khatma/khatma_providers.dart';
 import '../../khatma/presentation/journal_screen.dart';
+import '../../khatma/data/activity_repository.dart' show reflectionVerses;
 import '../../khatma/presentation/reader_khatma.dart';
 import '../data/mushaf_repository.dart';
 import '../data/tajweed.dart';
@@ -92,6 +93,7 @@ import 'widgets/mushaf_page.dart';
 import 'widgets/ornate_pages.dart';
 import 'widgets/old_mushaf_page.dart';
 import 'fit_width_scroll.dart';
+import 'study_preview.dart';
 import 'mushaf_page_recitation.dart';
 import 'widgets/page_interaction.dart';
 import 'widgets/reading_bar.dart';
@@ -108,6 +110,13 @@ part 'mushaf_screen_panes.dart';
 /// Name of a surah in the interface language (names from Tanzil metadata).
 String surahName(BuildContext context, SurahRow s) =>
     Localizations.localeOf(context).languageCode == 'ar' ? s.nameAr : s.nameEn;
+
+final _reflectionMarkersProvider = StreamProvider<Set<(int, int)>>(
+  (ref) => ref
+      .watch(activityRepositoryProvider)
+      .watchReflections()
+      .map((notes) => {for (final note in notes) ...reflectionVerses(note)}),
+);
 
 /// The page view of the chosen edition.
 class MushafScreen extends ConsumerStatefulWidget {
@@ -133,7 +142,12 @@ class MushafScreen extends ConsumerStatefulWidget {
     this.memorize = false,
     this.entry = EntryPoint.other,
     this.visit,
+    this.study = false,
   });
+
+  /// Open the reflection space on the selected verse (a suggestion's
+  /// link, `study=1`): the study sheet in the preview, else the note.
+  final bool study;
 
   /// The address's visit counter (`v=`): a new one asks the open page view
   /// to go to [initialPage] again, even the same page.
@@ -643,6 +657,16 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
       setState(() => _selA = _selB = k);
     }
     var page = widget.initialPage;
+    // A verse named without its page (a suggestion's link): its page in
+    // this edition.
+    if (page == null &&
+        widget.selectSurah != null &&
+        widget.selectAyah != null) {
+      page = await ref.read(
+        versePageProvider((widget.selectSurah!, widget.selectAyah!)).future,
+      );
+      if (!mounted) return;
+    }
     if (page == null && saved != null) {
       page = saved.edition == edition.name
           ? saved.page
@@ -667,6 +691,7 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
     });
     _trackPage();
     if (_placeholder != null) unawaited(_revealPage(start));
+    if (widget.study) unawaited(_openStudyFromLink());
     if (widget.listen) {
       // After the page's verses are loaded.
       await ref.read(pageAyahsProvider(_page).future);
@@ -685,6 +710,38 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
       } else {
         _listenFromPage();
       }
+    }
+  }
+
+  /// `study=1`: the reflection space on the selected verse, once the page
+  /// is open.
+  Future<void> _openStudyFromLink() async {
+    final s = widget.selectSurah;
+    final a = widget.selectAyah;
+    await WidgetsBinding.instance.endOfFrame;
+    if (s == null || a == null || !mounted) return;
+    if (!studyPreviewEnabled) {
+      await showReflectionSheet(context, surah: s, ayah: a);
+      return;
+    }
+    final row = ref
+        .read(surahsProvider)
+        .value
+        ?.where((r) => r.id == s)
+        .firstOrNull;
+    final name = row == null ? '$s' : surahName(context, row);
+    final action = await showStudyPreview(
+      context,
+      reference: '$name · ${studyText(context, 'الآية', 'Verse')} $a',
+    );
+    if (!mounted || action == null) return;
+    switch (action) {
+      case StudyAction.tafsir:
+        unawaited(context.push('/mushaf/tafsir?s=$s&a=$a'));
+      case StudyAction.words:
+        await showVerseMeanings(context, verses: [(surah: s, ayah: a)]);
+      case StudyAction.note:
+        await showReflectionSheet(context, surah: s, ayah: a);
     }
   }
 
@@ -1068,6 +1125,20 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
     final marks = fasilTints(allMarks, fasilLook, (m) {
       return editionKeyOf(riwaya, m.surah, m.ayah);
     });
+    // Verses with a reflection note: their text shaded (not their
+    // numbers), in every edition; a tap shows the note.
+    final reflected = <VerseKey>{
+      for (final (surah, ayah)
+          in ref.watch(_reflectionMarkersProvider).value ??
+              const <(int, int)>{})
+        if (riwaya == null)
+          (surah: surah, ayah: ayah)
+        else
+          ...riwaya.versesOnHafs(surah, ayah),
+    };
+    final reflectionColor = context.look.accent.withValues(
+      alpha: context.tokens.mode.isLight ? .16 : .22,
+    );
     final fawasil = fasilMarksOf(
       allMarks,
       fasilLook,
@@ -1132,24 +1203,20 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
     );
     // The verses of prostration, at hand for touch reading.
     if (settings.sajdahTimer) ref.watch(sajdahPositionsProvider);
-    ref.listen(recitationProvider.select((r) => (r.surah, r.ayah, r.word)), (
-      before,
-      now,
-    ) {
-      if (now.$2 == null) return;
-      // A recitation of another riwaya (from the listening screen): its
-      // verse numbers are not this mushaf's.
-      if (ref.read(recitationProvider).foreign) return;
-      // While a file loads, the verse reported is the new file's start
-      // until it is placed at the verse: following it turned the page to
-      // the surah's first page whenever the reader changed reciter.
-      if (ref.read(recitationProvider).loading) return;
-      // Words matter only where a verse can run over a page break.
-      final verse = before?.$1 != now.$1 || before?.$2 != now.$2;
-      if (verse || edition == MushafEdition.shamarly) {
+    ref.listen(
+      recitationProvider.select((r) => (r.surah, r.ayah, r.word, r.loading)),
+      (before, now) {
+        if (now.$2 == null) return;
+        // A recitation of another riwaya (from the listening screen): its
+        // verse numbers are not this mushaf's.
+        if (ref.read(recitationProvider).foreign) return;
+        // While a file loads, the verse reported is the new file's start
+        // until it is placed at the verse: following it turned the page to
+        // the surah's first page whenever the reader changed reciter.
+        if (!recitationTurnsPage(before, now, edition)) return;
         _follow((surah: now.$1, ayah: now.$2!), now.$3);
-      }
-    });
+      },
+    );
     final markerImages = ref.watch(markerImagesProvider).value;
     // «Follows the theme»: the theme's own marker, or Zakhrafa's rosette.
     final themeArt = settings.markerStyle == MarkerStyle.theme
@@ -1251,6 +1318,14 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
             ? (v, point) => _listenFrom(v, pg, point)
             : _touchReading
             ? (v, _) => _touch(v)
+            : reflected.isNotEmpty
+            ? (v, _) {
+                if (!reflected.contains(v)) return _onPageTap();
+                final h = hafsKeyOf(_riwaya, v);
+                unawaited(
+                  showReflectionNotes(context, surah: h.surah, ayah: h.ayah),
+                );
+              }
             : null,
         // Screen readers: while listening, the action moves the
         // recitation to the verse; otherwise it starts it there.
@@ -1272,6 +1347,8 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
           );
         },
         touched: _touchReading ? _touched : null,
+        shaded: reflected,
+        shadeColor: reflected.isEmpty ? null : reflectionColor,
         touchColor: _touchReading
             ? (context.tokens.mode.isLight
                   ? const Color(0x33D0453B)
@@ -2150,6 +2227,45 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
       f();
     };
     VoidCallback? maybe(VoidCallback? f) => f == null ? null : act(f);
+    Future<void> openReflection() async {
+      final data = _riwaya;
+      final verses = <VerseKey>{
+        for (final verse in range)
+          if (data == null) verse else ...data.toHafs(verse.surah, verse.ayah),
+      };
+      if (verses.isEmpty) return;
+      await showReflectionSheet(
+        context,
+        surah: verses.first.surah,
+        ayah: verses.first.ayah,
+        additionalVerses: [for (final v in verses.skip(1)) (v.surah, v.ayah)],
+      );
+    }
+
+    final preview = studyPreviewEnabled && range.length == 1;
+    String reference() {
+      final verse = range.first;
+      final surah = surahs?.where((s) => s.id == verse.surah).firstOrNull;
+      final name = surah == null
+          ? studyText(context, 'السورة', 'Surah')
+          : surahName(context, surah);
+      return '$name · ${studyText(context, 'الآية', 'Verse')} ${verse.ayah}';
+    }
+
+    void openTafsir({bool compare = false}) {
+      final verse = range.first;
+      final hafs = hafsKeyOf(_riwaya, verse);
+      final riwaya = edition.riwaya;
+      showTafsirSheet(
+        context,
+        surah: hafs.surah,
+        ayah: hafs.ayah,
+        riwaya: riwaya == Riwaya.hafs ? null : riwaya,
+        riwayaAyah: riwaya == Riwaya.hafs ? null : verse.ayah,
+        startComparing: compare,
+      );
+    }
+
     return LookTheme(
       child: VerseServicesPanel(
         verses: range,
@@ -2203,19 +2319,50 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
         }),
         // Tafsir and translation are keyed by Hafs numbers; from a
         // riwaya the screen also names the verse as read there.
-        onTafsir: act(() {
-          final v = range.first;
-          final h = hafsKeyOf(_riwaya, v);
-          final riwaya = edition.riwaya;
-          // A half sheet over the page; the route stays for other entries.
-          showTafsirSheet(
-            context,
-            surah: h.surah,
-            ayah: h.ayah,
-            riwaya: riwaya == Riwaya.hafs ? null : riwaya,
-            riwayaAyah: riwaya == Riwaya.hafs ? null : v.ayah,
-          );
-        }),
+        onTafsir: act(openTafsir),
+        onStudyPreview: !preview
+            ? null
+            : act(() async {
+                final action = await openStudyPreview(
+                  context,
+                  closeServices: embedded ? () {} : onClose,
+                  reference: reference(),
+                );
+                if (!mounted || action == null) return;
+                final h = hafsKeyOf(_riwaya, range.first);
+                switch (action) {
+                  case StudyAction.tafsir:
+                    openTafsir(compare: true);
+                  case StudyAction.words:
+                    await showVerseMeanings(context, verses: [h]);
+                  case StudyAction.note:
+                    await openReflection();
+                }
+              }),
+        onQiraatPreview: !preview || edition.isRiwaya
+            ? null
+            : act(() {
+                final h = range.first;
+                final label = reference();
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => LookTheme(
+                      child: QiraatStudyPreview(
+                        surah: h.surah,
+                        ayah: h.ayah,
+                        reference: label,
+                      ),
+                    ),
+                  ),
+                );
+              }),
+        onVoicePreview:
+            !preview || defaultTargetPlatform != TargetPlatform.android
+            ? null
+            : act(() async {
+                final open = await showVoiceStudyPreview(context);
+                if (mounted && open == true) openTafsir();
+              }),
         // Word study reads the Hafs text's words: on a riwaya's
         // pages it needs the pack's word boxes, and opens only
         // for a word that is exactly a Hafs word (_pickAt).
@@ -2318,8 +2465,8 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
           );
         }),
         onReflect: act(() {
-          final h = hafsKeyOf(_riwaya, range.first);
-          showReflectionSheet(context, surah: h.surah, ayah: h.ayah);
+          if (!embedded) onClose();
+          unawaited(openReflection());
         }),
         // The text is Tanzil's, which is the Hafs text: a riwaya
         // edition shares only the picture of its page.
@@ -3515,4 +3662,23 @@ class _WithoutKeyboard extends StatelessWidget {
     removeBottom: true,
     child: child,
   );
+}
+
+/// Whether a recitation update ([before] → [now]: surah, verse, word,
+/// loading) should turn the page in [edition]. Nothing while a file loads
+/// (the verse is the new file's start until it is placed); the end of a
+/// load counts as a new verse: the next surah's first verse is reported
+/// while its file loads and does not change once loaded, so the page did
+/// not turn from al-Fatiha to al-Baqarah. Words matter only where a verse
+/// can run over a page break (Shamarly).
+@visibleForTesting
+bool recitationTurnsPage(
+  (int, int?, int?, bool)? before,
+  (int, int?, int?, bool) now,
+  MushafEdition edition,
+) {
+  if (now.$2 == null || now.$4) return false;
+  final verse =
+      before?.$1 != now.$1 || before?.$2 != now.$2 || before?.$4 == true;
+  return verse || edition == MushafEdition.shamarly;
 }

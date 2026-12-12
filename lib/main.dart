@@ -3,12 +3,16 @@ import 'dart:io';
 
 import 'package:app_links/app_links.dart';
 
+import 'features/suggestions/domain/suggestion_routes.dart'
+    show suggestionLinkTarget;
+import 'features/suggestions/suggestion_runtime.dart';
 import 'features/mushaf/data/credits_service.dart';
 import 'features/content_extras/tafsir_library.dart'
     show removeStaleTafsirPacks, tafsirLibrarySpecsProvider;
 
 import 'package:audio_session/audio_session.dart';
 
+import 'package:home_widget/home_widget.dart';
 import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform;
 import 'package:flutter/services.dart';
@@ -58,6 +62,7 @@ import 'features/audio/word_timing_packs.dart';
 import 'features/khatma/khatma_providers.dart';
 import 'features/khatma/domain/day.dart';
 import 'core/ui/raster_guard.dart';
+import 'core/settings/app_language_sync.dart';
 import 'features/khatma/services/home_widget_sync.dart';
 import 'features/khatma/services/verse_of_day.dart';
 import 'features/khatma/services/reminder_scheduler.dart';
@@ -299,6 +304,14 @@ AdhanPresenter _adhanPresenter(ProviderContainer container) =>
 /// launch, resume and change; the app plays the adhan itself where it does
 /// (desktop tray, Apple platforms in front) and shows its screen.
 void _startPrayer(ProviderContainer container) {
+  // The Apple «نعم، صليت» in the app's language (registered once, at
+  // the plugin's first use).
+  LocalReminderScheduler.prayedYesLabel = lookupAppLocalizations(
+    container.read(settingsProvider).resolvedLocale,
+  ).prayedAskYes;
+  // «نعم، صليت» with the app running: into «صلواتي» at once.
+  LocalReminderScheduler.onPrayed = () =>
+      unawaited(PrayerRuntime.instance?.takeInPrayed());
   PrayerRuntime(
     container,
     onAdhan: (prayer, at) async {
@@ -394,10 +407,42 @@ void _startKhatma(ProviderContainer container) {
     onHide: () => PaintingBinding.instance.imageCache.clear(),
   );
 
+  // «الاقتراحات»: features used and the day's single notification.
+  final suggestions = SuggestionRuntime(container)..start();
+
+  // The app's language for the native side (the adhan's buttons, the
+  // widgets): at launch, on every change and on resume (a language that
+  // follows the device may change while away).
+  if (Platform.isAndroid) {
+    final lang = AppLanguageSync(
+      (v) async => HomeWidget.saveWidgetData<String>('lang', v),
+    );
+    void syncLang() => unawaited(
+      lang.set(
+        lookupAppLocalizations(container.read(settingsProvider).resolvedLocale)
+            .localeName,
+      ),
+    );
+    syncLang();
+    container.listen(settingsProvider, (_, _) => syncLang());
+    AppLifecycleListener(onResume: syncLang);
+  }
+
   Future<void> open(Uri? link) async {
     if (link == null) return;
     // Google Assistant's «open app feature»: the shortcut's own link.
     final uri = assistantFeatureLink(link) ?? link;
+    if (uri.queryParameters.containsKey('homeWidget')) {
+      suggestions.widgetOpened();
+    }
+    // «الاقتراحات»: the day's suggestion, its exact place over home.
+    final suggested = suggestionLinkTarget(uri);
+    if (suggested != null) {
+      container.read(launchTargetProvider).value = true;
+      await container.read(appRouterReadyProvider).future;
+      await openOverHome(container.read(appRouterProvider), suggested);
+      return;
+    }
     // A prayer alert: the full-screen adhan (or the times).
     if (uri.scheme == 'tibyan' && uri.host == 'prayer') {
       container.read(launchTargetProvider).value = true;

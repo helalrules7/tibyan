@@ -489,13 +489,23 @@ class ImagePageData {
 ColorFilter inkFilter(Color color, {required bool alphaInk}) => alphaInk
     ? ColorFilter.mode(color, BlendMode.srcIn)
     // Opaque scan: dark = ink, light = paper (transparent). The ramp is
-    // steepened so the scan's tinted paper drops out completely.
+    // steep: the scan's tinted paper (luminance 225 and up) drops out
+    // completely, and its grey antialiased stroke edges are curved toward
+    // full ink, so the upscaled Shamarly pages read dark and crisp instead
+    // of faint (a luminance of 144 gives 64% ink; it gave 55%).
     : ColorFilter.matrix([
         0, 0, 0, 0, color.r * 255, //
         0, 0, 0, 0, color.g * 255,
         0, 0, 0, 0, color.b * 255,
-        -0.299 * 1.5, -0.587 * 1.5, -0.114 * 1.5, 0, 255 * 1.5 - 25,
+        -0.299 * 2, -0.587 * 2, -0.114 * 2, 0, 255 * 2 - 60,
       ]);
+
+/// How a page image is scaled to the screen. The opaque scans (Shamarly,
+/// 886 px wide) are enlarged on most phones and get the best filter
+/// (bicubic where the renderer has it); the alpha-ink pages are near the
+/// screen's size already.
+FilterQuality pageFilterQuality({required bool alphaInk}) =>
+    alphaInk ? FilterQuality.medium : FilterQuality.high;
 
 /// One page drawn from a page image (unchanged), coloured for the current
 /// mode, with the verses highlighted from their boxes.
@@ -917,6 +927,10 @@ class _ImageMushafPageState extends ConsumerState<ImageMushafPage> {
                               : tokens.colors.ink,
                           highlight: tokens.colors.highlight,
                           touchColor: x.touchColor,
+                          shadeColor: x.shadeColor,
+                          shaded: x.shaded.isEmpty
+                              ? const []
+                              : layout.frames(piecesOf(x.shaded.contains)),
                           touched: x.touched == null
                               ? const []
                               : layout.frames(piecesOf((k) => k == x.touched)),
@@ -1035,6 +1049,8 @@ class _ImagePagePainter extends CustomPainter {
     required this.word,
     required this.touched,
     required this.touchColor,
+    this.shaded = const [],
+    this.shadeColor,
     required this.selected,
     required this.rings,
     required this.look,
@@ -1085,11 +1101,18 @@ class _ImagePagePainter extends CustomPainter {
   final List<Rect> touched;
   final Color? touchColor;
 
+  /// Verses with a reflection note (screen pixels).
+  final List<Rect> shaded;
+  final Color? shadeColor;
+
   /// Marked verse-end markers and their mark colour.
   final List<(Rect, Color)> rings;
 
   @override
   void paint(Canvas canvas, Size size) {
+    if (shadeColor != null) {
+      paintVerseBoxes(canvas, shaded, shadeColor!, stroke: 0.5, radius: 5);
+    }
     paintVerseBoxes(canvas, selected, highlight, stroke: 1.2, radius: 5);
     if (touchColor != null) {
       paintVerseBoxes(canvas, touched, touchColor!, stroke: 1.2, radius: 5);
@@ -1122,7 +1145,8 @@ class _ImagePagePainter extends CustomPainter {
     for (final (r, _, _) in markers) {
       look?.paintUnder(canvas, r.center, r.shortestSide / 2);
     }
-    final paint = Paint()..filterQuality = FilterQuality.medium;
+    final paint = Paint()
+      ..filterQuality = pageFilterQuality(alphaInk: alphaInk);
     if (ink != null) {
       paint.colorFilter = inkFilter(ink!, alphaInk: alphaInk);
     }
@@ -1130,7 +1154,7 @@ class _ImagePagePainter extends CustomPainter {
     final divine = divineColor;
     if (divine != null) {
       final tintPaint = Paint()
-        ..filterQuality = FilterQuality.medium
+        ..filterQuality = pageFilterQuality(alphaInk: alphaInk)
         ..colorFilter = inkFilter(divine, alphaInk: alphaInk);
       for (final r in divineNames) {
         canvas.drawImageRect(image, r, layout.toScreenRect(r), tintPaint);
@@ -1139,7 +1163,7 @@ class _ImagePagePainter extends CustomPainter {
     final tints = <Color, Paint>{};
     for (final (r, colour) in tajweed) {
       final tint = tints[colour] ??= Paint()
-        ..filterQuality = FilterQuality.medium
+        ..filterQuality = pageFilterQuality(alphaInk: alphaInk)
         ..colorFilter = inkFilter(colour, alphaInk: alphaInk);
       canvas.drawImageRect(image, r, layout.toScreenRect(r), tint);
     }
@@ -1203,6 +1227,8 @@ class _ImagePagePainter extends CustomPainter {
       old.divineColor != divineColor ||
       old.look != look ||
       !listEquals(old.touched, touched) ||
+      !listEquals(old.shaded, shaded) ||
+      old.shadeColor != shadeColor ||
       !listEquals(old.selected, selected) ||
       !listEquals(old.rings, rings) ||
       !listEquals(old.hidden, hidden) ||

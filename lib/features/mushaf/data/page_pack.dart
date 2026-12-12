@@ -48,9 +48,14 @@ class PagePackSpec {
     required this.format,
     this.fallbacks = const [],
     this.assetDir,
+    this.replaces = const [],
   });
 
   final String id;
+
+  /// Older ids of this pack, removed (folder and partial download) once
+  /// this one is installed.
+  final List<String> replaces;
 
   /// Tried first: Tibyan's mirror, which is the fastest.
   final String url;
@@ -114,32 +119,39 @@ class PagePackSpec {
   /// (no other host serves these bytes).
   static PagePackSpec _riwaya(String riwaya, String sha256, int bytes) =>
       PagePackSpec(
-        id: 'pages-$riwaya-v1',
-        url: '$serverBase/mirror/packs/pages-$riwaya-v1.zip',
+        // v2: marks given to their own line (a new id, so installed v1
+        // packs are seen as out of date and downloaded again).
+        id: 'pages-$riwaya-v2',
+        url: '$serverBase/mirror/packs/pages-$riwaya-v2.zip',
         sha256: sha256,
         bytes: bytes,
         format: PackFormat.svgXz,
+        // Same bytes and SHA-256 on the fallback mirror.
+        fallbacks: [
+          'https://$fallbackServerHost/mirror/packs/pages-$riwaya-v2.zip',
+        ],
+        replaces: ['pages-$riwaya-v1'],
       );
 
   static final warsh = _riwaya(
     'warsh',
-    '826e9be1da8a7b6dcd60f542d88fafcd030382576296b475fe1569c793409e51',
-    78608758,
+    '5669f03caa6c894bebf9635deb6bbdfc48a39f6dc3382b1e93b1adaf82981568',
+    80597538,
   );
   static final qalun = _riwaya(
     'qalun',
-    '611b716755f3b6150d99017bf9a46d8cad3012092acae4216d2b16435c16d852',
-    82756503,
+    '11fd224400d06c523b7338119d3ea7ebcc26399db74b856225fe414c4973c90e',
+    84809734,
   );
   static final douri = _riwaya(
     'douri',
-    '3c3beaf4e0f69e5f4efd1a09af301997e529285f51194e2b7a25c5def381fe7a',
-    70224157,
+    '50f9614972b0142e469194c6ce6a3f9f69ea5bc9ab4957517750477f6abba0e9',
+    79442809,
   );
   static final shubah = _riwaya(
     'shubah',
-    '9fe1042cb316df8a84d724facaada1ae916f02c3e9ab32eaeaa3890be091bcbd',
-    72332382,
+    '3c5ee135d7421ca6572384e55ee352c036a5997999aa84d8e81126bde1f71404',
+    75696938,
   );
 
   /// Search by meaning (optional): multilingual-e5-small (MIT) as int8
@@ -186,12 +198,14 @@ class PackProgress {
     this.received = 0,
     this.total = 0,
     this.error,
+    this.queued = false,
   });
 
   final PackPhase phase;
   final int received;
   final int total;
   final String? error;
+  final bool queued;
 
   double get fraction => total == 0 ? 0 : received / total;
 }
@@ -218,6 +232,18 @@ class PagePackInstaller {
 
   /// A pack that ships inside the app is always installed.
   bool get isInstalled => spec.assetDir != null || _done.existsSync();
+
+  /// Whether the reader may delete this pack: downloaded, not shipped
+  /// with the app.
+  bool get deletable => spec.assetDir == null && _done.existsSync();
+
+  /// Deletes the installed pages and any partial download, so the pack is
+  /// «available to download» again. A pack shipped with the app stays.
+  void uninstall() {
+    if (spec.assetDir != null) return;
+    if (dir.existsSync()) dir.deleteSync(recursive: true);
+    if (_part.existsSync()) _part.deleteSync();
+  }
 
   /// Stops the current download; the partial file is kept for resuming.
   void pause() => _cancelled = true;
@@ -322,6 +348,17 @@ class PagePackInstaller {
     );
     _done.writeAsStringSync(DateTime.now().toIso8601String());
     zip.deleteSync();
+    removeReplaced();
+  }
+
+  /// Deletes the older versions of this pack ([PagePackSpec.replaces]).
+  void removeReplaced() {
+    for (final old in spec.replaces) {
+      final d = Directory(p.join(root.path, old));
+      if (d.existsSync()) d.deleteSync(recursive: true);
+      final part = File(p.join(root.path, '$old.zip.part'));
+      if (part.existsSync()) part.deleteSync();
+    }
   }
 
   static void _extractAndVerify(String zipPath, String targetDir) {
