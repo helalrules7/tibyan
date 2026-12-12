@@ -16,7 +16,7 @@ import 'package:tibyan/l10n/app_localizations_ar.dart';
 import 'package:tibyan/l10n/app_localizations_en.dart';
 
 /// The «كيف؟» sheet: light, night, 2x text and English. With
-/// RENDER_GUIDE=<dir> it also saves each as a PNG there.
+/// `RENDER_GUIDE=dir` it also saves each as a PNG there.
 void main() {
   final renderTo = Platform.environment['RENDER_GUIDE'];
 
