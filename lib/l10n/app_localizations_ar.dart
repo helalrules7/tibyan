@@ -8109,4 +8109,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get sgReflectRead => 'اقرأ الآية';
+
+  @override
+  String get reflectionRemove => 'إزالة التظليل والملاحظة';
+
+  @override
+  String get reflectionRemoveTitle => 'إزالة الملاحظة؟';
+
+  @override
+  String get reflectionRemoveBody =>
+      'ستُحذف ملاحظة التدبّر ويزول تظليل آياتها.';
 }

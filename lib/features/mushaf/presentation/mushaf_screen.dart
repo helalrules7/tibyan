@@ -1125,18 +1125,20 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
     final marks = fasilTints(allMarks, fasilLook, (m) {
       return editionKeyOf(riwaya, m.surah, m.ayah);
     });
-    final reflectionColor = context.look.accent.withValues(alpha: .14);
-    for (final (surah, ayah)
-        in ref.watch(_reflectionMarkersProvider).value ??
-            const <(int, int)>{}) {
-      if (riwaya == null) {
-        marks.putIfAbsent((surah: surah, ayah: ayah), () => reflectionColor);
-      } else {
-        for (final verse in riwaya.versesOnHafs(surah, ayah)) {
-          marks.putIfAbsent(verse, () => reflectionColor);
-        }
-      }
-    }
+    // Verses with a reflection note: their text shaded (not their
+    // numbers), in every edition; a tap shows the note.
+    final reflected = <VerseKey>{
+      for (final (surah, ayah)
+          in ref.watch(_reflectionMarkersProvider).value ??
+              const <(int, int)>{})
+        if (riwaya == null)
+          (surah: surah, ayah: ayah)
+        else
+          ...riwaya.versesOnHafs(surah, ayah),
+    };
+    final reflectionColor = context.look.accent.withValues(
+      alpha: context.tokens.mode.isLight ? .16 : .22,
+    );
     final fawasil = fasilMarksOf(
       allMarks,
       fasilLook,
@@ -1316,6 +1318,14 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
             ? (v, point) => _listenFrom(v, pg, point)
             : _touchReading
             ? (v, _) => _touch(v)
+            : reflected.isNotEmpty
+            ? (v, _) {
+                if (!reflected.contains(v)) return _onPageTap();
+                final h = hafsKeyOf(_riwaya, v);
+                unawaited(
+                  showReflectionNotes(context, surah: h.surah, ayah: h.ayah),
+                );
+              }
             : null,
         // Screen readers: while listening, the action moves the
         // recitation to the verse; otherwise it starts it there.
@@ -1337,6 +1347,8 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
           );
         },
         touched: _touchReading ? _touched : null,
+        shaded: reflected,
+        shadeColor: reflected.isEmpty ? null : reflectionColor,
         touchColor: _touchReading
             ? (context.tokens.mode.isLight
                   ? const Color(0x33D0453B)

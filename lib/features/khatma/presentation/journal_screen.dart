@@ -269,6 +269,104 @@ Future<void> showReflectionSheet(
   ),
 );
 
+/// One tap on a shaded verse: its reflection notes, each with an «×» that
+/// deletes the note (after a confirm) and with it the verse's shading.
+Future<void> showReflectionNotes(
+  BuildContext context, {
+  required int surah,
+  required int ayah,
+}) => showModalBottomSheet<void>(
+  context: context,
+  isScrollControlled: true,
+  showDragHandle: true,
+  builder: (_) => LookTheme(
+    child: _ReflectionNotes(surah: surah, ayah: ayah),
+  ),
+);
+
+class _ReflectionNotes extends ConsumerWidget {
+  const _ReflectionNotes({required this.surah, required this.ayah});
+
+  final int surah;
+  final int ayah;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final t = context.tokens.colors;
+    final notes = ref.watch(_notesOnVerseProvider((surah, ayah))).value;
+    if (notes != null && notes.isEmpty) {
+      // The last one was deleted: nothing left to show.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (context.mounted) Navigator.of(context).maybePop();
+      });
+    }
+    return Padding(
+      key: const ValueKey('reflection-notes'),
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            l.journalEarlier,
+            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+          ),
+          Text(
+            verseLabel(context, ref, surah, ayah),
+            style: TextStyle(color: t.muted, fontSize: 13),
+          ),
+          const SizedBox(height: 8),
+          for (final n in notes ?? const <ReflectionRow>[])
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(n.body),
+              subtitle: Text(formatDay(context, Day.of(n.createdAt))),
+              trailing: IconButton(
+                key: ValueKey('reflection-remove-${n.uuid}'),
+                tooltip: l.reflectionRemove,
+                icon: const Icon(Icons.close),
+                onPressed: () async {
+                  final ok = await showDialog<bool>(
+                    context: context,
+                    builder: (context) => AlertDialog(
+                      title: Text(l.reflectionRemoveTitle),
+                      content: Text(l.reflectionRemoveBody),
+                      actions: [
+                        TextButton(
+                          autofocus: true,
+                          onPressed: () => Navigator.pop(context, false),
+                          child: Text(l.cancel),
+                        ),
+                        FilledButton(
+                          onPressed: () => Navigator.pop(context, true),
+                          child: Text(l.deleteDownloadOk),
+                        ),
+                      ],
+                    ),
+                  );
+                  if (ok != true) return;
+                  await ref
+                      .read(activityRepositoryProvider)
+                      .deleteReflection(n.uuid);
+                },
+              ),
+            ),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            onPressed: () {
+              Navigator.of(context).pop();
+              showReflectionSheet(context, surah: surah, ayah: ayah);
+            },
+            icon: const Icon(Icons.edit_note),
+            label: Text(l.journalAdd),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _ReflectionSheet extends ConsumerStatefulWidget {
   const _ReflectionSheet({
     required this.surah,

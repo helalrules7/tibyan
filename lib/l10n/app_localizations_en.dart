@@ -8044,4 +8044,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sgReflectRead => 'Read the verse';
+
+  @override
+  String get reflectionRemove => 'Remove highlight and note';
+
+  @override
+  String get reflectionRemoveTitle => 'Remove the note?';
+
+  @override
+  String get reflectionRemoveBody =>
+      'The reflection note is deleted and its verses are no longer highlighted.';
 }

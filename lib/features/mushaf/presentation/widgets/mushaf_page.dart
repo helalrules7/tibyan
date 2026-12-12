@@ -879,6 +879,20 @@ class _MushafPageState extends ConsumerState<MushafPage> {
                     halfHeight: layout.pitch * 0.42,
                     band: (j) => (layout._bandTop(j), layout._bandBottom(j)),
                   );
+            final shadedBoxes = [
+              for (final v in verses)
+                if (x.shaded.contains(v.key))
+                  ...widget.page <= 2
+                      ? openingRects(v)
+                      : lineBoxes(
+                          v.rects,
+                          lineOf: (r) => layout._lineOf(r.center.dy),
+                          centre: layout._centre,
+                          halfHeight: layout.pitch * 0.42,
+                          band: (j) =>
+                              (layout._bandTop(j), layout._bandBottom(j)),
+                        ),
+            ];
             final touchedBoxes = [
               for (final v in verses)
                 if (v.key == x.touched)
@@ -1172,6 +1186,21 @@ class _MushafPageState extends ConsumerState<MushafPage> {
                                 radius: 3,
                               ),
                             );
+                          }
+                          if (x.shadeColor != null) {
+                            for (final e in byLine(shadedBoxes).entries) {
+                              also(
+                                underItems,
+                                e.key,
+                                (c) => paintVerseBoxes(
+                                  c,
+                                  e.value,
+                                  x.shadeColor!,
+                                  stroke: 0.5,
+                                  radius: 3,
+                                ),
+                              );
+                            }
                           }
                           if (x.touchColor != null) {
                             for (final e in byLine(touchedBoxes).entries) {

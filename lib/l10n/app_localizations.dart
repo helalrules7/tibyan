@@ -13434,6 +13434,24 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'اقرأ الآية'**
   String get sgReflectRead;
+
+  /// No description provided for @reflectionRemove.
+  ///
+  /// In ar, this message translates to:
+  /// **'إزالة التظليل والملاحظة'**
+  String get reflectionRemove;
+
+  /// No description provided for @reflectionRemoveTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إزالة الملاحظة؟'**
+  String get reflectionRemoveTitle;
+
+  /// No description provided for @reflectionRemoveBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستُحذف ملاحظة التدبّر ويزول تظليل آياتها.'**
+  String get reflectionRemoveBody;
 }
 
 class _AppLocalizationsDelegate

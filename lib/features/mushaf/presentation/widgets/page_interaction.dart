@@ -60,6 +60,8 @@ class PageInteraction {
     this.onTafsir,
     this.touched,
     this.touchColor,
+    this.shaded = const {},
+    this.shadeColor,
     this.onPick,
     this.verseLabel,
     this.verseText,
@@ -132,6 +134,11 @@ class PageInteraction {
   final ValueChanged<VerseKey>? onTafsir;
   final VerseKey? touched;
   final Color? touchColor;
+
+  /// Verses shaded as a whole in [shadeColor] (those with a reflection
+  /// note).
+  final Set<VerseKey> shaded;
+  final Color? shadeColor;
 
   /// The word being recited (new edition, page units); drawn over the
   /// verse highlight.
@@ -221,6 +228,8 @@ class PageInteraction {
     onTafsir: onTafsir,
     touched: touched,
     touchColor: touchColor,
+    shaded: shaded,
+    shadeColor: shadeColor,
     onPick: onPick,
     verseLabel: verseLabel,
     verseText: verseText,

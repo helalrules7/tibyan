@@ -3116,5 +3116,8 @@
   "gmNever": "Never",
   "gmPrivacy": "Privacy & Security",
   "gmSystem": "System",
-  "sgReflectRead": "Read the verse"
+  "sgReflectRead": "Read the verse",
+  "reflectionRemove": "Remove highlight and note",
+  "reflectionRemoveTitle": "Remove the note?",
+  "reflectionRemoveBody": "The reflection note is deleted and its verses are no longer highlighted."
 }

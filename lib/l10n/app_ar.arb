@@ -5322,5 +5322,8 @@
   "gmNever": "أبدًا",
   "gmPrivacy": "الخصوصية والأمن",
   "gmSystem": "النظام",
-  "sgReflectRead": "اقرأ الآية"
+  "sgReflectRead": "اقرأ الآية",
+  "reflectionRemove": "إزالة التظليل والملاحظة",
+  "reflectionRemoveTitle": "إزالة الملاحظة؟",
+  "reflectionRemoveBody": "ستُحذف ملاحظة التدبّر ويزول تظليل آياتها."
 }
