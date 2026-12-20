@@ -1,8 +1,9 @@
 import sys
+from pathlib import Path
 from PIL import Image, ImageChops, ImageDraw, ImageFont, ImageFilter, ImageOps
 
 S = sys.argv[1]
-R = '/Users/ahmed/Projects/Tibyan-Quran-App'
+R = str(Path(__file__).resolve().parents[5])
 L = R + '/docs/brand/store/templates/mac/2880x1800/layers/'
 SHOTS = '/Users/ahmed/Desktop/Tibyan-MSStore/screenshots/'
 OUT = '/Users/ahmed/Desktop/Tibyan-MSStore/art/'

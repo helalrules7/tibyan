@@ -3,7 +3,7 @@
 set -e
 R=/Users/ahmed/Desktop/Tibyan-MSStore/video/raw
 O=/Users/ahmed/Desktop/Tibyan-MSStore/video/tibyan-trailer-1920x1080.mp4
-BG=/Users/ahmed/Projects/Tibyan-Quran-App/docs/brand/store/templates/mac/2880x1800/layers/background.png
+BG="${0:A:h}/../../templates/mac/2880x1800/layers/background.png"
 L=$R/list.txt; : > $L
 for n in t1_home t2_mushaf t3_tafsir t4_listen t5_khatma t6_tasbih; do
   [ -f $R/$n.mp4 ] || { echo missing $n; exit 1; }
