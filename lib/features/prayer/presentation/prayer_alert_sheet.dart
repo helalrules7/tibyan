@@ -338,6 +338,20 @@ class PrayerAlertSheet extends ConsumerWidget {
                             );
                             final router = GoRouter.maybeOf(context);
                             final alarms = ref.read(prayerAlarmsProvider);
+                            final downloads = ref.read(adhanDownloadsProvider);
+                            // The salawat chosen but not on the device: the
+                            // test runs without it, so say so and fetch it.
+                            final missing =
+                                s.salawatFor(prayer) != SalawatPlacement.off &&
+                                !downloads.isInstalled(s.salawatReciter);
+                            if (missing) {
+                              unawaited(
+                                downloads.download(
+                                  s.salawatReciter,
+                                  label: l.salawatNoticeTitle,
+                                ),
+                              );
+                            }
                             Navigator.of(context).pop();
                             await alarms.testAdhan(
                               s,
@@ -348,7 +362,13 @@ class PrayerAlertSheet extends ConsumerWidget {
                                   : (loc) => unawaited(router.push(loc)),
                             );
                             messenger?.showSnackBar(
-                              appToast(content: Text(l.adhanTestScheduled)),
+                              appToast(
+                                content: Text(
+                                  missing
+                                      ? '${l.adhanTestScheduled}\n${l.salawatTestMissing}'
+                                      : l.adhanTestScheduled,
+                                ),
+                              ),
                             );
                           },
                         ),

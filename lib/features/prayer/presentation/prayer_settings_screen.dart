@@ -391,12 +391,13 @@ class PrayerSettingsScreen extends ConsumerWidget {
             },
           ),
           if (s.salawatAdhan != SalawatPlacement.off)
+            const SalawatReciterTile(),
+          if (s.salawatAdhan != SalawatPlacement.off)
             Padding(
               padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 8),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const SalawatReciterTile(),
                   SegmentedButton<SalawatPlacement>(
                     key: const ValueKey('prayer-salawat-place'),
                     segments: [
@@ -471,6 +472,23 @@ class PrayerSettingsScreen extends ConsumerWidget {
                       onPressed: () async {
                         final messenger = ScaffoldMessenger.maybeOf(context);
                         final router = GoRouter.of(context);
+                        // The salawat chosen but not on the device: the
+                        // test runs without it, so say so and fetch it.
+                        final missing =
+                            s.salawatAdhan != SalawatPlacement.off &&
+                            !adhan.isInstalled(s.salawatReciter);
+                        if (missing) {
+                          unawaited(
+                            adhan.download(
+                              s.salawatReciter,
+                              label: salawatReciterName(
+                                l,
+                                s.salawatReciter,
+                                l.localeName == 'ar',
+                              ),
+                            ),
+                          );
+                        }
                         await ref
                             .read(prayerAlarmsProvider)
                             .testAdhan(
@@ -479,7 +497,13 @@ class PrayerSettingsScreen extends ConsumerWidget {
                               showScene: (loc) => unawaited(router.push(loc)),
                             );
                         messenger?.showSnackBar(
-                          appToast(content: Text(l.adhanTestScheduled)),
+                          appToast(
+                            content: Text(
+                              missing
+                                  ? '${l.adhanTestScheduled}\n${l.salawatTestMissing}'
+                                  : l.adhanTestScheduled,
+                            ),
+                          ),
                         );
                       },
                     ),

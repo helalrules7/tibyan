@@ -21,6 +21,8 @@ import '../../features/audio/audio_downloads_screen.dart';
 import '../../features/home/home_screen.dart';
 import '../../features/prayer/domain/prayer_settings.dart' show PrayerKind;
 import '../../features/prayer/presentation/adhan_library_screen.dart';
+import '../../features/prayer/presentation/salawat_reciter_tile.dart'
+    show AdhkarLibraryScreen;
 import '../../features/prayer/presentation/adhan_screen.dart';
 import '../../features/prayer/presentation/hijri_calendar_screen.dart';
 import '../../features/prayer/presentation/prayer_settings_screen.dart';
@@ -498,6 +500,11 @@ final appRouterProvider = Provider<GoRouter>(
             path: 'library',
             builder: (context, state) =>
                 const LookTheme(child: AdhanLibraryScreen()),
+          ),
+          GoRoute(
+            path: 'adhkar-library',
+            builder: (context, state) =>
+                const LookTheme(child: AdhkarLibraryScreen()),
           ),
           GoRoute(
             path: 'adhan',

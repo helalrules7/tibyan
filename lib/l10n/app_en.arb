@@ -2190,6 +2190,8 @@
   "prayerNotifDenied": "Notifications are off for Tibyan in the system settings.",
   "adhanLibraryTitle": "Adhan library",
   "adhanLibraryIntro": "Choose a muezzin and listen before downloading. Each adhan downloads once and then works offline.",
+  "adhkarLibraryIntro": "Choose the sheikh whose salawat you hear with the adhan and in the reminder. Listen before downloading.",
+  "salawatTestMissing": "The salawat is not downloaded yet and is downloading now; this test runs without it.",
   "adhanLicense": "Under a Creative Commons licence, {license}",
   "adhanSelected": "Selected",
   "adhanSelect": "Choose",
