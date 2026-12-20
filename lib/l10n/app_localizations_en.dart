@@ -6487,6 +6487,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Salawat on the Prophet — Muhammad Siddiq al-Minshawi';
 
   @override
+  String get salawatPlay => 'Play the salawat';
+
+  @override
   String get salawatNoticeTitle => 'Salawat on the Prophet';
 
   @override

@@ -10945,6 +10945,12 @@ abstract class AppLocalizations {
   /// **'الصلاة على النبي — محمد صديق المنشاوي'**
   String get salawatAudioName;
 
+  /// No description provided for @salawatPlay.
+  ///
+  /// In ar, this message translates to:
+  /// **'تشغيل الصلاة على النبي'**
+  String get salawatPlay;
+
   /// No description provided for @salawatNoticeTitle.
   ///
   /// In ar, this message translates to:

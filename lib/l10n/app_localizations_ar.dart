@@ -6566,6 +6566,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get salawatAudioName => 'الصلاة على النبي — محمد صديق المنشاوي';
 
   @override
+  String get salawatPlay => 'تشغيل الصلاة على النبي';
+
+  @override
   String get salawatNoticeTitle => 'الصلاة على النبي';
 
   @override

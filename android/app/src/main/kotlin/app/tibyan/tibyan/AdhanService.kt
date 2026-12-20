@@ -304,7 +304,10 @@ class AdhanService : Service() {
      * stops); «إيقاف الأذان» for the adhan.
      */
     private fun stopText(): String =
-        if (currentSource?.let { AdhanParts.isPrayerPart(it) } == true) {
+        // A quiet start is always a salawat (its reminder or the cue
+        // before the adhan): «إيقاف» from the first notice, before any
+        // file has started.
+        if (quiet || currentSource?.let { AdhanParts.isPrayerPart(it) } == true) {
             inAppLanguage().getString(R.string.adhan_stop_short)
         } else {
             stopLabel
