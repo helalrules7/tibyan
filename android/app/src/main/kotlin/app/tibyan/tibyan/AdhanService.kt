@@ -185,6 +185,9 @@ class AdhanService : Service() {
         return START_NOT_STICKY
     }
 
+    private fun usage(): Int =
+        if (quiet) AudioAttributes.USAGE_MEDIA else AudioAttributes.USAGE_ALARM
+
     private fun title0(intent: Intent?, alert: JSONObject?): String =
         intent?.getStringExtra("title") ?: alert?.optString("title") ?: ""
 
@@ -194,7 +197,7 @@ class AdhanService : Service() {
             val req = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
                 .setAudioAttributes(
                     AudioAttributes.Builder()
-                        .setUsage(AudioAttributes.USAGE_ALARM)
+                        .setUsage(usage())
                         .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
                         .build(),
                 )
@@ -403,8 +406,11 @@ class AdhanService : Service() {
             p.setWakeMode(this, PowerManager.PARTIAL_WAKE_LOCK)
             p.setAudioAttributes(
                 AudioAttributes.Builder()
-                    // The alarm stream: heard with the ringer or media muted.
-                    .setUsage(AudioAttributes.USAGE_ALARM)
+                    // The adhan: the alarm stream, heard with the ringer or
+                    // media muted. The salawat (quiet): media, so the volume
+                    // keys reach its session with the screen off too (the
+                    // system sends them only while media plays).
+                    .setUsage(usage())
                     .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
                     .build(),
             )
@@ -433,7 +439,8 @@ class AdhanService : Service() {
             p.setOnPreparedListener {
                 if (player !== it) return@setOnPreparedListener
                 try {
-                    alarmVolume.apply(volume)
+                    // The salawat plays at the media level the reader set.
+                    if (!quiet) alarmVolume.apply(volume)
                     val v = AdhanMute.playerVolume(mute.muted)
                     it.setVolume(v, v)
                     it.start()
