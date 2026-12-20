@@ -136,11 +136,7 @@ class AdhkarSettingsScreen extends ConsumerWidget {
               final reciter = ref.watch(
                 prayerSettingsProvider.select((x) => x.salawatReciter),
               );
-              final name = salawatReciterName(
-                l,
-                reciter,
-                l.localeName == 'ar',
-              );
+              final name = salawatReciterName(l, reciter, l.localeName == 'ar');
               final st = adhan.stateOf(reciter);
               return Card(
                 child: Column(

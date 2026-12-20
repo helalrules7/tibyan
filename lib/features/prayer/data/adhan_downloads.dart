@@ -242,8 +242,8 @@ class AdhanDownloads implements DownloadHandler {
     );
   }
 
-  Future<Map<String, String>> _checksums(String base) async =>
-      _sums[base] ??= parseSums(await _fetchText(Uri.parse('$base/SHA256SUMS')));
+  Future<Map<String, String>> _checksums(String base) async => _sums[base] ??=
+      parseSums(await _fetchText(Uri.parse('$base/SHA256SUMS')));
 
   /// Queues every missing file of [slug]. False when the checksums could
   /// not be read (offline).

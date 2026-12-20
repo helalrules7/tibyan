@@ -28,20 +28,20 @@ void main() {
     expect(salawatAppleFileName(salawatSlug), 'salawat_minshawi.caf');
   });
 
-  test('library reciters live on the adhkar mirror, under their own folder', () {
-    expect(baseUrlOf('dhikr_dosari'), adhkarBaseUrl);
-    expect(serverFolderOf('dhikr_dosari'), 'dosari');
-    expect(baseUrlOf(muezzins.first.slug), adhanBaseUrl);
-  });
+  test(
+    'library reciters live on the adhkar mirror, under their own folder',
+    () {
+      expect(baseUrlOf('dhikr_dosari'), adhkarBaseUrl);
+      expect(serverFolderOf('dhikr_dosari'), 'dosari');
+      expect(baseUrlOf(muezzins.first.slug), adhanBaseUrl);
+    },
+  );
 
   test('a library reciter clip is a salawat, never the adhan', () {
     expect(
       adhanPartKindOf('/x/adhan-downloads/dhikr_fashni/short.m4a'),
       AdhanPartKind.salawat,
     );
-    expect(
-      adhanPartKindOf('/x/adhan/fashni/short.m4a'),
-      AdhanPartKind.adhan,
-    );
+    expect(adhanPartKindOf('/x/adhan/fashni/short.m4a'), AdhanPartKind.adhan);
   });
 }

@@ -80,10 +80,7 @@ class SalawatReciterTile extends ConsumerWidget {
     final adhan = ref.read(adhanDownloadsProvider);
     if (!adhan.isInstalled(picked)) {
       unawaited(
-        adhan.download(
-          picked,
-          label: salawatReciterName(l, picked, arabic),
-        ),
+        adhan.download(picked, label: salawatReciterName(l, picked, arabic)),
       );
     }
   }

@@ -119,10 +119,7 @@ void main() {
       ],
     );
     addTearDown(again.dispose);
-    expect(
-      again.read(settingsProvider).interfaceStyle,
-      InterfaceStyle.handasi,
-    );
+    expect(again.read(settingsProvider).interfaceStyle, InterfaceStyle.handasi);
   });
 
   test('surah names: one KFGQPC glyph per surah, U+F100 to U+F171', () {

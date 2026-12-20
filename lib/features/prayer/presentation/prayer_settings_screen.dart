@@ -359,7 +359,11 @@ class PrayerSettingsScreen extends ConsumerWidget {
             secondary: AdhanPreviewButton(
               key: const ValueKey('prayer-salawat-play'),
               slug: s.salawatReciter,
-              name: salawatReciterName(l, s.salawatReciter, l.localeName == 'ar'),
+              name: salawatReciterName(
+                l,
+                s.salawatReciter,
+                l.localeName == 'ar',
+              ),
             ),
             title: Text(l.salawatAdhanTitle),
             subtitle: Text(l.salawatAdhanNote),
