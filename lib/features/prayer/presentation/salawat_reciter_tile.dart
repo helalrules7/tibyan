@@ -75,6 +75,7 @@ class AdhkarLibraryScreen extends ConsumerWidget {
     final current = ref.watch(
       prayerSettingsProvider.select((s) => s.salawatReciter),
     );
+    final adhan = ref.watch(adhanDownloadsProvider);
     return LookScaffold(
       maxWidth: ContentWidth.text,
       body: SafeArea(
@@ -83,30 +84,39 @@ class AdhkarLibraryScreen extends ConsumerWidget {
           children: [
             LookTopBar(title: l.adhkarLibrarySection),
             Expanded(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-                children: [
-                  Text(
-                    l.adhkarLibraryIntro,
-                    style: TextStyle(color: t.muted, fontSize: 13, height: 1.6),
-                  ),
-                  const SizedBox(height: 12),
-                  for (final slug in salawatReciterSlugs)
-                    AdhanLibraryRow(
-                      key: ValueKey('adhkar-row-$slug'),
-                      muezzin: salawatReciterOf(slug),
-                      slug: slug,
-                      selected: slug == current,
-                      onSelect: () => ref
-                          .read(prayerSettingsProvider.notifier)
-                          .update((x) => x.copyWith(salawatReciter: slug)),
-                      playButton: AdhanPreviewButton(
-                        key: ValueKey('adhkar-play-$slug'),
-                        slug: slug,
-                        name: salawatReciterName(l, slug, arabic),
+              // The rows follow the downloads (progress, done), as in
+              // «مكتبة الأذان».
+              child: ListenableBuilder(
+                listenable: adhan.changes,
+                builder: (context, _) => ListView(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                  children: [
+                    Text(
+                      l.adhkarLibraryIntro,
+                      style: TextStyle(
+                        color: t.muted,
+                        fontSize: 13,
+                        height: 1.6,
                       ),
                     ),
-                ],
+                    const SizedBox(height: 12),
+                    for (final slug in salawatReciterSlugs)
+                      AdhanLibraryRow(
+                        key: ValueKey('adhkar-row-$slug'),
+                        muezzin: salawatReciterOf(slug),
+                        slug: slug,
+                        selected: slug == current,
+                        onSelect: () => ref
+                            .read(prayerSettingsProvider.notifier)
+                            .update((x) => x.copyWith(salawatReciter: slug)),
+                        playButton: AdhanPreviewButton(
+                          key: ValueKey('adhkar-play-$slug'),
+                          slug: slug,
+                          name: salawatReciterName(l, slug, arabic),
+                        ),
+                      ),
+                  ],
+                ),
               ),
             ),
           ],

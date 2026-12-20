@@ -19,6 +19,7 @@ import 'adhan_portrait.dart';
 import 'adhan_scene.dart';
 import 'prayer_times_screen.dart' show prayerTimesLocation;
 import 'prayer_widgets.dart';
+import 'salawat_reciter_tile.dart' show salawatReciterName;
 
 export 'adhan_scene.dart' show AdhanScene, AdhanBackdrop;
 
@@ -235,7 +236,10 @@ class _AdhanScreenState extends ConsumerState<AdhanScreen> {
     final part = _currentPart(s);
     return switch (part?.kind) {
       AdhanPartKind.dua => l.adhanVoiceShaarawy,
-      AdhanPartKind.salawat => l.adhanVoiceMinshawi,
+      // The reciter the reader chose (Minshawi by default).
+      AdhanPartKind.salawat => l.adhanByMuezzin(
+        salawatReciterName(l, s.salawatReciter, arabic),
+      ),
       _ => l.adhanByMuezzin(
         muezzinOf(part?.slug ?? _resolvedSlug(s)).name(arabic),
       ),
