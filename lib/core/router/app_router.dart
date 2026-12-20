@@ -100,6 +100,12 @@ final launchTargetProvider = Provider<ValueNotifier<bool>>((ref) {
   return v;
 });
 
+/// Whether the adhan scene is already the top screen: a test adhan is
+/// opened both by its native full-screen alert and by the app itself, and
+/// must not stack twice.
+bool adhanSceneOnTop(GoRouter router) =>
+    router.routerDelegate.currentConfiguration.uri.path == '/prayer/adhan';
+
 /// Opens [location] from outside the app's own navigation (a
 /// notification, the full-screen adhan, a widget tap, a link or a
 /// shortcut): always on top of home, so the screen has a back button and

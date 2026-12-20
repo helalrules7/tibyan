@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/router/app_router.dart' show adhanSceneOnTop;
+
 import '../../../core/theme/app_theme.dart';
 import '../../../core/ui/app_toast.dart';
 import '../../../core/ui/look_kit.dart';
@@ -494,7 +496,10 @@ class PrayerSettingsScreen extends ConsumerWidget {
                             .testAdhan(
                               s.copyWith(custom: const {}),
                               l,
-                              showScene: (loc) => unawaited(router.push(loc)),
+                              showScene: (loc) {
+                                if (adhanSceneOnTop(router)) return;
+                                unawaited(router.push(loc));
+                              },
                             );
                         messenger?.showSnackBar(
                           appToast(
