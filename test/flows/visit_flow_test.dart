@@ -524,6 +524,9 @@ void main() {
     await visit(tester, c, 112, 2);
     final glow = tester.state<VerseGlowState>(find.byType(VerseGlow));
     expect(glow.glowing, isFalse);
+    // The page may still be drawing its picture in the background.
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
   });
 
   testWidgets('a recitation elsewhere neither moves the page nor the place', (
