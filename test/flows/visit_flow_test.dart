@@ -476,6 +476,49 @@ void main() {
     expect(find.byType(VerseGlow), findsNothing);
   });
 
+  // Elsewhere, on the next page (built ready), and on the page itself.
+  for (final from in [6, 603, 604]) {
+    testWidgets('a page left enlarged is whole for the verse looked for, '
+        'from page $from', (tester) async {
+      final c = await start(
+        tester,
+        saved: (surah: from == 6 ? 2 : 112, ayah: 1, page: from),
+        prefs: {
+          'mushaf.zoom.v1': '{"madina1441:604":{"s":2.5,"x":-0.7,"y":-0.7}}',
+        },
+      );
+      double width() => tester
+          .getRect(
+            find.byWidgetPredicate((w) => w is MushafPage && w.page == 604),
+          )
+          .width;
+      routerOf(c).go('/mushaf?page=$from');
+      await settle(tester);
+      if (from == 604) expect(width(), greaterThan(1200));
+      routerOf(c).go(
+        mushafLocation(
+          604,
+          surah: 112,
+          ayah: 2,
+          entry: EntryPoint.search,
+          visit: true,
+        ),
+      );
+      await settle(tester);
+      expect(showing(604), isTrue);
+      expect(find.byType(VerseGlow), findsOneWidget);
+      expect(width(), lessThanOrEqualTo(600));
+      // The pager turns: it is not held as it is for an enlarged page.
+      await tester.fling(
+        find.byType(PageView).last,
+        const Offset(-400, 0),
+        1500,
+      );
+      await settle(tester);
+      expect(showing(603), isTrue);
+    });
+  }
+
   testWidgets('with less motion the outline is still', (tester) async {
     final c = await start(tester, prefs: {'settings.forceReduceMotion': true});
     await visit(tester, c, 112, 2);

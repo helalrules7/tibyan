@@ -393,6 +393,22 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
     if (_glow != null) setState(() => _glow = null);
   }
 
+  /// How many times each page was opened whole ([_showWhole]).
+  final _whole = <int, int>{};
+
+  /// A page left enlarged opens whole for a verse looked for, which may be
+  /// outside the part that was shown. The pager may have built it already.
+  void _showWhole(int page) {
+    final index = _indexOf(page);
+    final first = _pagesAt(index).first;
+    _zoomMemory.save(ref.read(editionProvider).name, first, 1, Offset.zero);
+    _whole.update(first, (n) => n + 1, ifAbsent: () => 1);
+    if (_zoomedIndex == index) {
+      _zoomedIndex = null;
+      _zoomedController = null;
+    }
+  }
+
   bool _isAway(int landing, int saved) =>
       !_pagesAt(_indexOf(landing)).contains(saved);
 
@@ -673,6 +689,7 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
     _glow = named == null || !_glowsOnArrival
         ? null
         : editionKeyOf(_riwaya, named.surah, named.ayah);
+    if (_glow != null) _showWhole(start);
     if (widget.jump) {
       unawaited(_startVisit(start));
     } else {
@@ -991,6 +1008,7 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
       _barHold = null;
       _zoomedIndex = null;
       _zoomedController = null;
+      if (_glow != null) _showWhole(start);
       _controller = PageController(initialPage: _indexOf(start));
     });
     _trackPage();
@@ -1301,7 +1319,7 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
     final page = _pagesAt(index).first;
     final saved = _zoomMemory.of(edition, page);
     return MushafPageZoom(
-      resetToken: _zoomMemory,
+      resetToken: (_zoomMemory, _whole[page]),
       controls: ref.read(settingsProvider).zoomControls,
       isCurrent: () => index == _pagerIndex,
       spread: spread,
