@@ -1004,6 +1004,15 @@ class _ImageMushafPageState extends ConsumerState<ImageMushafPage> {
                   listenAction: l.listenFromVerse,
                   tafsirAction: l.tafsirTitle,
                 ),
+                ...verseMarkLayers(
+                  x,
+                  glow: x.glow == null
+                      ? const []
+                      : layout.frames(piecesOf((k) => k == x.glow)),
+                  selection: x.selectionMark == null
+                      ? const []
+                      : layout.frames(selected),
+                ),
                 ...handles,
                 if (x.follow case final f?)
                   Positioned.fromRect(

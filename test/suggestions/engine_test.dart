@@ -164,7 +164,7 @@ void main() {
         ),
         SuggestionKind.reflectVerses,
       )!;
-      expect(c.route, '/mushaf?s=3&a=8&study=1&entry=home');
+      expect(c.route, '/mushaf?s=3&a=8&study=1&entry=home&jump=1');
     });
 
     test('after a lapse: three days without reading, half the wird', () {

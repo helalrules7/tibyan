@@ -180,6 +180,7 @@ class _IndexScreenState extends ConsumerState<IndexScreen> {
                                   surah: f.surah,
                                   ayah: f.ayah,
                                   entry: EntryPoint.bookmark,
+                                  glow: true,
                                 ),
                               ),
                             ],

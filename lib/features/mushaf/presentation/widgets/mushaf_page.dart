@@ -907,6 +907,32 @@ class _MushafPageState extends ConsumerState<MushafPage> {
                               (layout._bandTop(j), layout._bandBottom(j)),
                         ),
             ];
+            final glowBoxes = [
+              for (final v in verses)
+                if (v.key == x.glow)
+                  ...widget.page <= 2
+                      ? openingRects(v)
+                      : lineBoxes(
+                          v.rects,
+                          lineOf: (r) => layout._lineOf(r.center.dy),
+                          centre: layout._centre,
+                          halfHeight: layout.pitch * 0.42,
+                          band: (j) =>
+                              (layout._bandTop(j), layout._bandBottom(j)),
+                        ),
+            ];
+            List<Rect> onScreen(List<Rect> rows) => [
+              for (final r in rows)
+                () {
+                  final line = widget.page <= 2
+                      ? null
+                      : layout._lineOf(r.center.dy);
+                  return Rect.fromPoints(
+                    layout.toScreen(r.topLeft, line: line),
+                    layout.toScreen(r.bottomRight, line: line),
+                  );
+                }(),
+            ];
             final active = x.activeWord;
             final wordBox = active == null || widget.page <= 2
                 ? active?.inflate(0.6)
@@ -1482,6 +1508,13 @@ class _MushafPageState extends ConsumerState<MushafPage> {
                   markAction: l.markThisVerse,
                   listenAction: l.listenFromVerse,
                   tafsirAction: l.tafsirTitle,
+                ),
+                ...verseMarkLayers(
+                  x,
+                  glow: onScreen(glowBoxes),
+                  selection: x.selectionMark == null
+                      ? const []
+                      : onScreen(boxes),
                 ),
                 ...handles,
                 if (x.follow case final f?)

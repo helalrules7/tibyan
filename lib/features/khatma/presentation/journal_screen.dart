@@ -182,8 +182,13 @@ class _NoteCard extends ConsumerWidget {
     final t = context.tokens.colors;
     return Card(
       child: InkWell(
-        onTap: () =>
-            openVerse(context, ref, surah: note.surah, ayah: note.ayah),
+        onTap: () => openVerse(
+          context,
+          ref,
+          surah: note.surah,
+          ayah: note.ayah,
+          glow: true,
+        ),
         child: Padding(
           padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 4, 12),
           child: Row(
@@ -226,6 +231,7 @@ class _NoteCard extends ConsumerWidget {
                       ref,
                       surah: note.surah,
                       ayah: note.ayah,
+                      glow: true,
                     );
                   }
                 },

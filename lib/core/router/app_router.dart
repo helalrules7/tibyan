@@ -140,33 +140,29 @@ void markAppRouterReady(Completer<void> ready) {
 @visibleForTesting
 bool debugMushafKeyedByUri = false;
 
-/// The page view's identity: what it opens with besides its page (a verse
-/// to select, a hifz test, listening, memorization); not the page, the
-/// visit counter, where it was opened from, nor a child route's own
-/// parameters (the index's tab). A jump to another page from the
+/// The page view's identity: what it opens with besides its page (a hifz
+/// test, listening, memorization, and the verse those start at); not the
+/// page, the verse a jump outlines, the visit counter, where it was opened
+/// from, nor a child route's own parameters (the index's tab). A jump to another page from the
 /// index or the home screen, while the page view is there, keeps it and
 /// turns its pager to the page instead of building it all again; any other
-/// change (a verse to select, a hifz test, listening, memorization) opens
+/// change (a hifz test, listening, memorization) opens
 /// it anew.
 @visibleForTesting
 String mushafSessionOf(Uri uri) {
   if (debugMushafKeyedByUri) return uri.toString();
+  const modes = ['hifz', 'listen', 'memorize', 'study'];
+  final starts = modes.any(uri.queryParameters.containsKey);
   final q = {
     for (final e in uri.queryParameters.entries)
-      if (const {
-        's',
-        'a',
-        'hifz',
-        'from',
-        'to',
-        'listen',
-        'memorize',
-        'study',
-      }.contains(e.key))
+      if (const {'from', 'to', ...modes}.contains(e.key) ||
+          starts && const {'s', 'a'}.contains(e.key))
         e.key: e.value,
   };
   return Uri(path: '/mushaf', queryParameters: q.isEmpty ? null : q).toString();
 }
+
+bool _on(GoRouterState s, String key) => s.uri.queryParameters[key] == '1';
 
 int? _int(GoRouterState s, String key) =>
     int.tryParse(s.uri.queryParameters[key] ?? '');
@@ -635,6 +631,8 @@ final appRouterProvider = Provider<GoRouter>(
                   state.uri.queryParameters['entry'],
                 ) ??
                 EntryPoint.other,
+            jump: _on(state, 'jump'),
+            glow: _on(state, 'glow'),
           ),
         ),
       ),
@@ -652,6 +650,9 @@ final appRouterProvider = Provider<GoRouter>(
                     state.uri.queryParameters['entry'],
                   ) ??
                   EntryPoint.other,
+              jump: _on(state, 'jump'),
+              glow: _on(state, 'glow'),
+              returned: _on(state, 'back'),
             ),
           ),
         ),
@@ -662,8 +663,9 @@ final appRouterProvider = Provider<GoRouter>(
           key: ValueKey(mushafSessionOf(state.uri)),
           initialPage: _int(state, 'page'),
           visit: state.uri.queryParameters['v'],
-          selectSurah: _int(state, 's'),
-          selectAyah: _int(state, 'a'),
+          verseSurah: _int(state, 's'),
+          verseAyah: _int(state, 'a'),
+          jump: _on(state, 'jump'),
           hifzUnit: state.uri.queryParameters['hifz'],
           hifzFrom: state.uri.queryParameters['from'],
           hifzTo: state.uri.queryParameters['to'],

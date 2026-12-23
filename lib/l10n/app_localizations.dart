@@ -818,6 +818,84 @@ abstract class AppLocalizations {
   /// **'خدمات الآيات'**
   String get servicesTitle;
 
+  /// No description provided for @servicesVerse.
+  ///
+  /// In ar, this message translates to:
+  /// **'{surah} · الآية {number}'**
+  String servicesVerse(String surah, String number);
+
+  /// No description provided for @servicesTafsir.
+  ///
+  /// In ar, this message translates to:
+  /// **'التفسير'**
+  String get servicesTafsir;
+
+  /// No description provided for @servicesShare.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة'**
+  String get servicesShare;
+
+  /// No description provided for @servicesMore.
+  ///
+  /// In ar, this message translates to:
+  /// **'المزيد'**
+  String get servicesMore;
+
+  /// No description provided for @servicesLess.
+  ///
+  /// In ar, this message translates to:
+  /// **'أقل'**
+  String get servicesLess;
+
+  /// No description provided for @servicesMemorize.
+  ///
+  /// In ar, this message translates to:
+  /// **'احفظ الآيات'**
+  String get servicesMemorize;
+
+  /// No description provided for @servicesFasil.
+  ///
+  /// In ar, this message translates to:
+  /// **'في فاصل'**
+  String get servicesFasil;
+
+  /// No description provided for @servicesVideo.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقطع فيديو'**
+  String get servicesVideo;
+
+  /// No description provided for @visitKept.
+  ///
+  /// In ar, this message translates to:
+  /// **'موضعك محفوظ'**
+  String get visitKept;
+
+  /// No description provided for @visitBack.
+  ///
+  /// In ar, this message translates to:
+  /// **'ارجع لموضعي'**
+  String get visitBack;
+
+  /// No description provided for @visitBackHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'العودة إلى موضع القراءة المحفوظ'**
+  String get visitBackHint;
+
+  /// No description provided for @visitContinue.
+  ///
+  /// In ar, this message translates to:
+  /// **'تابع من هنا'**
+  String get visitContinue;
+
+  /// No description provided for @visitContinueHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اجعل هذه الصفحة موضع «تابع القراءة»'**
+  String get visitContinueHint;
+
   /// No description provided for @markReading.
   ///
   /// In ar, this message translates to:
