@@ -435,6 +435,48 @@ class AppLocalizationsEn extends AppLocalizations {
   String get servicesTitle => 'Verse services';
 
   @override
+  String servicesVerse(String surah, String number) {
+    return '$surah · Verse $number';
+  }
+
+  @override
+  String get servicesTafsir => 'Tafsir';
+
+  @override
+  String get servicesShare => 'Share';
+
+  @override
+  String get servicesMore => 'More';
+
+  @override
+  String get servicesLess => 'Less';
+
+  @override
+  String get servicesMemorize => 'Memorize';
+
+  @override
+  String get servicesFasil => 'Bookmark';
+
+  @override
+  String get servicesVideo => 'Video clip';
+
+  @override
+  String get visitKept => 'Your place is kept';
+
+  @override
+  String get visitBack => 'Back to my place';
+
+  @override
+  String get visitBackHint => 'Return to your saved reading place';
+
+  @override
+  String get visitContinue => 'Continue from here';
+
+  @override
+  String get visitContinueHint =>
+      'Make this page the place «Continue reading» opens';
+
+  @override
   String get markReading => 'Reading';
 
   @override
