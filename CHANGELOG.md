@@ -6,6 +6,8 @@ All notable changes to Tibyan are recorded here. The format follows
 
 ## [Unreleased]
 
+## [2.0.5] - 2026-12-23
+
 ### Added
 - أعلى صفحة المصحف: ربع الحزب ونصفه وثلاثة أرباعه مع رقمه («١/٤ الحزب ٢»)، ويبقى كما هو حتى يبدأ الربع التالي، في كل المصاحف. ومصاحف ورش وقالون والدوري وشعبة صار فيها الحزب وأرباعه بتقسيم المصحف المطبوع لكل رواية، وفهرس الأحزاب.
 - «المصحف»: الآية التي تصل إليها من البحث أو من رابط أو فاصل أو ملاحظة تدبر يحيط بها إطار ذهبي يلمع لحظات ثم يهدأ، ويزول بأول لمسة، في كل المصاحف و«آية آية» والعرض المتصل. ويبقى الإطار ثابتًا مع «تقليل الحركة».
@@ -15,7 +17,6 @@ All notable changes to Tibyan are recorded here. The format follows
 - «خدمات الآية»: ترتيب جديد أقصر بكثير: الأهم أولًا في أزرار متجاورة، وتحته الفواصل، والباقي في «المزيد» و«مشاركة» في المكان نفسه. ولا تغطي النافذة أكثر من ٧٠٪ من الشاشة، وترتفع الصفحة إن كانت الآية تحتها.
 - «متابعة القراءة»: لا يغيّر موضعها البحث ولا الفهرس ولا الفواصل ولا الروابط ولا «الانتقال إلى صفحة»؛ لا يتغير إلا بالقراءة المعتادة أو بزر «تابع من هنا».
 - البحث: الضغط على نتيجة يفتح صفحتها دون فتح خدمات الآية، والرجوع يعيدك إلى النتائج.
-
 - الكمبيوتر والتابلت: أزرار تكبير الصفحة صارت زجاجية شفافة، ويمكن إخفاؤها من «القراءة» في الإعدادات. واختصارات للتكبير والتصغير والحجم الأصلي: ⌘ على الماك وCtrl على ويندوز ولينكس، مع + و− و0.
 - ماك: ⌘W يغلق النافذة كزر الإغلاق الأحمر.
 
@@ -725,7 +726,8 @@ Phase 0: foundation. No Quran or religious text appears in this release.
 4. Switch the language to English and back to Arabic; the layout should flip direction.
 5. Close and reopen the app: every choice should be kept.
 
-[Unreleased]: https://github.com/helalrules7/tibyan/compare/v2.0.4...HEAD
+[Unreleased]: https://github.com/helalrules7/tibyan/compare/v2.0.5...HEAD
+[2.0.5]: https://github.com/helalrules7/tibyan/compare/v2.0.4...v2.0.5
 [2.0.4]: https://github.com/helalrules7/tibyan/compare/v2.0.3...v2.0.4
 [2.0.3]: https://github.com/helalrules7/tibyan/compare/v2.0.2...v2.0.3
 [2.0.2]: https://github.com/helalrules7/tibyan/compare/v2.0.0...v2.0.2
