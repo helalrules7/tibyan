@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -419,12 +421,16 @@ class _Occurrence extends ConsumerWidget {
             versePageProvider((a.surah, a.number)).future,
           );
           navigator.pop();
-          router.go(
-            mushafLocation(
-              page,
-              surah: a.surah,
-              ayah: a.number,
-              entry: EntryPoint.search,
+          // Over what the word was studied from: Back returns to it.
+          unawaited(
+            router.push(
+              mushafLocation(
+                page,
+                surah: a.surah,
+                ayah: a.number,
+                entry: EntryPoint.search,
+                visit: true,
+              ),
             ),
           );
         },

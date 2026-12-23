@@ -7,6 +7,7 @@ import 'package:archive/archive.dart';
 import 'package:path/path.dart' as p;
 
 import '../../../core/db/content_database.dart';
+import 'riwaya_quarters.dart';
 
 /// A verse identified by surah and number, in some riwaya's count.
 typedef RiwayaKey = ({int surah, int ayah});
@@ -82,8 +83,15 @@ class RiwayaData {
     required this.linesByPage,
     this.wordBoxesByPage = const {},
   }) {
+    final quarterStarts = riwayaQuarterStarts(id) ?? const <(int, int)>[];
+    var quarter = 0;
     for (var i = 0; i < verses.length; i++) {
       final v = verses[i];
+      while (quarter < quarterStarts.length &&
+          _notAfter(quarterStarts[quarter], v)) {
+        quarter++;
+      }
+      _quarters.add(quarter);
       _index[v.key] = i;
       (_byPage[v.page] ??= []).add(i);
       for (var h = v.hafsFrom; h > 0 && h <= v.hafsTo; h++) {
@@ -126,9 +134,38 @@ class RiwayaData {
   /// word boxes (v1).
   final Map<int, Map<(int, int, int), Rect>> wordBoxesByPage;
   final _index = <RiwayaKey, int>{};
+
+  /// The hizb quarter of each verse, as [verses]; 0 when not known.
+  final _quarters = <int>[];
   final _byPage = <int, List<int>>{};
   final _fromHafs = <RiwayaKey, RiwayaKey>{};
   final _hafsCovers = <RiwayaKey, int>{};
+
+  static bool _notAfter((int, int) start, RiwayaVerse v) =>
+      start.$1 < v.surah || (start.$1 == v.surah && start.$2 <= v.ayah);
+
+  /// The hizb quarter (1..240) a verse is in, by the riwaya's own division
+  /// (see [riwayaQuarterStarts]); null when it is not known.
+  int? quarterOf(int surah, int ayah) {
+    final i = _index[(surah: surah, ayah: ayah)];
+    return i == null || _quarters[i] == 0 ? null : _quarters[i];
+  }
+
+  /// Whether a hizb quarter starts in the verse.
+  bool startsQuarter(int surah, int ayah) {
+    final i = _index[(surah: surah, ayah: ayah)];
+    return i != null &&
+        _quarters[i] > 0 &&
+        (i == 0 || _quarters[i - 1] != _quarters[i]);
+  }
+
+  /// First verse of each hizb, by the riwaya's own division.
+  List<RiwayaVerse> hizbStarts() => [
+    for (final v in verses)
+      if (startsQuarter(v.surah, v.ayah) &&
+          quarterOf(v.surah, v.ayah)! % 4 == 1)
+        v,
+  ];
 
   /// Whether the pack carries word boxes.
   bool get hasWordBoxes => wordBoxesByPage.isNotEmpty;
@@ -231,8 +268,8 @@ class RiwayaData {
   }
 
   /// A verse of the riwaya as a content row, so the page view can treat
-  /// it like a Hafs verse. Only its numbers, page, juz and text are real;
-  /// it is never written anywhere.
+  /// it like a Hafs verse. Only its numbers, page, juz, hizb quarter and
+  /// text are real; it is never written anywhere.
   AyahRow row(RiwayaVerse v) => AyahRow(
     id: (_index[v.key] ?? 0) + 1,
     surah: v.surah,
@@ -243,8 +280,8 @@ class RiwayaData {
     textSearch: '',
     searchBasmalaPrefix: 0,
     juz: v.juz,
-    // The riwaya's hizb quarters are not in the sources; 0 = unknown.
-    hizbQuarter: 0,
+    // 0 = unknown.
+    hizbQuarter: quarterOf(v.surah, v.ayah) ?? 0,
     manzil: 0,
     page: v.page,
     page1405: 0,

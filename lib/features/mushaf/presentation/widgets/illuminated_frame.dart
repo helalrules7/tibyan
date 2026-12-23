@@ -145,7 +145,8 @@ class FrameInfo {
   final int? hizb;
   final String surahName;
 
-  /// The hizb quarter (1..240) the page opens in; null where [hizb] is.
+  /// The hizb quarter (1..240) of the page: the last that starts on it, else
+  /// the one it goes on with; null where [hizb] is.
   final int? quarter;
 
   /// First word of the next page, shown under the frame.
@@ -362,7 +363,8 @@ class IlluminatedFrame extends ConsumerWidget {
                           FrameStar(color: t.marker),
                           if (info!.hizb case final hizb?) ...[
                             FrameTap(
-                              label: l.hizbLabel(digits(hizb)),
+                              label: hizbShort(l, digits, hizb, info!.quarter),
+                              semanticLabel: hizbSpoken(l, digits, info!),
                               onTap: onHizbTap,
                             ),
                             FrameStar(color: t.marker),
@@ -1093,6 +1095,35 @@ String quarterName(AppLocalizations l, NumberFormatter digits, int quarter) {
   };
 }
 
+/// The hizb in a page's top box, with the quarter reached: «الحزب ٢»,
+/// «١/٤ الحزب ٢», «١/٢ الحزب ٢» or «٣/٤ الحزب ٢» ("¼ Hizb 2" in English).
+/// [quarter] is null where the edition's quarters are not known.
+String hizbShort(
+  AppLocalizations l,
+  NumberFormatter digits,
+  int hizb,
+  int? quarter,
+) {
+  final name = l.hizbLabel(digits(hizb));
+  final arabic = l.localeName == 'ar';
+  return switch (((quarter ?? 1) - 1) % 4) {
+    0 => name,
+    1 => '${arabic ? '١/٤' : '¼'} $name',
+    2 => '${arabic ? '١/٢' : '½'} $name',
+    _ => '${arabic ? '٣/٤' : '¾'} $name',
+  };
+}
+
+/// [hizbShort] in words, for a screen reader.
+String? hizbSpoken(
+  AppLocalizations l,
+  NumberFormatter digits,
+  FrameInfo info,
+) => switch (info.quarter) {
+  final quarter? => quarterName(l, digits, quarter),
+  null => null,
+};
+
 /// The quarter's name in the catchword's font, size and colour. Its words
 /// use the Quran font; its number the mushaf's Naskh, because the Quran
 /// font draws digits as verse-end markers.
@@ -1184,28 +1215,33 @@ class PlainFrame extends StatelessWidget {
               ),
               child: DefaultTextStyle.merge(
                 style: label,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    FrameTap(
-                      label: info.surahName,
-                      bold: true,
-                      onTap: onSurahTap,
-                      onLongPress: onSurahLongPress,
-                    ),
-                    FrameStar(color: t.marker),
-                    FrameTap(
-                      label: l.juzLabel(digits(info.juz)),
-                      onTap: onJuzTap,
-                    ),
-                    if (info.hizb case final hizb?) ...[
+                // Large text or a long name shrinks to the box.
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      FrameTap(
+                        label: info.surahName,
+                        bold: true,
+                        onTap: onSurahTap,
+                        onLongPress: onSurahLongPress,
+                      ),
                       FrameStar(color: t.marker),
                       FrameTap(
-                        label: l.hizbLabel(digits(hizb)),
-                        onTap: onHizbTap,
+                        label: l.juzLabel(digits(info.juz)),
+                        onTap: onJuzTap,
                       ),
+                      if (info.hizb case final hizb?) ...[
+                        FrameStar(color: t.marker),
+                        FrameTap(
+                          label: hizbShort(l, digits, hizb, info.quarter),
+                          semanticLabel: hizbSpoken(l, digits, info),
+                          onTap: onHizbTap,
+                        ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
               ),
             ),

@@ -1,8 +1,16 @@
+import 'dart:ui' show ImageFilter;
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
+import '../../../../core/ui/responsive.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../fit_width_scroll.dart';
+
+/// A zoom asked for by the keyboard or the Mac's menu.
+enum PageZoomCommand { zoomIn, zoomOut, reset }
 
 /// Zooms the entire page layer, including its paint overlays and hit targets.
 class MushafPageZoom extends StatefulWidget {
@@ -17,6 +25,8 @@ class MushafPageZoom extends StatefulWidget {
     this.initialScale,
     this.initialOffset,
     this.onTransform,
+    this.controls = true,
+    this.isCurrent,
   });
 
   final Object resetToken;
@@ -35,19 +45,110 @@ class MushafPageZoom extends StatefulWidget {
   /// viewport), for the screen to remember for this page.
   final void Function(double scale, Offset normalized)? onTransform;
 
+  /// The buttons over the page, on a computer or a tablet.
+  final bool controls;
+
+  /// Whether this is the page on screen (the pager builds its neighbours
+  /// too): the keyboard zooms that one.
+  final bool Function()? isCurrent;
+
+  /// Zooms the page on screen; false when no page is.
+  static bool send(PageZoomCommand command) {
+    for (final s in _MushafPageZoomState._mounted) {
+      if (s._onScreen) {
+        s._run(command);
+        return true;
+      }
+    }
+    return false;
+  }
+
   @override
   State<MushafPageZoom> createState() => _MushafPageZoomState();
 }
 
 class _MushafPageZoomState extends State<MushafPageZoom> {
   static const _maxScale = 4.0;
-  static const _step = 1.4;
+  static const _factor = 1.4;
   double _scale = 1;
   Offset _offset = Offset.zero;
   Offset? _hover;
   bool _needsRestore = true;
   final _fitScroll = GlobalKey<FitWidthScrollState>();
   bool get _zoomed => _scale > 1;
+
+  static final _mounted = <_MushafPageZoomState>{};
+  Size? _size;
+
+  @override
+  void initState() {
+    super.initState();
+    if (_mounted.isEmpty) HardwareKeyboard.instance.addHandler(_onKey);
+    _mounted.add(this);
+  }
+
+  @override
+  void dispose() {
+    _mounted.remove(this);
+    if (_mounted.isEmpty) HardwareKeyboard.instance.removeHandler(_onKey);
+    super.dispose();
+  }
+
+  bool get _onScreen =>
+      _size != null &&
+      (ModalRoute.isCurrentOf(context) ?? true) &&
+      TickerMode.valuesOf(context).enabled &&
+      (widget.isCurrent?.call() ?? true);
+
+  /// ⌘ (Ctrl elsewhere) with +, − or 0. By the key's place as well as its
+  /// character: an Arabic keyboard gives other characters.
+  static bool _onKey(KeyEvent event) {
+    if (event is KeyUpEvent) return false;
+    final keys = HardwareKeyboard.instance;
+    final apple =
+        defaultTargetPlatform == TargetPlatform.macOS ||
+        defaultTargetPlatform == TargetPlatform.iOS;
+    if (keys.isAltPressed ||
+        keys.isMetaPressed != apple ||
+        keys.isControlPressed == apple) {
+      return false;
+    }
+    final command = switch ((event.physicalKey, event.logicalKey)) {
+      (PhysicalKeyboardKey.equal || PhysicalKeyboardKey.numpadAdd, _) ||
+      (
+        _,
+        LogicalKeyboardKey.add ||
+            LogicalKeyboardKey.equal ||
+            LogicalKeyboardKey.numpadAdd,
+      ) => PageZoomCommand.zoomIn,
+      (PhysicalKeyboardKey.minus || PhysicalKeyboardKey.numpadSubtract, _) ||
+      (
+        _,
+        LogicalKeyboardKey.minus || LogicalKeyboardKey.numpadSubtract,
+      ) => PageZoomCommand.zoomOut,
+      (PhysicalKeyboardKey.digit0 || PhysicalKeyboardKey.numpad0, _) ||
+      (
+        _,
+        LogicalKeyboardKey.digit0 || LogicalKeyboardKey.numpad0,
+      ) => PageZoomCommand.reset,
+      _ => null,
+    };
+    return command != null && MushafPageZoom.send(command);
+  }
+
+  void _run(PageZoomCommand command) => switch (command) {
+    PageZoomCommand.zoomIn => _step(_factor),
+    PageZoomCommand.zoomOut => _step(1 / _factor),
+    PageZoomCommand.reset => _transform(1, Offset.zero, Offset.zero, _size!),
+  };
+
+  void _step(double factor) {
+    final size = _size!;
+    final anchor =
+        _hover ??
+        Offset(size.width * (widget.spread ? .75 : .5), size.height / 2);
+    _transform(_scale * factor, anchor, anchor, size);
+  }
 
   @override
   void didUpdateWidget(MushafPageZoom oldWidget) {
@@ -142,18 +243,13 @@ class _MushafPageZoomState extends State<MushafPageZoom> {
       TargetPlatform.linux => true,
       _ => false,
     };
+    final large = context.isLargeDevice;
     final l = AppLocalizations.of(context);
     return LayoutBuilder(
       builder: (context, constraints) {
         final size = constraints.biggest;
         if (_needsRestore) _restore(size);
-        void step(double factor) {
-          final anchor =
-              _hover ??
-              Offset(size.width * (widget.spread ? .75 : .5), size.height / 2);
-          _transform(_scale * factor, anchor, anchor, size);
-        }
-
+        _size = size;
         return Stack(
           fit: StackFit.expand,
           children: [
@@ -208,46 +304,96 @@ class _MushafPageZoomState extends State<MushafPageZoom> {
                 ),
               ),
             ),
-            if (desktop || _zoomed)
+            if (large ? widget.controls : _zoomed)
               PositionedDirectional(
                 end: 8,
                 bottom: 8,
-                child: Material(
-                  color: Theme.of(context).colorScheme.surface,
-                  elevation: 2,
-                  borderRadius: BorderRadius.circular(28),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (desktop) ...[
-                        IconButton(
-                          tooltip: l.mapZoomOut,
-                          onPressed: _zoomed ? () => step(1 / _step) : null,
-                          icon: const Icon(Icons.remove),
-                        ),
-                        IconButton(
-                          tooltip: l.mapZoomIn,
-                          onPressed: _scale < _maxScale
-                              ? () => step(_step)
-                              : null,
-                          icon: const Icon(Icons.add),
-                        ),
-                      ],
+                child: _GlassPill(
+                  children: [
+                    if (large) ...[
                       IconButton(
-                        tooltip: l.mushafResetZoom,
-                        onPressed: _zoomed
-                            ? () =>
-                                  _transform(1, Offset.zero, Offset.zero, size)
+                        tooltip: l.mapZoomOut,
+                        onPressed: _zoomed ? () => _step(1 / _factor) : null,
+                        icon: const Icon(Icons.remove),
+                      ),
+                      IconButton(
+                        tooltip: l.mapZoomIn,
+                        onPressed: _scale < _maxScale
+                            ? () => _step(_factor)
                             : null,
-                        icon: const Icon(Icons.fit_screen_outlined),
+                        icon: const Icon(Icons.add),
                       ),
                     ],
-                  ),
+                    IconButton(
+                      tooltip: l.mushafResetZoom,
+                      onPressed: _zoomed
+                          ? () => _transform(1, Offset.zero, Offset.zero, size)
+                          : null,
+                      icon: const Icon(Icons.fit_screen_outlined),
+                    ),
+                  ],
                 ),
               ),
           ],
         );
       },
+    );
+  }
+}
+
+/// A strip of clear glass: the page shows through, softened just enough for
+/// the buttons to be read over its text.
+class _GlassPill extends StatelessWidget {
+  const _GlassPill({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    // Asked for more contrast: nearly solid.
+    final solid = MediaQuery.highContrastOf(context);
+    final radius = BorderRadius.circular(28);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: radius,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: .10),
+            blurRadius: 12,
+            blurStyle: BlurStyle.outer,
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: radius,
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: radius,
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  colors.surface.withValues(alpha: solid ? .95 : .34),
+                  colors.surface.withValues(alpha: solid ? .95 : .16),
+                ],
+              ),
+              border: Border.all(
+                color: colors.onSurface.withValues(alpha: solid ? .6 : .14),
+              ),
+            ),
+            child: Material(
+              type: MaterialType.transparency,
+              child: IconTheme.merge(
+                data: IconThemeData(color: colors.onSurface),
+                child: Row(mainAxisSize: MainAxisSize.min, children: children),
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

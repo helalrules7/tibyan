@@ -118,7 +118,21 @@ class PrayedAsks {
     final fln = await plugin();
     if (fln == null) return asks;
     final file = (await queueFile())?.path;
-    for (var id = prayedAskIdBase; id < prayedAskIdLimit; id++) {
+    var old = {for (var i = prayedAskIdBase; i < prayedAskIdLimit; i++) i};
+    if (Platform.isMacOS || Platform.isIOS) {
+      // Each cancel waits for the system's notification service on the main
+      // thread; one per possible id held a slow Mac for seconds at launch.
+      // Only the ones that exist, then.
+      try {
+        old = old.intersection({
+          for (final r in await fln.pendingNotificationRequests()) r.id,
+          for (final r in await fln.getActiveNotifications()) ?r.id,
+        });
+      } catch (_) {
+        // Not told which exist: all of them, as elsewhere.
+      }
+    }
+    for (final id in old) {
       try {
         await fln.cancel(id: id);
       } catch (_) {}

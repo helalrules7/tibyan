@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart' show Offset;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../crash/crash_reporting.dart';
 import '../theme/app_theme.dart';
 import '../theme/interface_style.dart';
 import '../theme/theme_registry.dart';
@@ -36,7 +37,7 @@ class SettingsController extends Notifier<AppSettings> {
   static const _kMode = 'settings.mode';
   static const _kUiFont = 'settings.uiFont';
   static const _kLanguage = 'settings.language';
-  static const _kCrash = 'settings.crashReportsOptIn';
+  static const _kCrash = CrashReporting.optInKey;
   static const _kOnboarding = 'settings.onboardingDone';
   static const _kEdition = 'settings.edition';
   static const _kKeepOn = 'settings.keepScreenOn';
@@ -64,6 +65,7 @@ class SettingsController extends Notifier<AppSettings> {
   static const _kUnderVerse = 'settings.underVerse';
   static const _kSplitTranslation = 'settings.splitTranslation';
   static const _kTwoPageSpread = 'settings.twoPageSpread';
+  static const _kZoomControls = 'settings.zoomControls';
   static const _kLandscapeFit = 'settings.landscapeFit';
   static const _kOneVerseAuto = 'settings.oneVerseAutoSeconds';
   static const _kElderly = 'settings.elderlyMode';
@@ -194,6 +196,7 @@ class SettingsController extends Notifier<AppSettings> {
       ],
       splitTranslation: _prefs.getBool(_kSplitTranslation) ?? false,
       twoPageSpread: _prefs.getBool(_kTwoPageSpread) ?? true,
+      zoomControls: _prefs.getBool(_kZoomControls) ?? true,
       landscapeFit:
           _enumByName(LandscapeFit.values, _prefs.getString(_kLandscapeFit)) ??
           LandscapeFit.width,
@@ -536,6 +539,11 @@ class SettingsController extends Notifier<AppSettings> {
   Future<void> setTwoPageSpread(bool on) async {
     state = state.copyWith(twoPageSpread: on);
     await _prefs.setBool(_kTwoPageSpread, on);
+  }
+
+  Future<void> setZoomControls(bool on) async {
+    state = state.copyWith(zoomControls: on);
+    await _prefs.setBool(_kZoomControls, on);
   }
 
   Future<void> setLandscapeFit(LandscapeFit value) async {

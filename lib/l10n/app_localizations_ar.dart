@@ -442,6 +442,47 @@ class AppLocalizationsAr extends AppLocalizations {
   String get servicesTitle => 'خدمات الآيات';
 
   @override
+  String servicesVerse(String surah, String number) {
+    return '$surah · الآية $number';
+  }
+
+  @override
+  String get servicesTafsir => 'التفسير';
+
+  @override
+  String get servicesShare => 'مشاركة';
+
+  @override
+  String get servicesMore => 'المزيد';
+
+  @override
+  String get servicesLess => 'أقل';
+
+  @override
+  String get servicesMemorize => 'احفظ الآيات';
+
+  @override
+  String get servicesFasil => 'في فاصل';
+
+  @override
+  String get servicesVideo => 'مقطع فيديو';
+
+  @override
+  String get visitKept => 'موضعك محفوظ';
+
+  @override
+  String get visitBack => 'ارجع لموضعي';
+
+  @override
+  String get visitBackHint => 'العودة إلى موضع القراءة المحفوظ';
+
+  @override
+  String get visitContinue => 'تابع من هنا';
+
+  @override
+  String get visitContinueHint => 'اجعل هذه الصفحة موضع «تابع القراءة»';
+
+  @override
   String get markReading => 'قراءة';
 
   @override
@@ -2147,7 +2188,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get riwayaGaps =>
-      'في مصاحف الروايات: لا تظليل للكلمة أثناء التلاوة (تلاواتها موقّتة بالآيات وحدها)، ولا يظهر الحزب وأرباعه في الإطار (الصفحة نفسها تحمل علاماتها المطبوعة).';
+      'في مصاحف الروايات: لا تظليل للكلمة أثناء التلاوة (تلاواتها موقّتة بالآيات وحدها). والأجزاء والأحزاب والأرباع بتقسيم المصحف المطبوع لكل رواية.';
 
   @override
   String get riwayaNoWordBoxes =>
@@ -2463,6 +2504,24 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get hafsTextNote => 'النص هنا برواية حفص';
+
+  @override
+  String get zoomControlsTitle => 'أزرار تكبير الصفحة وتصغيرها';
+
+  @override
+  String get zoomControlsHint =>
+      'على الأجهزة اللوحية والكمبيوتر. والتكبير بإصبعين يعمل دائمًا';
+
+  @override
+  String get zoomControlsHintMac =>
+      'والاختصارات تعمل دائمًا: ⌘ مع + للتكبير، و⌘ مع − للتصغير، و⌘ مع 0 للحجم الأصلي';
+
+  @override
+  String get zoomControlsHintDesktop =>
+      'والاختصارات تعمل دائمًا: Ctrl مع + للتكبير، وCtrl مع − للتصغير، وCtrl مع 0 للحجم الأصلي';
+
+  @override
+  String get menuCloseWindow => 'إغلاق النافذة';
 
   @override
   String get twoPageSpread => 'صفحتان متقابلتان';

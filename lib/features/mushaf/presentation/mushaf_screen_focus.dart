@@ -66,13 +66,9 @@ class _FocusTopBar extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(l.juzLabel(digits(first.juz))),
-              if (first.quarter != null || first.hizb != null) ...[
+              if (first.hizb case final hizb?) ...[
                 FrameStar(color: t.marker),
-                Text(
-                  first.quarter != null
-                      ? _quarterShort(l, digits, first.quarter!)
-                      : l.hizbLabel(digits(first.hizb!)),
-                ),
+                Text(hizbShort(l, digits, hizb, first.quarter)),
               ],
             ],
           );
@@ -282,18 +278,6 @@ class _FocusToolsPanel extends StatelessWidget {
       ),
     );
   }
-}
-
-/// The hizb quarter the page opens in, short as the top box's: «الحزب ٢٨»,
-/// «¼ الحزب ٢٨», «½ الحزب ٢٨» or «¾ الحزب ٢٨».
-String _quarterShort(AppLocalizations l, NumberFormatter digits, int quarter) {
-  final hizb = l.hizbLabel(digits((quarter - 1) ~/ 4 + 1));
-  return switch ((quarter - 1) % 4) {
-    0 => hizb,
-    1 => '¼ $hizb',
-    2 => '½ $hizb',
-    _ => '¾ $hizb',
-  };
 }
 
 /// «القائمة»: focus mode's window with every tool, centred on the screen.

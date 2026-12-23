@@ -22,6 +22,7 @@ import 'package:tibyan/features/mushaf/mushaf_providers.dart';
 import 'package:tibyan/features/mushaf/presentation/index_screen.dart';
 import 'package:tibyan/features/mushaf/presentation/widgets/illuminated_frame.dart';
 import 'package:tibyan/features/mushaf/presentation/widgets/mushaf_page.dart';
+import 'package:tibyan/features/mushaf/presentation/widgets/verse_services.dart';
 import 'package:tibyan/features/mushaf/presentation/widgets/ornate_pages.dart';
 import 'package:tibyan/features/mushaf/presentation/widgets/reading_bar.dart';
 
@@ -168,7 +169,7 @@ void main() {
     expect(inBar(find.text('آل عمران')), findsOneWidget);
     expect(inBar(find.text('٥٠')), findsOneWidget);
     expect(inBar(find.text('الجزء ٣')), findsOneWidget);
-    expect(inBar(find.text('¾ الحزب ٥')), findsOneWidget);
+    expect(inBar(find.text('٣/٤ الحزب ٥')), findsOneWidget);
     for (final label in ['إنهاء التركيز', 'إظهار الأدوات', 'إظهار القوائم']) {
       expect(inBar(button(label)), findsOneWidget, reason: label);
     }
@@ -385,7 +386,7 @@ void main() {
     );
     Navigator.of(tester.element(find.byType(AlertDialog))).pop();
     await settle(tester);
-    for (final label in ['آل عمران', '¾ الحزب ٥']) {
+    for (final label in ['آل عمران', '٣/٤ الحزب ٥']) {
       await tester.tap(inBar(find.text(label)));
       await settle(tester, find.byType(IndexScreen));
       expect(find.byType(IndexScreen), findsOneWidget, reason: label);
@@ -405,7 +406,7 @@ void main() {
     await settle(tester);
     await tester.longPressAt(tester.getRect(verse.first).center);
     await settle(tester);
-    expect(find.text('خدمات الآيات'), findsOneWidget);
+    expect(find.byType(VerseServicesPanel), findsOneWidget);
     expect(menu, findsNothing);
     handle.dispose();
   });
@@ -420,7 +421,7 @@ void main() {
     for (final tapOn in ['verse', 'page']) {
       await tester.longPressAt(tester.getRect(verse.first).center);
       await settle(tester);
-      expect(find.text('خدمات الآيات'), findsOneWidget, reason: tapOn);
+      expect(find.byType(VerseServicesPanel), findsOneWidget, reason: tapOn);
       if (tapOn == 'verse') {
         // Touch reading is on: before, this shaded the verse instead.
         await tester.tapAt(tester.getRect(verse.first).center);
@@ -429,7 +430,7 @@ void main() {
         await tester.tapAt(page.topLeft + const Offset(2, 2));
       }
       await settle(tester);
-      expect(find.text('خدمات الآيات'), findsNothing, reason: tapOn);
+      expect(find.byType(VerseServicesPanel), findsNothing, reason: tapOn);
     }
     handle.dispose();
   });
@@ -458,7 +459,7 @@ void main() {
       expect(menu, findsOneWidget);
       Finder inMenu(Finder f) => find.descendant(of: menu, matching: f);
       // The verse part, for the verse pressed.
-      expect(inMenu(find.text('خدمات الآيات')), findsOneWidget);
+      expect(inMenu(find.byType(VerseServicesPanel)), findsOneWidget);
       expect(inMenu(find.textContaining('الآية ١')), findsOneWidget);
       // Header, body and footer.
       for (final label in ['الفهرس', 'البحث', 'إنهاء التركيز']) {
@@ -472,7 +473,7 @@ void main() {
       expect(inMenu(find.text('٥٠')), findsOneWidget);
       // The verse services panel under the page stays away.
       expect(
-        find.text('خدمات الآيات').evaluate().length,
+        find.byType(VerseServicesPanel).evaluate().length,
         1,
         reason: 'only in the window',
       );
@@ -503,7 +504,7 @@ void main() {
       await tester.longPressAt(Offset(page.center.dx, page.top + 30));
       await settle(tester);
       expect(menu, findsOneWidget);
-      expect(find.text('خدمات الآيات'), findsNothing);
+      expect(find.byType(VerseServicesPanel), findsNothing);
       expect(find.text('أدوات الصفحة'), findsOneWidget);
       // A tap outside the window.
       await tester.tapAt(const Offset(10, 900));

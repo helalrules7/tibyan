@@ -342,7 +342,11 @@ jobs:
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: tibyan-windows-symbols
-          path: build/symbols/desktop
+          # Dart's symbols and the native .pdb files; read by
+          # tools/symbolicate_windows.py.
+          path: |
+            build/symbols/desktop
+            build/windows/x64/pdb
 
   publish:
     name: GitHub release

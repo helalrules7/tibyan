@@ -144,11 +144,20 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   Future<void> _open(int surah, int ayah) async {
     await _remember(_field.text);
     // Search finds Hafs verses; a riwaya edition opens the page of the
-    // riwaya verse that holds the found one (and selects it there).
+    // riwaya verse that holds the found one (and outlines it there).
     final page = await ref.read(versePageProvider((surah, ayah)).future);
     if (!mounted) return;
-    context.go(
-      mushafLocation(page, surah: surah, ayah: ayah, entry: EntryPoint.search),
+    // Over the results: Back returns to them.
+    unawaited(
+      context.push(
+        mushafLocation(
+          page,
+          surah: surah,
+          ayah: ayah,
+          entry: EntryPoint.search,
+          visit: true,
+        ),
+      ),
     );
   }
 

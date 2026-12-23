@@ -1112,9 +1112,11 @@ class _CatalogBuilder extends ConsumerWidget {
           final d = BackgroundRecitations.decode(r.task);
           if (d != null) (byReciter[d.reciter] ??= []).add(r);
         }
+        // Read now: queuing goes on after the reader leaves the screen.
+        final hosts = ref.read(audioHostsProvider.notifier);
         Future<void> download(ReciterRow r) => bg.enqueueAll(
           r,
-          urls: (s) => ref.read(audioHostsProvider.notifier).urls(r, s),
+          urls: (s) => hosts.urls(r, s),
           displayName: plainMeta(reciterLabel(context, r)),
         );
         final recitations = <_Item>[];

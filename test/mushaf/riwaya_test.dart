@@ -277,10 +277,11 @@ void main() {
         expect((await container.read(currentReciterProvider.future))?.id, 102);
         expect(container.read(settingsProvider).reciterId, 1);
 
-        // The frame shows the riwaya's juz and no hizb.
+        // The frame shows the riwaya's own juz and hizb.
         final frame = await container.read(frameInfoProvider(3).future);
         expect(frame?.juz, 1);
-        expect(frame?.hizb, isNull);
+        expect(frame?.hizb, 1);
+        expect(frame?.quarter, 1);
 
         // A v1 pack has no word boxes: no words, no divine names.
         expect(await container.read(pageWordBoxesProvider(1).future), isEmpty);

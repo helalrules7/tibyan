@@ -580,9 +580,14 @@ class PrayedAskBar extends ConsumerWidget {
                     ),
                     IconButton(
                       key: const ValueKey('prayed-bar-close'),
-                      tooltip: l.prayedClose,
                       onPressed: () => closeAsk(ref, ask),
-                      icon: const Icon(Icons.close, size: 18),
+                      // No tooltip: this bar is above the navigator, where
+                      // there is no overlay to show one (hovering it threw).
+                      icon: Icon(
+                        Icons.close,
+                        size: 18,
+                        semanticLabel: l.prayedClose,
+                      ),
                       visualDensity: VisualDensity.compact,
                       style: IconButton.styleFrom(
                         minimumSize: const Size(30, 30),
