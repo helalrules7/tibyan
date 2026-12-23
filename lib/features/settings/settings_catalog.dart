@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -309,6 +310,24 @@ final Map<SettingsSection, List<SettingsGroup>> settingsCatalog = {
           set: (ctrl, v) => ctrl.setTwoPageSpread(v),
         ),
         keywords: 'صفحتين متقابلتين جهاز لوحي two pages spread tablet',
+      ),
+      SettingEntry(
+        'zoomControls',
+        (l) => l.zoomControlsTitle,
+        (c, r) => _switch(
+          c,
+          r,
+          title: (l) => l.zoomControlsTitle,
+          hint: (l) => switch (defaultTargetPlatform) {
+            TargetPlatform.macOS => l.zoomControlsHintMac,
+            TargetPlatform.windows ||
+            TargetPlatform.linux => l.zoomControlsHintDesktop,
+            _ => l.zoomControlsHint,
+          },
+          value: (s) => s.zoomControls,
+          set: (ctrl, v) => ctrl.setZoomControls(v),
+        ),
+        keywords: 'زوم تكبير تصغير أزرار اختصارات لوحة المفاتيح zoom in out reset buttons shortcuts',
       ),
       SettingEntry(
         'landscapeFit',

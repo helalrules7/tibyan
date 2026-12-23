@@ -2426,6 +2426,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hafsTextNote => 'The text here is in the Hafs riwaya';
 
   @override
+  String get zoomControlsTitle => 'Page zoom buttons';
+
+  @override
+  String get zoomControlsHint =>
+      'On tablets and computers. Pinching always works';
+
+  @override
+  String get zoomControlsHintMac =>
+      'The shortcuts always work: ⌘ + to zoom in, ⌘ − to zoom out, ⌘ 0 for the original size';
+
+  @override
+  String get zoomControlsHintDesktop =>
+      'The shortcuts always work: Ctrl + to zoom in, Ctrl − to zoom out, Ctrl 0 for the original size';
+
+  @override
+  String get menuCloseWindow => 'Close Window';
+
+  @override
   String get twoPageSpread => 'Two facing pages';
 
   @override

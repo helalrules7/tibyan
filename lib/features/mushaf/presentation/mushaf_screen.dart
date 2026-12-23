@@ -1022,6 +1022,8 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
     final saved = _zoomMemory.of(edition, page);
     return MushafPageZoom(
       resetToken: _zoomMemory,
+      controls: ref.read(settingsProvider).zoomControls,
+      isCurrent: () => index == _pagerIndex,
       spread: spread,
       fitWidthHeight: fitWidthHeight,
       fitWidthStorageKey: fitWidthStorageKey,
@@ -1303,6 +1305,8 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
           underVerse: s.underVerse,
           twoPageSpread: s.twoPageSpread,
           landscapeFit: s.landscapeFit,
+          // Read in _zoomablePage.
+          zoomControls: s.zoomControls,
           announceVerseNumber: s.announceVerseNumber,
           pageTurn: s.pageTurn,
           // Read through getters in the build (_focusTools, _touchReading).

@@ -220,6 +220,7 @@ class AppSettings {
     this.underVerse = const [],
     this.splitTranslation = false,
     this.twoPageSpread = true,
+    this.zoomControls = true,
     this.landscapeFit = LandscapeFit.width,
     this.oneVerseAutoSeconds = 0,
     this.elderlyMode = false,
@@ -372,6 +373,9 @@ class AppSettings {
 
   /// Wide screens held sideways: two pages side by side.
   final bool twoPageSpread;
+
+  /// The zoom buttons over the page, on a computer or a tablet.
+  final bool zoomControls;
 
   /// A phone held sideways: the page fitted to the width or to the height.
   final LandscapeFit landscapeFit;
@@ -548,6 +552,7 @@ class AppSettings {
     List<int>? underVerse,
     bool? splitTranslation,
     bool? twoPageSpread,
+    bool? zoomControls,
     LandscapeFit? landscapeFit,
     int? oneVerseAutoSeconds,
     bool? elderlyMode,
@@ -623,6 +628,7 @@ class AppSettings {
     underVerse: underVerse ?? this.underVerse,
     splitTranslation: splitTranslation ?? this.splitTranslation,
     twoPageSpread: twoPageSpread ?? this.twoPageSpread,
+    zoomControls: zoomControls ?? this.zoomControls,
     landscapeFit: landscapeFit ?? this.landscapeFit,
     oneVerseAutoSeconds: oneVerseAutoSeconds ?? this.oneVerseAutoSeconds,
     elderlyMode: elderlyMode ?? this.elderlyMode,

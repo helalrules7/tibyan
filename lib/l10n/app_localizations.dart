@@ -4087,6 +4087,36 @@ abstract class AppLocalizations {
   /// **'النص هنا برواية حفص'**
   String get hafsTextNote;
 
+  /// No description provided for @zoomControlsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أزرار تكبير الصفحة وتصغيرها'**
+  String get zoomControlsTitle;
+
+  /// No description provided for @zoomControlsHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'على الأجهزة اللوحية والكمبيوتر. والتكبير بإصبعين يعمل دائمًا'**
+  String get zoomControlsHint;
+
+  /// No description provided for @zoomControlsHintMac.
+  ///
+  /// In ar, this message translates to:
+  /// **'والاختصارات تعمل دائمًا: ⌘ مع + للتكبير، و⌘ مع − للتصغير، و⌘ مع 0 للحجم الأصلي'**
+  String get zoomControlsHintMac;
+
+  /// No description provided for @zoomControlsHintDesktop.
+  ///
+  /// In ar, this message translates to:
+  /// **'والاختصارات تعمل دائمًا: Ctrl مع + للتكبير، وCtrl مع − للتصغير، وCtrl مع 0 للحجم الأصلي'**
+  String get zoomControlsHintDesktop;
+
+  /// No description provided for @menuCloseWindow.
+  ///
+  /// In ar, this message translates to:
+  /// **'إغلاق النافذة'**
+  String get menuCloseWindow;
+
   /// No description provided for @twoPageSpread.
   ///
   /// In ar, this message translates to:

@@ -2465,6 +2465,24 @@ class AppLocalizationsAr extends AppLocalizations {
   String get hafsTextNote => 'النص هنا برواية حفص';
 
   @override
+  String get zoomControlsTitle => 'أزرار تكبير الصفحة وتصغيرها';
+
+  @override
+  String get zoomControlsHint =>
+      'على الأجهزة اللوحية والكمبيوتر. والتكبير بإصبعين يعمل دائمًا';
+
+  @override
+  String get zoomControlsHintMac =>
+      'والاختصارات تعمل دائمًا: ⌘ مع + للتكبير، و⌘ مع − للتصغير، و⌘ مع 0 للحجم الأصلي';
+
+  @override
+  String get zoomControlsHintDesktop =>
+      'والاختصارات تعمل دائمًا: Ctrl مع + للتكبير، وCtrl مع − للتصغير، وCtrl مع 0 للحجم الأصلي';
+
+  @override
+  String get menuCloseWindow => 'إغلاق النافذة';
+
+  @override
   String get twoPageSpread => 'صفحتان متقابلتان';
 
   @override
