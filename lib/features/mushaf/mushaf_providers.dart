@@ -579,9 +579,11 @@ Future<FrameInfo?> _shamarlyFrameInfo(Ref ref, int page) async {
   }
   return FrameInfo(
     page: page,
-    juz: first.juz,
-    hizb: (first.hizbQuarter - 1) ~/ 4 + 1,
-    quarter: first.hizbQuarter,
+    // The page is named by the last quarter that starts on it, and keeps
+    // that name until the next one starts; the juz with it.
+    juz: ayahs.last.juz,
+    hizb: (ayahs.last.hizbQuarter - 1) ~/ 4 + 1,
+    quarter: ayahs.last.hizbQuarter,
     surahName: surahs[first.surah - 1].nameAr,
     catchword: catchword,
     catchwordImage: catchwordImage,
@@ -603,9 +605,8 @@ List<String> _words(AyahRow a) => [
     if (w.isNotEmpty && w != '۞') w,
 ];
 
-/// Frame details of a riwaya page: the riwaya's juz, verse counts and
-/// text. Its hizb divisions are not in the sources, so no hizb or quarter
-/// is shown (the page carries its own printed signs).
+/// Frame details of a riwaya page: the riwaya's own juz, hizb quarters,
+/// verse counts and text.
 Future<FrameInfo?> _riwayaFrameInfo(Ref ref, RiwayaData data, int page) async {
   final verses = data.versesOnPage(page);
   final surahs = await ref.watch(surahsProvider.future);
@@ -664,10 +665,29 @@ Future<FrameInfo?> _riwayaFrameInfo(Ref ref, RiwayaData data, int page) async {
       if (word.isNotEmpty) catchword = word;
     }
   }
+  // Named as a Hafs page is: by the last quarter that starts on it.
+  final last = verses.isNotEmpty ? verses.last : first;
+  final quarter = data.quarterOf(last.surah, last.ayah);
   return FrameInfo(
     page: page,
-    juz: first.juz,
-    hizb: null,
+    // By the same division, so that the two never disagree (the text's juz
+    // numbers change a few verses before the printed mark in Qalun's juz 20
+    // and 22 and al-Duri's 11 and 26).
+    juz: quarter == null ? last.juz : (quarter - 1) ~/ 8 + 1,
+    hizb: quarter == null ? null : (quarter - 1) ~/ 4 + 1,
+    quarter: quarter,
+    quarters: [
+      if (page > 2)
+        for (final p in polys)
+          if (data.pageOf(p.surah, p.number) == page &&
+              data.startsQuarter(p.surah, p.number))
+            QuarterMark(
+              line: lineOfTop(outlineRects(p.path).first.top),
+              quarter: data.quarterOf(p.surah, p.number)!,
+              surah: p.surah,
+              ayah: p.number,
+            ),
+    ],
     surahName: surahs[first.surah - 1].nameAr,
     catchword: catchword,
     banners: banners,
@@ -789,9 +809,11 @@ final frameInfoProvider = FutureProvider.family<FrameInfo?, int>((
   }
   return FrameInfo(
     page: page,
-    juz: first.juz,
-    hizb: (first.hizbQuarter - 1) ~/ 4 + 1,
-    quarter: first.hizbQuarter,
+    // The page is named by the last quarter that starts on it, and keeps
+    // that name until the next one starts; the juz with it.
+    juz: ayahs.last.juz,
+    hizb: (ayahs.last.hizbQuarter - 1) ~/ 4 + 1,
+    quarter: ayahs.last.hizbQuarter,
     surahName: surahs[first.surah - 1].nameAr,
     catchword: catchword,
     banners: banners,

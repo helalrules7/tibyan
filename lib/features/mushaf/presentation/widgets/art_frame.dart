@@ -149,7 +149,13 @@ class ArtPageFrame extends StatelessWidget {
                               if (info.hizb case final hizb?) ...[
                                 FrameStar(color: t.marker),
                                 _SmallTap(
-                                  label: l.hizbLabel(digits(hizb)),
+                                  label: hizbShort(
+                                    l,
+                                    digits,
+                                    hizb,
+                                    info.quarter,
+                                  ),
+                                  semanticLabel: hizbSpoken(l, digits, info),
                                   fontSize: 12.5,
                                   onTap: onHizbTap,
                                 ),
@@ -189,9 +195,13 @@ class _SmallTap extends StatelessWidget {
     this.onTap,
     this.onLongPress,
     this.bold = false,
+    this.semanticLabel,
   });
 
   final String label;
+
+  /// What a screen reader says instead of [label].
+  final String? semanticLabel;
   final double fontSize;
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
@@ -200,7 +210,7 @@ class _SmallTap extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
     button: onTap != null,
-    label: label,
+    label: semanticLabel ?? label,
     excludeSemantics: true,
     onTap: onTap,
     onLongPress: onLongPress,

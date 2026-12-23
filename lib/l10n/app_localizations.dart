@@ -3575,7 +3575,7 @@ abstract class AppLocalizations {
   /// No description provided for @riwayaGaps.
   ///
   /// In ar, this message translates to:
-  /// **'في مصاحف الروايات: لا تظليل للكلمة أثناء التلاوة (تلاواتها موقّتة بالآيات وحدها)، ولا يظهر الحزب وأرباعه في الإطار (الصفحة نفسها تحمل علاماتها المطبوعة).'**
+  /// **'في مصاحف الروايات: لا تظليل للكلمة أثناء التلاوة (تلاواتها موقّتة بالآيات وحدها). والأجزاء والأحزاب والأرباع بتقسيم المصحف المطبوع لكل رواية.'**
   String get riwayaGaps;
 
   /// No description provided for @riwayaNoWordBoxes.

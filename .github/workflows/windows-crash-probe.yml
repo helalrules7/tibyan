@@ -6,8 +6,6 @@ name: Windows crash probe
 # sends one Dart error and one native crash, marked «debug». By hand only.
 on:
   workflow_dispatch:
-  push:
-    branches: [fix/windows-crash-reports]
 
 permissions:
   contents: read
@@ -63,4 +61,3 @@ jobs:
           Start-Sleep 25
           if ($second.HasExited) { Write-Error 'the second run ended early'; exit 1 }
           $second.Kill()
-          Get-ChildItem $locked -Force

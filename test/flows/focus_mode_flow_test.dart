@@ -168,7 +168,7 @@ void main() {
     expect(inBar(find.text('آل عمران')), findsOneWidget);
     expect(inBar(find.text('٥٠')), findsOneWidget);
     expect(inBar(find.text('الجزء ٣')), findsOneWidget);
-    expect(inBar(find.text('¾ الحزب ٥')), findsOneWidget);
+    expect(inBar(find.text('٣/٤ الحزب ٥')), findsOneWidget);
     for (final label in ['إنهاء التركيز', 'إظهار الأدوات', 'إظهار القوائم']) {
       expect(inBar(button(label)), findsOneWidget, reason: label);
     }
@@ -385,7 +385,7 @@ void main() {
     );
     Navigator.of(tester.element(find.byType(AlertDialog))).pop();
     await settle(tester);
-    for (final label in ['آل عمران', '¾ الحزب ٥']) {
+    for (final label in ['آل عمران', '٣/٤ الحزب ٥']) {
       await tester.tap(inBar(find.text(label)));
       await settle(tester, find.byType(IndexScreen));
       expect(find.byType(IndexScreen), findsOneWidget, reason: label);

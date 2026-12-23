@@ -2106,7 +2106,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get riwayaGaps =>
-      'In the riwaya editions: no word highlighting while listening (their recitations are timed by verse only), and no hizb or quarter in the frame (the page carries its own printed signs).';
+      'In the riwaya editions: no word highlighting while listening (their recitations are timed by verse only). Juz, hizb and quarters follow the printed mushaf of each riwaya.';
 
   @override
   String get riwayaNoWordBoxes =>
