@@ -12,8 +12,10 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/duotone.dart';
 import '../../../hifz/domain/memorize_session.dart' show maskBox, maskLine;
 import '../../data/tajweed.dart';
+import '../fit_width_scroll.dart';
 import 'mushaf_page.dart';
 import 'theme_art.dart';
+import 'verse_glow.dart';
 
 /// The colour a page is drawn on. Recitation covers are painted in it, so
 /// a covered line is the page's own background and nothing more. The
@@ -74,7 +76,17 @@ class PageInteraction {
     this.wordOverlay,
     this.wordMasks = const [],
     this.onPickDrag,
+    this.glow,
+    this.selectionMark,
   });
+
+  /// The verse a search or a link landed on: outlined in gold
+  /// ([VerseGlow]), on whichever page holds it.
+  final VerseKey? glow;
+
+  /// On an invisible box over the selected verses, so the screen can see
+  /// whether the services cover them.
+  final GlobalKey? selectionMark;
 
   /// Memorization mode: boxes (edition units) covered in the page's own
   /// colour, each with a faint line where its words sit. They are word
@@ -247,7 +259,38 @@ class PageInteraction {
     wordOverlay: wordOverlay,
     wordMasks: wordMasks,
     onPickDrag: onPickDrag,
+    glow: glow,
+    selectionMark: selectionMark,
   );
+}
+
+/// What lies over a page's ink for [x], from boxes on screen ([rows]: one
+/// per line): the glowing outline of [PageInteraction.glow] (kept in view
+/// where the page scrolls), and the mark over the selection.
+List<Widget> verseMarkLayers(
+  PageInteraction x, {
+  required List<Rect> glow,
+  required List<Rect> selection,
+}) {
+  Rect union(List<Rect> rows) => rows.reduce((a, b) => a.expandToInclude(b));
+  return [
+    if (glow.isNotEmpty) ...[
+      Positioned.fill(
+        key: ValueKey(('verse-glow', x.glow)),
+        child: VerseGlow(rows: glow),
+      ),
+      if (x.follow == null)
+        Positioned.fromRect(
+          rect: glow.first,
+          child: FollowMark(rect: glow.first),
+        ),
+    ],
+    if (x.selectionMark case final key? when selection.isNotEmpty)
+      Positioned.fromRect(
+        rect: union(selection),
+        child: IgnorePointer(child: SizedBox.expand(key: key)),
+      ),
+  ];
 }
 
 /// Paints memorization masks: [boxes] are word boxes on screen. Each is
