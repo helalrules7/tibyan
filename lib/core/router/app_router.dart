@@ -179,6 +179,12 @@ VerseRange? _verseRange(GoRouterState s) {
   return VerseRange(fromSurah: fs, fromAyah: fa, toSurah: ts, toAyah: ta);
 }
 
+/// The pattern of the screen on top (`/surah/:id`), without its values.
+String openScreenPattern(RouteMatchList open) => switch (open.lastOrNull) {
+  final ImperativeRouteMatch pushed => pushed.matches.fullPath,
+  _ => open.fullPath,
+};
+
 final appRouterProvider = Provider<GoRouter>(
   (ref) => GoRouter(
     initialLocation: '/splash',

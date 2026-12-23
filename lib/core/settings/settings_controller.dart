@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart' show Offset;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../crash/crash_reporting.dart';
 import '../theme/app_theme.dart';
 import '../theme/interface_style.dart';
 import '../theme/theme_registry.dart';
@@ -36,7 +37,7 @@ class SettingsController extends Notifier<AppSettings> {
   static const _kMode = 'settings.mode';
   static const _kUiFont = 'settings.uiFont';
   static const _kLanguage = 'settings.language';
-  static const _kCrash = 'settings.crashReportsOptIn';
+  static const _kCrash = CrashReporting.optInKey;
   static const _kOnboarding = 'settings.onboardingDone';
   static const _kEdition = 'settings.edition';
   static const _kKeepOn = 'settings.keepScreenOn';

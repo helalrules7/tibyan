@@ -283,11 +283,31 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
     reverseDuration: const Duration(milliseconds: 110),
   );
 
+  /// Opens [page] at once. While the pages are not on screen (the screen is
+  /// being laid out again, as on unfolding a phone) there is nothing to jump:
+  /// they are built again opening at it.
+  void _jumpTo(int page) {
+    final controller = _controller;
+    // Still opening: [_open] reads the page.
+    if (controller == null) return;
+    if (controller.hasClients) {
+      controller.jumpToPage(_indexOf(page));
+      return;
+    }
+    controller.dispose();
+    _zoomedIndex = null;
+    _zoomedController = null;
+    setState(() {
+      _controller = PageController(initialPage: _indexOf(page));
+      _page = page;
+    });
+  }
+
   Future<void> _fadeJumpTo(int page) async {
     if (_controller == null) return;
     await _jumpFade.reverse();
     if (!mounted) return;
-    _controller?.jumpToPage(_indexOf(page));
+    _jumpTo(page);
     await _jumpFade.forward();
   }
 
@@ -2165,7 +2185,7 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
                               onChanged: (p) => setState(() => _scrubPage = p),
                               onChangeEnd: (p) {
                                 setState(() => _scrubPage = null);
-                                _controller?.jumpToPage(_indexOf(p));
+                                _jumpTo(p);
                               },
                               onRecite: _startRecite,
                               onMemorize: _toggleMemorize,
@@ -2663,7 +2683,7 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
   /// Turns [by] pages (positive is forward: to the left).
   void _turn(int by) {
     final c = _controller;
-    if (c == null || _autoScroll) return;
+    if (c == null || !c.hasClients || _autoScroll) return;
     _userTurn = true;
     c.animateToPage(
       (c.page?.round() ?? 0) + by,
@@ -3817,7 +3837,7 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
       current: _page,
       max: ref.read(editionProvider).pageCount,
     );
-    if (page != null) _controller?.jumpToPage(_indexOf(page));
+    if (page != null && mounted) _jumpTo(page);
   }
 
   String _scrubLabel(BuildContext context, int page, List<SurahRow>? surahs) {

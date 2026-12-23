@@ -268,7 +268,9 @@ class _OneVerseScreenState extends ConsumerState<OneVerseScreen> {
 
   void _go(int by) {
     final next = (_id + by).clamp(1, verseCount);
-    _controller?.animateToPage(
+    final pages = _controller;
+    if (pages == null || !pages.hasClients) return;
+    pages.animateToPage(
       next - 1,
       duration: const Duration(milliseconds: 450),
       curve: Curves.easeInOut,
@@ -306,9 +308,11 @@ class _OneVerseScreenState extends ConsumerState<OneVerseScreen> {
       if (before?.ayah == a && before?.surah == now.surah) return;
       unawaited(() async {
         final row = await ref.read(mushafRepositoryProvider).ayah(now.surah, a);
-        if (mounted && row.id != _id) {
+        final pages = _controller;
+        if (!mounted || pages == null || !pages.hasClients) return;
+        if (row.id != _id) {
           _following = row.id;
-          _controller?.animateToPage(
+          pages.animateToPage(
             row.id - 1,
             duration: const Duration(milliseconds: 450),
             curve: Curves.easeInOut,

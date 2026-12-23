@@ -1,0 +1,66 @@
+name: Windows crash probe
+
+# Checks that Windows errors and native crashes reach our crash server. Builds
+# integration_test/crash_report_probe.dart (never the app itself), runs it as a
+# Store app runs (release build, working directory it cannot write to), and
+# sends one Dart error and one native crash, marked «debug». By hand only.
+on:
+  workflow_dispatch:
+  push:
+    branches: [fix/windows-crash-reports]
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/lfs-pull
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          flutter-version: 3.47.5
+          channel: stable
+          cache: true
+      - run: flutter config --enable-windows-desktop
+      - run: flutter pub get
+      - name: Crash server address (secret)
+        env:
+          SENTRY_ENV: ${{ secrets.TIBYAN_SENTRY_ENV }}
+        shell: bash
+        run: printf '%s\n' "$SENTRY_ENV" > "$RUNNER_TEMP/sentry.env"
+      - name: Build the probe
+        shell: bash
+        run: flutter build windows --release -t integration_test/crash_report_probe.dart --dart-define-from-file="$RUNNER_TEMP/sentry.env" --dart-define=TIBYAN_CHANNEL=debug --dart-define=PROBE=both --split-debug-info=build/symbols/desktop
+      - name: What the package would hold
+        shell: pwsh
+        run: |
+          Get-ChildItem build/windows/x64/runner/Release -File | Select-Object Name, Length
+          Get-ChildItem build/windows/x64/pdb -Recurse -File | Select-Object FullName, Length
+          if (Get-ChildItem build/windows/x64/runner/Release -Recurse -Filter *.pdb) { Write-Error 'symbols inside the app'; exit 1 }
+          if (Test-Path build/windows/x64/runner/Release/crashpad_handler.exe) { Write-Error 'crashpad is still used'; exit 1 }
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: windows-probe-symbols
+          retention-days: 7
+          path: |
+            build/symbols/desktop
+            build/windows/x64/pdb
+      - name: Crash, then start again so the report is sent
+        shell: pwsh
+        run: |
+          $exe = (Resolve-Path build/windows/x64/runner/Release/tibyan.exe).Path
+          $locked = "$env:RUNNER_TEMP/locked"
+          New-Item -ItemType Directory $locked | Out-Null
+          icacls $locked /deny "$($env:USERNAME):(OI)(CI)(W,AD,WD)" | Out-Null
+          $first = Start-Process $exe -WorkingDirectory $locked -PassThru
+          if (-not $first.WaitForExit(90000)) { $first.Kill(); Write-Error 'the probe did not crash'; exit 1 }
+          Write-Host ('first run ended with 0x{0:X8}' -f $first.ExitCode)
+          Get-ChildItem $env:APPDATA -Recurse -Directory -Filter crash | ForEach-Object { Get-ChildItem $_ -Recurse -File | Select-Object FullName, Length }
+          $second = Start-Process $exe -WorkingDirectory $locked -PassThru
+          Start-Sleep 25
+          if ($second.HasExited) { Write-Error 'the second run ended early'; exit 1 }
+          $second.Kill()
+          Get-ChildItem $locked -Force

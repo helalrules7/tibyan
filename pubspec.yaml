@@ -47,6 +47,7 @@ dependencies:
   sqlite3: ^3.5.2
   path_provider: ^2.1.6
   path: ^1.9.1
+  ffi: ^2.1.0
   package_info_plus: ^10.2.1
   flutter_svg: ^2.3.0
   # Drawing precompiled artwork, and the compiler that builds it off the main

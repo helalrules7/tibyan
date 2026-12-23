@@ -50,13 +50,18 @@ class _AudioDownloadsScreenState extends ConsumerState<AudioDownloadsScreen> {
         displayName: plainMeta(reciterLabel(context, r)),
       );
 
-  Future<void> _downloadAll(ReciterRow r) => ref
-      .read(backgroundRecitationsProvider)
-      .enqueueAll(
-        r,
-        urls: (s) => ref.read(audioHostsProvider.notifier).urls(r, s),
-        displayName: plainMeta(reciterLabel(context, r)),
-      );
+  Future<void> _downloadAll(ReciterRow r) {
+    // Queuing 114 surahs goes on after the reader leaves the screen: nothing
+    // in it may use the screen's own ref.
+    final hosts = ref.read(audioHostsProvider.notifier);
+    return ref
+        .read(backgroundRecitationsProvider)
+        .enqueueAll(
+          r,
+          urls: (s) => hosts.urls(r, s),
+          displayName: plainMeta(reciterLabel(context, r)),
+        );
+  }
 
   bool _anyQueued(BackgroundRecitations bg, int reciter) {
     for (var s = 1; s <= 114; s++) {

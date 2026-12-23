@@ -107,6 +107,12 @@ Future<void> main([List<String> args = const []]) async {
       }
     });
   }
+  // On Windows crash reporting starts before anything else can fail (the
+  // audio engine, the window, the databases); the choice is applied again
+  // below, with everything else.
+  if (defaultTargetPlatform == TargetPlatform.windows) {
+    await CrashReporting.applySaved();
+  }
   await _initAudio();
   startupMark('audio');
   final registry = await ThemeRegistry.load(rootBundle);
@@ -226,6 +232,13 @@ Future<void> main([List<String> args = const []]) async {
   // Reports queued while offline go out on the next start.
   unawaited(container.read(reportServiceProvider).flush());
   startupMark('pre-runApp');
+  // The screens opened, for the crash reports (Windows).
+  final screens = container.read(appRouterProvider).routerDelegate;
+  screens.addListener(
+    () => CrashReporting.screenOpened(
+      openScreenPattern(screens.currentConfiguration),
+    ),
+  );
   runApp(
     UncontrolledProviderScope(container: container, child: const TibyanApp()),
   );
