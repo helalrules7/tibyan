@@ -632,15 +632,18 @@ class _MultiSelectChip extends StatelessWidget {
                   Icon(Icons.format_line_spacing, size: 18, color: t.control),
                   const SizedBox(width: 6),
                   Flexible(
-                    child: Text(
-                      label,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 12.5,
-                        height: 1.3,
-                        fontWeight: FontWeight.w600,
-                        color: t.control,
+                    // One line, made smaller rather than broken.
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        label,
+                        maxLines: 1,
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          height: 1.3,
+                          fontWeight: FontWeight.w600,
+                          color: t.control,
+                        ),
                       ),
                     ),
                   ),
