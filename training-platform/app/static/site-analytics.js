@@ -33,13 +33,11 @@
     const referrer = document.referrer ? new URL(document.referrer).origin : "";
     gtag("js", new Date());
     gtag("config", id, {
-      send_page_view: false,
       allow_google_signals: false,
       allow_ad_personalization_signals: false,
       page_location: location.href,
       page_referrer: referrer,
     });
-    gtag("event", "page_view", { send_to: id });
     function storeClick(event) {
       // Middle-button uses auxclick. Primary clicks, including keyboard
       // activation and Ctrl/Cmd-click, use click.
