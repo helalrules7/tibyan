@@ -197,7 +197,8 @@ def abdulhakam_source(today):
             'the tags of 91 files reserve the recording for KFGQPC',
             'https://cdn.mp3quran.net/audio/mahmoud-abdulhakam/r1/',
             'تلاوة محمود عبد الحكم: mp3quran.net، وحقوق التسجيل لمجمع الملك فهد لطباعة المصحف الشريف', None,
-            None, today)
+            # the list of the 114 files as played, with the sha256 of each
+            sha256(ROOT.parent / 'data' / 'timing' / 'abdulhakam' / 'audio.json'), today)
 
 
 def check_reciters():

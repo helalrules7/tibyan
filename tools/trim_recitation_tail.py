@@ -6,7 +6,7 @@ the source's.
 Made for al-Ma'idah by Mahmoud Abdulhakam (mp3quran's file runs on for 54
 minutes of silence after the recitation: docs/DATA_SOURCES.md). The copy is
 the one on Tibyan's mirror; the app never plays the source's silence
-(correctedSurahs in lib/features/audio/recitation.dart).
+(cutSurahs in lib/features/audio/recitation.dart).
 
 Usage:
   python3 tools/trim_recitation_tail.py IN.mp3 OUT.mp3 [--tail MS]
