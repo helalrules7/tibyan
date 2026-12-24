@@ -117,7 +117,7 @@ const recitationMirror = '$serverBase/mirror/sources/recitations';
 /// Mahmoud Abdulhakam's al-Ma'idah: mp3quran's file runs on for 54 minutes
 /// of silence after the last verse (docs/DATA_SOURCES.md).
 const cutSurahs = <(int, int), CutSurah>{
-  (19, 5): (bytes: 52143229, length: Duration(milliseconds: 3258383)),
+  (19, 5): (bytes: 52143647, length: Duration(milliseconds: 3258410)),
 };
 
 /// The part of a source file to keep: its first [bytes], [length] long.
