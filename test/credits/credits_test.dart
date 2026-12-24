@@ -30,6 +30,7 @@ const _referenced = [
   'tanzil-en-pickthall',
   'tanzil-ar-jalalayn',
   'mp3quran',
+  'mp3quran-abdulhakam',
   'quran-align-word-timing',
   'quranlab-word-timing',
   'shamarly-archive-org',

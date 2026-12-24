@@ -33,6 +33,12 @@ class FakeAudio implements RecitationAudio {
   @override
   ProcessingState processingState = ProcessingState.idle;
   final loads = <(Uri, Duration)>[];
+
+  /// Where each load was told to end; null for the end of the file.
+  final ends = <Duration?>[];
+
+  /// Hosts that do not answer.
+  final down = <String>{};
   final seeks = <Duration>[];
 
   /// Positions reported while a file loads: the old file's, then the
@@ -60,8 +66,15 @@ class FakeAudio implements RecitationAudio {
   Stream<PlayerState> get states => _states.stream;
 
   @override
-  Future<void> load(Uri uri, MediaItem tag, Duration initial) async {
+  Future<void> load(
+    Uri uri,
+    MediaItem tag,
+    Duration initial, {
+    Duration? end,
+  }) async {
     loads.add((uri, initial));
+    ends.add(end);
+    if (down.contains(uri.host)) throw Exception('${uri.host} is down');
     processingState = ProcessingState.loading;
     _emit();
     for (final ms in whileLoading) {

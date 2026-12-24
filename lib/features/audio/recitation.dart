@@ -110,12 +110,35 @@ String surahUrl(ReciterRow reciter, int surah) =>
 /// Tibyan's mirror of the recitations, laid out like mp3quran's servers.
 const recitationMirror = '$serverBase/mirror/sources/recitations';
 
+/// Surah files whose source goes wrong after the recitation ends, by
+/// (reciter, surah): the mirror's copy is the first [CutSurah.bytes] bytes
+/// of the source, untouched (tools/trim_recitation_tail.py).
+///
+/// Mahmoud Abdulhakam's al-Ma'idah: mp3quran's file runs on for 54 minutes
+/// of silence after the last verse (docs/DATA_SOURCES.md).
+const cutSurahs = <(int, int), CutSurah>{
+  (19, 5): (bytes: 52143229, length: Duration(milliseconds: 3258383)),
+};
+
+/// The part of a source file to keep: its first [bytes], [length] long.
+typedef CutSurah = ({int bytes, Duration length});
+
 /// Where a surah file can be fetched: Tibyan's mirror, then the source
-/// (mp3quran itself); the source first when [sourceFirst].
+/// (mp3quran itself); the source first when [sourceFirst]. The mirror
+/// alone for one of [cutSurahs], whose source is not the same file: see
+/// [cutSource].
 List<Uri> surahUrls(ReciterRow reciter, int surah, {bool sourceFirst = false}) {
   final source = Uri.parse(surahUrl(reciter, surah));
   final mirror = Uri.parse('$recitationMirror${source.path}');
+  if (cutSurahs.containsKey((reciter.id, surah))) return [mirror];
   return sourceFirst ? [source, mirror] : [mirror, source];
+}
+
+/// The source of one of [cutSurahs] and how much of it to keep, for when
+/// the mirror does not answer; null for every other surah.
+(Uri, CutSurah)? cutSource(ReciterRow reciter, int surah) {
+  final cut = cutSurahs[(reciter.id, surah)];
+  return cut == null ? null : (Uri.parse(surahUrl(reciter, surah)), cut);
 }
 
 /// Surah files kept on the device, under `<app support>/audio/<reciter>/`:
@@ -188,12 +211,20 @@ class AudioFiles {
       // either.
       http.StreamedResponse? response;
       Object? lastError;
-      for (final url in urls ?? surahUrls(reciter, surah)) {
+      final cut = cutSource(reciter, surah);
+      for (final url in [
+        ...urls ?? surahUrls(reciter, surah),
+        if (cut != null) cut.$1,
+      ]) {
         try {
           final request = http.Request('GET', url);
-          if (have > 0) request.headers['Range'] = 'bytes=$have-';
+          // Of a file that goes wrong after its end, only the good part.
+          final last = cut != null && url == cut.$1 ? cut.$2.bytes - 1 : null;
+          if (have > 0 || last != null) {
+            request.headers['Range'] = 'bytes=$have-${last ?? ''}';
+          }
           final r = await c.send(request);
-          if (r.statusCode == 200 || r.statusCode == 206) {
+          if (r.statusCode == 206 || r.statusCode == 200 && last == null) {
             response = r;
             break;
           }
@@ -544,8 +575,9 @@ abstract class RecitationAudio {
   Stream<PlayerState> get states;
   ProcessingState get processingState;
 
-  /// Loads [uri], ready to play at [initial].
-  Future<void> load(Uri uri, MediaItem tag, Duration initial);
+  /// Loads [uri], ready to play at [initial]; it ends at [end], when given,
+  /// though the file goes on.
+  Future<void> load(Uri uri, MediaItem tag, Duration initial, {Duration? end});
 
   /// Starts playing; the future ends when playback stops.
   Future<void> play();
@@ -577,8 +609,17 @@ class _JustAudio implements RecitationAudio {
   Future<void> setSpeed(double speed) => _p.setSpeed(speed);
 
   @override
-  Future<void> load(Uri uri, MediaItem tag, Duration initial) => _p
-      .setAudioSource(AudioSource.uri(uri, tag: tag), initialPosition: initial);
+  Future<void> load(
+    Uri uri,
+    MediaItem tag,
+    Duration initial, {
+    Duration? end,
+  }) => _p.setAudioSource(
+    end == null
+        ? AudioSource.uri(uri, tag: tag)
+        : ClippingAudioSource(child: AudioSource.uri(uri), end: end, tag: tag),
+    initialPosition: initial,
+  );
 
   @override
   Future<void> play() => _p.play();
@@ -891,7 +932,10 @@ class RecitationController extends Notifier<RecitationState> {
     final local = files.file(reciter.id, surah);
     final stream = !local.existsSync();
     // The copy on the device, else the faster host, then the other.
-    final uris = stream ? hosts.urls(reciter, surah) : [local.uri];
+    final cut = stream ? cutSource(reciter, surah) : null;
+    final uris = stream
+        ? [...hosts.urls(reciter, surah), if (cut != null) cut.$1]
+        : [local.uri];
     final at =
         _wordStart(ayah, word) ??
         (nearSpeech ? _repeatStart(ayah) : _startOf(ayah));
@@ -907,6 +951,7 @@ class RecitationController extends Notifier<RecitationState> {
             album: 'تبيان',
           ),
           at,
+          end: uri == cut?.$1 ? cut?.$2.length : null,
         );
         if (load != _loads) return;
         unawaited(_p.setSpeed(ref.read(settingsProvider).playbackSpeed));

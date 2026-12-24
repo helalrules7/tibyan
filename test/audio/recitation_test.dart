@@ -53,6 +53,8 @@ void main() {
         15,
         16,
         17,
+        18,
+        19,
       ]);
       // The riwaya recitations (Warsh, Qalun, al-Duri, Shu'bah): ids from
       // 101, each tagged with its riwaya.
