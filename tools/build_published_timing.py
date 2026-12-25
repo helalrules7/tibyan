@@ -3,8 +3,13 @@ verse, with word timing measured inside it: data/timing/<slug>/NNN.json for
 reciters 18 (Ahmad Naina) and 19 (Mahmoud Abdulhakam).
 
 Needs, in tools/.cache: mp3quran_ayat_timing.json (fetch_ayat_timing.py), the
-surah files as the app plays them (audio/<id>/NNN.mp3) and aligned_<id>.json
-(build_aligned_timing.py align).
+surah files as the app plays them (audio/<id>/NNN.mp3) and the model's output for
+them (build_aligned_timing.py emit).
+
+The words are aligned over the whole surah (build_aligned_timing.py), and each
+verse again alone in its published window; the reading whose letters score
+better is kept. The first finds a wrong published start, the second a verse the
+surah alignment put on a phrase read twice.
 
 A published start is kept when it cuts neither the verse before it nor its own
 first word: it lies in the quiet between the two, EDGE ms either side, or, when
@@ -17,6 +22,7 @@ verse. Only times are written; the Quran text is read, never changed.
 Usage: python3 tools/build_published_timing.py ID REPORT.json [surah ...]
 """
 import json
+import sqlite3
 import sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -29,6 +35,43 @@ import timing_files as tf
 
 EDGE = 80
 JOIN = 150
+
+
+def mean_score(words):
+    return float(np.mean([w[2] for w in words]))
+
+
+def alone(e, words, lo, hi):
+    """Word spans of one verse in frames lo..hi, every star at the same cost
+    (the window is the verse's own: its end is no cheaper to skip)."""
+    lo, hi = max(0, lo), min(len(e), hi)
+    x, star = e[lo:hi], e.shape[1]
+    best = x.max(axis=1, keepdims=True) - al.STAR_IN
+    targets, owner = al.tokens_for([words], al.vocab(), star)
+    targets[0], targets[-1] = star + 2, star + 3
+    spans = al.force(np.concatenate([x] + [best] * 4, axis=1), targets)
+    return None if spans is None else al.place(spans, owner, [words], lo)[0]
+
+
+def place(e, units, opening, published):
+    """(word spans per unit, [(ayah, surah score, own score, ms moved)] of the
+    verses taken from their own window and moved over half a second, [ayah] that
+    overlap the verse before)."""
+    out = al.align_surah(e, units, al.vocab())
+    given = {a: (st, en) for a, st, en in published if a}
+    first, n, moved = (1 if opening else 0), len(given), []
+    for a in range(1, n + 1):
+        i = a - 1 + first
+        stop = given[a + 1][0] if a < n else given[a][1] + 400
+        own = alone(e, units[i], given[a][0] // 20 - 5, stop // 20 + 5)
+        if own is None or (out[i] is not None and mean_score(own) <= mean_score(out[i]) + .02):
+            continue
+        ms = 20 * max(abs(x[0] - y[0]) for x, y in zip(own, out[i])) if out[i] else None
+        if ms is None or ms > 500:
+            moved.append((a, round(mean_score(out[i]), 2) if out[i] else None, round(mean_score(own), 2), ms))
+        out[i] = own
+    clash = [a for a in range(2, n + 1) if out[a - 1 + first][0][0] < out[a - 2 + first][-1][1] - 5]
+    return out, moved, clash
 
 
 def quiet_between(sm, a_ms, z_ms):
@@ -47,12 +90,18 @@ def quiet_between(sm, a_ms, z_ms):
 
 
 def surah(job):
-    reciter, slug, s, published, aligned, duration = job
-    env, sm, _ = al.listen(al.CACHE / 'audio' / str(reciter) / f'{s:03d}.mp3')
-    measured = {a: (st, en) for a, st, en in aligned['verses']}
-    speech = {a: (st, en) for a, st, en in aligned['speech']}
+    reciter, slug, s, published, text, basmala, duration = job
+    path = al.CACHE / 'audio' / str(reciter) / f'{s:03d}.mp3'
+    e = np.load(al.CACHE / 'emissions' / str(reciter) / f'{s:03d}.npy')
+    opening = s not in (1, 9)
+    units = ([basmala] if opening else []) + [text[a] for a in sorted(text)]
+    placed, moved, clash = place(e, units, opening, published)
+    rows, spans, flagged, heard = al.timings(path, units, placed, opening)
+    _, sm, _ = al.listen(path)
+    measured = {a: (st, en) for a, st, en in rows}
+    speech = {a: (st, en) for a, st, en in heard}
     words = {}
-    for a, w, st, en in aligned['words']:
+    for a, w, st, en in spans:
         words.setdefault(a, []).append([w, st, en])
     given = {a: (st, en) for a, st, en in published if a}
     starts, changed = {}, []
@@ -69,7 +118,7 @@ def surah(job):
             changed.append([s, a, p, measured[a][0], gap])
     last = max(given)
     end = min(duration, max(given[last][1], measured[last][1]))
-    rows, dropped = [], [[s, a, why] for a, why in aligned['flagged']]
+    rows, dropped = [], [[s, a, why] for a, why in flagged]
     if starts[1] > 0:
         rows.append([0, 0, starts[1], []])
     for a in sorted(given):
@@ -82,7 +131,7 @@ def surah(job):
     doc = {'format': tf.FORMAT, 'reciter': slug, 'surah': s, 'verses': rows}
     issues = [i for i in tf.validate(doc, slug, s, tf.counts_for(slug, s), duration)
               if i['code'] != 'words_missing']
-    return doc, changed, dropped, issues
+    return doc, changed, dropped, issues, [[s, *m] for m in moved], [[s, a] for a in clash]
 
 
 def main():
@@ -91,23 +140,28 @@ def main():
     read = next(r[-1] for r in c.RECITERS if r[0] == reciter)
     slug = next(r['slug'] for r in tf.reciters() if r['id'] == reciter)
     published = json.loads((al.CACHE / 'mp3quran_ayat_timing.json').read_text())[str(read)]
-    aligned = json.loads((al.CACHE / f'aligned_{reciter}.json').read_text())
+    db = sqlite3.connect(f'file:{al.DB}?mode=ro', uri=True)
+    text = al.load_text(db)
+    db.close()
     durations = tf.durations(slug)
-    jobs = [(reciter, slug, s, published[str(s)], aligned[str(s)], durations[s])
+    jobs = [(reciter, slug, s, published[str(s)], text[s], text[1][1], durations[s])
             for s in ([int(x) for x in only] or range(1, 115))]
-    out = {'changed': [], 'without_words': [], 'issues': []}
+    out = {'changed': [], 'without_words': [], 'issues': [], 'own_window': [], 'overlap': []}
     verses = 0
     with ProcessPoolExecutor(4) as pool:
-        for doc, changed, dropped, issues in pool.map(surah, jobs):
+        for doc, changed, dropped, issues, moved, clash in pool.map(surah, jobs):
             s = doc['surah']
             tf.surah_path(slug, s).write_text(tf.dumps(doc), encoding='utf-8')
             verses += sum(1 for v in doc['verses'] if v[0])
             out['changed'] += changed
+            out['own_window'] += moved
+            out['overlap'] += clash
             out['without_words'] += dropped
             out['issues'] += [[s, i] for i in issues]
     Path(report).write_text(json.dumps(out, ensure_ascii=False, indent=0))
     print(f'{slug}: {verses} verses; {len(out["changed"])} starts replaced, '
-          f'{len(out["without_words"])} verses without words, {len(out["issues"])} issues')
+          f'{len(out["without_words"])} verses without words, {len(out["issues"])} issues; '
+          f'{len(out["own_window"])} verses placed again in their window, {len(out["overlap"])} overlap')
 
 
 if __name__ == '__main__':
