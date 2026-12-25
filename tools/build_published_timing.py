@@ -3,8 +3,7 @@ verse, with word timing measured inside it: data/timing/<slug>/NNN.json for
 reciters 18 (Ahmad Naina) and 19 (Mahmoud Abdulhakam).
 
 Needs, in tools/.cache: mp3quran_ayat_timing.json (fetch_ayat_timing.py), the
-surah files as the app plays them (audio/<id>/NNN.mp3) and the model's output for
-them (build_aligned_timing.py emit).
+surah files as the app plays them (audio/<id>/NNN.mp3).
 
 The words are aligned over the whole surah (build_aligned_timing.py), and each
 verse again alone in its published window; the reading whose letters score
@@ -19,11 +18,21 @@ where the next one starts; the last one at its published end, or where its
 sound ends when that is later. Words are the aligned ones, kept inside their
 verse. Only times are written; the Quran text is read, never changed.
 
-Usage: python3 tools/build_published_timing.py ID REPORT.json [surah ...]
+The model runs in full precision (32 bits) and its output is aligned as it
+comes, before any rounding: with 16 bits, in the model or in the stored output,
+2 to 6 words in a hundred move, some by seconds where a phrase is read twice.
+
+Usage:
+  python3 tools/build_published_timing.py place ID MINUTES
+      the model and the alignment, surah by surah (placed_<id>/NNN.json), for
+      about that long; run again until it says every surah is there
+  python3 tools/build_published_timing.py write ID REPORT.json [surah ...]
 """
 import json
+import os
 import sqlite3
 import sys
+import time
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
@@ -92,10 +101,9 @@ def quiet_between(sm, a_ms, z_ms):
 def surah(job):
     reciter, slug, s, published, text, basmala, duration = job
     path = al.CACHE / 'audio' / str(reciter) / f'{s:03d}.mp3'
-    e = np.load(al.CACHE / 'emissions' / str(reciter) / f'{s:03d}.npy')
     opening = s not in (1, 9)
     units = ([basmala] if opening else []) + [text[a] for a in sorted(text)]
-    placed, moved, clash = place(e, units, opening, published)
+    placed, moved, clash = json.loads((al.CACHE / f'placed_{reciter}' / f'{s:03d}.json').read_text())
     rows, spans, flagged, heard = al.timings(path, units, placed, opening)
     _, sm, _ = al.listen(path)
     measured = {a: (st, en) for a, st, en in rows}
@@ -134,15 +142,63 @@ def surah(job):
     return doc, changed, dropped, issues, [[s, *m] for m in moved], [[s, a] for a in clash]
 
 
-def main():
-    reciter, report, *only = sys.argv[1:]
-    reciter = int(reciter)
+def full_model():
+    """The CTC model in full precision, and its device."""
+    import torch
+    from transformers import Wav2Vec2ForCTC
+    device = 'mps' if torch.backends.mps.is_available() else 'cpu'
+    model = Wav2Vec2ForCTC.from_pretrained(al.MODEL, torch_dtype=torch.float32,
+                                           attn_implementation='sdpa').eval().to(device)
+    assert {p.dtype for p in model.parameters()} == {torch.float32}
+    return model, device
+
+
+def place_all(reciter, minutes):
+    began, model = time.time(), None
+    _, published, text = inputs(reciter)
+    out = al.CACHE / f'placed_{reciter}'
+    out.mkdir(exist_ok=True)
+    left = [s for s in range(1, 115) if not (out / f'{s:03d}.json').exists()]
+    for s in list(left):
+        audio = al.CACHE / 'audio' / str(reciter) / f'{s:03d}.mp3'
+        need = os.path.getsize(audio) / 16000 / 12          # seconds, at 12 times real time
+        if model and time.time() - began + need > minutes * 60:
+            continue
+        if model is None:
+            model, device = full_model()
+        e = al.emissions(model, device, al.audio(audio), half=False)
+        units = ([text[1][1]] if s not in (1, 9) else []) + [text[s][a] for a in sorted(text[s])]
+        placed = place(e, units, s not in (1, 9), published[str(s)])
+        (out / f'{s:03d}.json').write_text(json.dumps(placed))
+        keep = al.CACHE / 'emissions' / str(reciter)
+        keep.mkdir(parents=True, exist_ok=True)
+        np.save(keep / f'{s:03d}.npy', e.astype(np.float16))    # for looking, not for timing
+        left.remove(s)
+        print(f'{reciter} {s}: {len(e) / 50:.0f} s of sound, {time.time() - began:.0f} s in', flush=True)
+        if time.time() - began > minutes * 60:
+            break
+    print(f'{reciter}: {len(left)} surahs left')
+
+
+def inputs(reciter):
+    """(slug, published rows by surah, text) of a reciter."""
     read = next(r[-1] for r in c.RECITERS if r[0] == reciter)
     slug = next(r['slug'] for r in tf.reciters() if r['id'] == reciter)
     published = json.loads((al.CACHE / 'mp3quran_ayat_timing.json').read_text())[str(read)]
     db = sqlite3.connect(f'file:{al.DB}?mode=ro', uri=True)
     text = al.load_text(db)
     db.close()
+    return slug, published, text
+
+
+def main():
+    if len(sys.argv) < 4:
+        raise SystemExit(__doc__)
+    if sys.argv[1] == 'place':
+        return place_all(int(sys.argv[2]), float(sys.argv[3]))
+    reciter, report, *only = sys.argv[2:]
+    reciter = int(reciter)
+    slug, published, text = inputs(reciter)
     durations = tf.durations(slug)
     jobs = [(reciter, slug, s, published[str(s)], text[s], text[1][1], durations[s])
             for s in ([int(x) for x in only] or range(1, 115))]
