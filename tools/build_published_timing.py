@@ -143,12 +143,17 @@ def surah(job):
 
 
 def full_model():
-    """The CTC model in full precision, and its device."""
+    """The CTC model in full precision, and its device: on MLX where it is
+    installed (wav2vec2_mlx.py), else torch."""
+    try:
+        import wav2vec2_mlx
+        return wav2vec2_mlx.Wav2Vec2(al.MODEL), 'cpu'
+    except ImportError:
+        pass
     import torch
     from transformers import Wav2Vec2ForCTC
     device = 'mps' if torch.backends.mps.is_available() else 'cpu'
-    model = Wav2Vec2ForCTC.from_pretrained(al.MODEL, torch_dtype=torch.float32,
-                                           attn_implementation='sdpa').eval().to(device)
+    model = Wav2Vec2ForCTC.from_pretrained(al.MODEL, torch_dtype=torch.float32).eval().to(device)
     assert {p.dtype for p in model.parameters()} == {torch.float32}
     return model, device
 
@@ -161,7 +166,7 @@ def place_all(reciter, minutes):
     left = [s for s in range(1, 115) if not (out / f'{s:03d}.json').exists()]
     for s in list(left):
         audio = al.CACHE / 'audio' / str(reciter) / f'{s:03d}.mp3'
-        need = os.path.getsize(audio) / 16000 / 12          # seconds, at 12 times real time
+        need = os.path.getsize(audio) / 16000 / 35          # seconds, at 35 times real time
         if model and time.time() - began + need > minutes * 60:
             continue
         if model is None:
