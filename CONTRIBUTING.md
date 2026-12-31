@@ -48,6 +48,13 @@ These are not negotiable:
 3. Run `flutter gen-l10n` from the project root and commit the updated ARB files and generated `lib/l10n/app_localizations*.dart` files.
 4. Import `lib/l10n/app_localizations.dart` using a relative path (for example, `import 'l10n/app_localizations.dart';` from `lib/main.dart`). Use `AppLocalizations.of(context).key` for a plain string, or `AppLocalizations.of(context).versionLabel(version)` for this placeholder (`version` is a `String`). Check the generated file for the exact getter or method signature.
 
+### بالعربي: إضافة نص جديد
+
+1. أضف المفتاح أولا في `lib/l10n/app_ar.arb` (وهو القالب المحدد في `l10n.yaml`)، ثم في `lib/l10n/app_en.arb` بالاسم نفسه.
+2. إذا كان النص يحتوي على متغير (placeholder)، فأضف بيانات `@key` الخاصة به في القالب على مثال `@versionLabel`، كما يظهر في المثال بالإنجليزية أعلاه.
+3. شغّل `flutter gen-l10n` من جذر المشروع، ثم ارفع ملفات ARB المعدلة وملفات `lib/l10n/app_localizations*.dart` المولدة.
+4. استورد `lib/l10n/app_localizations.dart` بمسار نسبي (مثلا `import 'l10n/app_localizations.dart';` من `lib/main.dart`). استخدم `AppLocalizations.of(context).key` للنص العادي، أو `AppLocalizations.of(context).versionLabel(version)` للنص الذي فيه متغير (`version` من نوع `String`). راجع الملف المولد للتأكد من الاسم والتوقيع.
+
 ## License
 
 By contributing code you agree it is released under [GPL-3.0](LICENSE). Timing corrections are released under CC BY 4.0.
